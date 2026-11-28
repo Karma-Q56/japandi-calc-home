@@ -9,7 +9,7 @@ import { isScanTokenShape, verifyScanToken } from "@/lib/scan";
 import { CardScanner } from "@/components/patron/CardScanner";
 import { StaffShell } from "@/components/patron/StaffShell";
 import { LiveTill } from "@/components/patron/LiveTill";
-import { Badge, FormField, PageHeader } from "@/components/patron/dash";
+import { Badge, FormField, PageHeader, ConfirmDialog } from "@/components/patron/dash";
 import type { StampResult } from "@/domain/stamps";
 import { signOut } from "@/lib/sign-out";
 import { TillAction, TillStaffBar } from "@/components/patron/till/TillParts";
@@ -747,9 +747,14 @@ function TillAccountActions({
   return (
     <div className="till-account-actions">
       {paired && (
-        <button type="button" className="guest-back" data-testid="unpair-till" onClick={onUnpair}>
-          Unpair this till
-        </button>
+        <span data-testid="unpair-till">
+          <ConfirmDialog
+            label="Unpair this till"
+            question="Unpair this till? The owner must give a new code to pair it again."
+            confirmLabel="Yes, unpair it"
+            onConfirm={onUnpair}
+          />
+        </span>
       )}
       <button type="button" className="guest-back" data-testid="staff-logout" onClick={onLogOut}>
         Log out

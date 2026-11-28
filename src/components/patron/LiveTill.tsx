@@ -2,7 +2,7 @@ import { safely } from "@/lib/server-call";
 import { useEffect, useState } from "react";
 import { CardScanner } from "@/components/patron/CardScanner";
 import { TillOrderStep } from "@/components/patron/live/TillOrderStep";
-import { FormField, PageHeader } from "@/components/patron/dash";
+import { FormField, PageHeader, ConfirmDialog } from "@/components/patron/dash";
 import { signOut } from "@/lib/sign-out";
 import { TillAction, TillStaffBar } from "@/components/patron/till/TillParts";
 import { useTillFeedback } from "@/lib/till-feedback";
@@ -86,7 +86,10 @@ export function LiveTill() {
 
   const runLookup = async (raw: string) => {
     const code = raw.trim();
-    if (!code) return;
+    if (!code) {
+      say("error", "Type the member code or phone number first.");
+      return;
+    }
     setBusy(true);
     const result = await safely(lookupGuestFn({ data: { code } }));
     setBusy(false);
@@ -502,9 +505,14 @@ function TillAccountActions({
   return (
     <div className="till-account-actions">
       {paired && (
-        <button type="button" className="guest-back" data-testid="unpair-till" onClick={onUnpair}>
-          Unpair this till
-        </button>
+        <span data-testid="unpair-till">
+          <ConfirmDialog
+            label="Unpair this till"
+            question="Unpair this till? The owner must give a new code to pair it again."
+            confirmLabel="Yes, unpair it"
+            onConfirm={onUnpair}
+          />
+        </span>
       )}
       <button type="button" className="guest-back" data-testid="staff-logout" onClick={onLogOut}>
         Log out

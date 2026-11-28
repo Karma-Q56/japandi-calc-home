@@ -136,7 +136,8 @@ test("staff unpairs the till and signs out", async ({ page }) => {
   await page.waitForTimeout(800);
   await page.getByRole("button", { name: "Pair this device as a till (demo shortcut)" }).click();
   await expect(page.getByTestId("unpair-till")).toBeVisible();
-  await page.getByTestId("unpair-till").click();
+  await page.getByRole("button", { name: "Unpair this till" }).click();
+  await page.getByRole("button", { name: "Yes, unpair it" }).click();
   await expect(page.getByRole("heading", { name: "Pair this till." })).toBeVisible();
   await page.getByTestId("staff-logout").click();
   await expectHomeAndClearSession(page);
