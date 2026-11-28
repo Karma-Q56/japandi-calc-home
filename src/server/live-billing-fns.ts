@@ -16,6 +16,17 @@ export const getBillingFn = createServerFn({ method: "GET" }).handler(async () =
   return getLiveBilling(viewer);
 });
 
+/** The banner every owner screen shows: nothing, the grace warning, or campaigns paused. */
+export const getBillingBannerFn = createServerFn({ method: "GET" }).handler(async () => {
+  const [{ readViewer }, { getLiveBillingBanner }] = await Promise.all([
+    import("./auth-viewer"),
+    import("./live-billing"),
+  ]);
+  const viewer = await readViewer();
+  if (!viewer) return { kind: "none" as const, graceEndsAt: null };
+  return getLiveBillingBanner(viewer);
+});
+
 /** The public address of this site, read from the request on the server (never from the browser). */
 function requestOrigin(): string | null {
   const host = getRequestHeaders().get("host")?.trim();

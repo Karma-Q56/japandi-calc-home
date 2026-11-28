@@ -6,8 +6,11 @@ import {
   resetStaffPinFn,
   setStaffActiveFn,
 } from "@/server/live";
+import { getBranchesFn, setStaffBranchFn } from "@/server/live-locations-fns";
+import type { BranchRow } from "@/server/live-locations";
 import type { LiveStaffRow } from "@/server/live-till";
-import { EmptyState, FormField, PageHeader, StatCard, StatGrid } from "@/components/patron/dash";
+import { branchLabel } from "@/lib/live-locations";
+import { ConfirmDialog, EmptyState, FormField, PageHeader, StatCard, StatGrid } from "@/components/patron/dash";
 
 /**
  * Live team screen. Same shape as the demo screen, but every read and write
@@ -21,6 +24,8 @@ export function LiveTeam() {
   const [pairing, setPairing] = useState<{ code: string; expiresAt: number } | null>(null);
   const [tick, setTick] = useState(Date.now());
   const [busy, setBusy] = useState(false);
+  const [branches, setBranches] = useState<BranchRow[]>([]);
+  const [pairingBranch, setPairingBranch] = useState("");
 
   const load = async () => {
     const result = await getTeamFn();
@@ -34,6 +39,11 @@ export function LiveTeam() {
 
   useEffect(() => {
     void load();
+    void getBranchesFn().then((state) => {
+      const active = (state?.branches ?? []).filter((branch) => branch.active);
+      setBranches(active);
+      setPairingBranch((current) => current || active.find((b) => b.isMain)?.id || active[0]?.id || "");
+    });
   }, []);
 
   useEffect(() => {
@@ -76,8 +86,29 @@ export function LiveTeam() {
     await load();
   };
 
+  const changeBranch = async (member: LiveStaffRow, value: string) => {
+    const allBranches = value === "all";
+    setBusy(true);
+    const result = await setStaffBranchFn({
+      data: {
+        staffId: member.id,
+        locationId: allBranches ? null : value,
+        allBranches,
+      },
+    });
+    setBusy(false);
+    if (!result.ok) {
+      setNotice(result.message);
+      return;
+    }
+    setNotice("");
+    await load();
+  };
+
   const createCode = async () => {
-    const result = await createTillPairingFn();
+    const result = await createTillPairingFn({
+      data: { locationId: pairingBranch || null },
+    });
     if (!result.ok) {
       setNotice(result.message);
       return;
@@ -118,7 +149,7 @@ export function LiveTeam() {
             <small>
               {member.active ? "Active" : "Deactivated"} · Last stamp:{" "}
               {member.lastStampAt
-                ? new Intl.DateTimeFormat("en-ZA", {
+                ? new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg",
                     dateStyle: "medium",
                     timeStyle: "short",
                   }).format(new Date(member.lastStampAt))
@@ -126,6 +157,20 @@ export function LiveTeam() {
             </small>
           </span>
           <span className="row-actions">
+            <FormField label="Branch">
+              <select
+                value={member.allBranches ? "all" : (member.locationId ?? "")}
+                disabled={busy || branches.length === 0}
+                onChange={(event) => void changeBranch(member, event.target.value)}
+              >
+                <option value="all">All branches</option>
+                {branches.map((branch) => (
+                  <option key={branch.id} value={branch.id}>
+                    {branchLabel(branch.name, branch.isMain)}
+                  </option>
+                ))}
+              </select>
+            </FormField>
             <button
               className="builder-secondary"
               disabled={busy}
@@ -133,9 +178,20 @@ export function LiveTeam() {
             >
               Reset PIN
             </button>
-            <button className="builder-secondary" disabled={busy} onClick={() => void toggle(member)}>
-              {member.active ? "Deactivate" : "Activate"}
-            </button>
+            {member.active ? (
+              <ConfirmDialog
+                label="Deactivate"
+                question={`Deactivate ${member.displayName}? Their PIN stops working on the till.`}
+                confirmLabel="Yes, deactivate"
+                buttonClass="builder-secondary is-danger"
+                disabled={busy}
+                onConfirm={() => { void toggle(member); }}
+              />
+            ) : (
+              <button className="builder-secondary" disabled={busy} onClick={() => { void toggle(member); }}>
+                Activate
+              </button>
+            )}
           </span>
         </article>
       ))}
@@ -172,7 +228,24 @@ export function LiveTeam() {
       <section className="builder-panel">
         <h2>Pair a till</h2>
         <p>Codes are 8 letters or numbers, valid for 10 minutes and can be used once.</p>
-        <button className="builder-secondary" disabled={busy} onClick={() => void createCode()}>
+        <FormField label="Branch for this till">
+          <select
+            value={pairingBranch}
+            disabled={busy || branches.length === 0}
+            onChange={(event) => setPairingBranch(event.target.value)}
+          >
+            {branches.map((branch) => (
+              <option key={branch.id} value={branch.id}>
+                {branchLabel(branch.name, branch.isMain)}
+              </option>
+            ))}
+          </select>
+        </FormField>
+        <button
+          className="builder-secondary"
+          disabled={busy || !pairingBranch}
+          onClick={() => void createCode()}
+        >
           Generate pairing code
         </button>
         {pairing && (

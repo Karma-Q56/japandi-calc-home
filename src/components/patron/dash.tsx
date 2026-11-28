@@ -83,25 +83,6 @@ export function Badge(props: { tone?: "sent" | "active" | undefined; children: R
   );
 }
 
-/** Campaign status mapped to a plain label and a badge colour. */
-export function campaignBadge(status: string): { label: string; tone?: "sent" | "active" } {
-  switch (status) {
-    case "sent":
-      return { label: "Sent", tone: "sent" };
-    case "scheduled":
-    case "sending":
-      return { label: status === "sending" ? "Sending" : "Scheduled", tone: "active" };
-    case "pending_approval":
-      return { label: "Needs approval" };
-    case "cancelled":
-      return { label: "Cancelled" };
-    case "failed":
-      return { label: "Failed" };
-    default:
-      return { label: "Draft" };
-  }
-}
-
 /* -------------------------------------------------------------- data table */
 
 export interface DataTableColumn<Row> {
@@ -175,12 +156,18 @@ export function ConfirmDialog(props: {
   question: string;
   confirmLabel?: string;
   buttonClass?: string;
+  disabled?: boolean;
   onConfirm: () => void;
 }) {
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <button className={props.buttonClass ?? "guest-back"} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={props.buttonClass ?? "guest-back"}
+        disabled={props.disabled === true}
+        onClick={() => setOpen(true)}
+      >
         {props.label}
       </button>
     );
@@ -189,7 +176,9 @@ export function ConfirmDialog(props: {
     <span className="dash-confirm" role="alertdialog" aria-label={props.question}>
       <span>{props.question}</span>
       <Button
+        type="button"
         variant="primary"
+        disabled={props.disabled === true}
         onClick={() => {
           setOpen(false);
           props.onConfirm();
@@ -197,7 +186,7 @@ export function ConfirmDialog(props: {
       >
         {props.confirmLabel ?? "Yes"}
       </Button>
-      <Button variant="quiet" onClick={() => setOpen(false)}>
+      <Button type="button" variant="quiet" onClick={() => setOpen(false)}>
         No
       </Button>
     </span>

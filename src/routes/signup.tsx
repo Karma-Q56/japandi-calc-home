@@ -1,11 +1,17 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
 import { authClient } from "@/lib/auth-client";
-import { landingForRole } from "@/lib/auth-rules";
+import { joinReturnPath, landingForRole, type ViewerRole } from "@/lib/auth-rules";
+import { PHONE_TAKEN_MESSAGE } from "@/lib/phone";
+import { signOut } from "@/lib/sign-out";
 import { completePhoneFn, getDataModeFn, getViewerFn } from "@/server/live";
 
 export const Route = createFileRoute("/signup")({
+  validateSearch: (search: Record<string, unknown>): { next?: string } => {
+    const next = joinReturnPath(search["next"]);
+    return next ? { next } : {};
+  },
   loader: async () => getDataModeFn(),
   head: () => ({
     meta: [
@@ -22,6 +28,15 @@ export const Route = createFileRoute("/signup")({
 function SignUpPage() {
   const { mode } = Route.useLoaderData();
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
+  // A guest who came from a join page goes back to it.
+  const goOn = useCallback(
+    (role: ViewerRole) => {
+      if (next && role === "guest") window.location.assign(next);
+      else void navigate({ to: landingForRole(role) });
+    },
+    [navigate, next],
+  );
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -34,12 +49,14 @@ function SignUpPage() {
     if (mode !== "live") return;
     void getViewerFn().then((viewer) => {
       if (!viewer) return;
-      if (viewer.needsPhone) setNeedsPhone(true);
-      else if (viewer.role !== "guest" || viewer.customerId) {
-        void navigate({ to: landingForRole(viewer.role) });
+      if (viewer.needsPhone) {
+        setNeedsPhone(true);
+        if (viewer.phoneTaken) setStatus(PHONE_TAKEN_MESSAGE);
+      } else if (viewer.role !== "guest" || viewer.customerId) {
+        goOn(viewer.role);
       }
     });
-  }, [mode, navigate]);
+  }, [mode, goOn]);
 
   const signUp = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -60,7 +77,13 @@ function SignUpPage() {
       setBusy(false);
       return;
     }
-    void navigate({ to: landingForRole(viewer.role) });
+    if (viewer.needsPhone) {
+      setNeedsPhone(true);
+      if (viewer.phoneTaken) setStatus(PHONE_TAKEN_MESSAGE);
+      setBusy(false);
+      return;
+    }
+    goOn(viewer.role);
     setBusy(false);
   };
 
@@ -74,7 +97,7 @@ function SignUpPage() {
       setBusy(false);
       return;
     }
-    void navigate({ to: landingForRole(result.viewer.role) });
+    goOn(result.viewer.role);
     setBusy(false);
   };
 
@@ -114,10 +137,15 @@ function SignUpPage() {
                 required
               />
               <button className="builder-primary login-continue" type="submit" disabled={busy}>
-                {busy ? "Saving..." : "Save and continue"}
+                Save and continue
               </button>
             </form>
             {status && <p className="login-status" role="alert">{status}</p>}
+            <p className="login-new">
+              <button className="text-link" type="button" onClick={() => void signOut("live")}>
+                Log out
+              </button>
+            </p>
           </div>
         </section>
       </MarketingShell>
@@ -177,11 +205,12 @@ function SignUpPage() {
             />
             <p className="demo-data-note">Use at least 10 letters or numbers.</p>
             <button className="builder-primary login-continue" type="submit" disabled={busy}>
-              {busy ? "Creating..." : "Create my account"}
+              Create my account
             </button>
           </form>
           <p className="login-new">
-            Already have an account? <a href="/login">Log in</a>
+            Already have an account?{" "}
+            <a href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}>Log in</a>
           </p>
           {status && (
             <p className="login-status" role="alert">

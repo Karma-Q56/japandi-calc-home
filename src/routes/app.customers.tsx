@@ -1,11 +1,15 @@
+import { SectionTabs } from "@/components/patron/kit/SectionTabs";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { useRouter } from "@tanstack/react-router";
 import { api } from "@/api";
 import { demoRepo } from "@/data/repo";
 import { useDemoState } from "@/data/useDemoState";
 import { requireRole } from "@/data/session";
 import { getCustomerListFn, getDataModeFn } from "@/server/live";
 import type { LiveCustomerList } from "@/server/live-dashboard";
+import { LiveListPicker } from "@/components/patron/live/LiveListPicker";
+import { getListsFn } from "@/server/live-lists-fns";
 import { filterLiveCustomers, maskLivePhone } from "@/lib/live-customers";
 import { withChildren } from "@/lib/nested";
 import type { CampaignAudience } from "@/data/types";
@@ -96,15 +100,16 @@ export const Route = createFileRoute("/app/customers")({
   },
   loader: async () => {
     const { mode } = await getDataModeFn();
-    if (mode !== "live") return { mode, live: null };
-    return { mode, live: await getCustomerListFn() };
+    if (mode !== "live") return { mode, live: null, lists: null };
+    const [live, lists] = await Promise.all([getCustomerListFn(), getListsFn()]);
+    return { mode, live, lists };
   },
   component: CustomersWithChildren,
 });
 
 function Customers() {
   const data = Route.useLoaderData();
-  if (data.mode === "live") return <LiveCustomers data={data.live} />;
+  if (data.mode === "live") return <LiveCustomers data={data.live} lists={data.lists ?? []} />;
   return <DemoCustomers />;
 }
 
@@ -189,24 +194,17 @@ function DemoCustomers() {
           </button>
         }
       />
-      <div className="guest-tabs" role="tablist" aria-label="Guest views">
-        {GUEST_TABS.map((item) => (
-          <button
-            key={item}
-            type="button"
-            role="tab"
-            aria-selected={tab === item}
-            className={tab === item ? "is-active" : undefined}
-            onClick={() => {
-              setTab(item);
-              setFilter(item === "Birthdays" ? "birthdays" : "all");
-              setPage(1);
-            }}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
+      <SectionTabs
+        tabs={GUEST_TABS.map((item) => ({ id: item, label: item }))}
+        active={tab}
+        onSelect={(item) => {
+          setTab(item);
+          setFilter(item === "Birthdays" ? "birthdays" : "all");
+          setPage(1);
+        }}
+        label="Guest views"
+        className="section-tabs--inline"
+      />
       <StatGrid>
         <StatCard value={totalGuests} label="Guests" />
         <StatCard value={countFor("regulars")} label="Regulars" />
@@ -310,7 +308,7 @@ function DemoCustomers() {
               </span>
               <small>
                 {row.lastVisitAt
-                  ? `Last visit ${new Intl.DateTimeFormat("en-ZA", {
+                  ? `Last visit ${new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg",
                       dateStyle: "medium",
                     }).format(new Date(row.lastVisitAt))}`
                   : "No visits yet"}
@@ -331,10 +329,10 @@ function DemoCustomers() {
         />
       )}
       <div className="demo-control-actions">
-        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+        <button className="builder-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
           Previous
         </button>
-        <button disabled={page >= pages} onClick={() => setPage(page + 1)}>
+        <button className="builder-secondary" disabled={page >= pages} onClick={() => setPage(page + 1)}>
           Next
         </button>
       </div>
@@ -351,20 +349,20 @@ function DemoCustomers() {
             <div className="guest-drawer-head">
               <div>
                 <strong>{guest.name}</strong>
-                <small>Member since {new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(new Date(guest.joinedAt))}</small>
+                <small>Member since {new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", dateStyle: "medium" }).format(new Date(guest.joinedAt))}</small>
               </div>
-              <button type="button" onClick={() => { setOpenId(null); setRevealed(null); }}>Close</button>
+              <button className="row-action" type="button" onClick={() => { setOpenId(null); setRevealed(null); }}>Close</button>
             </div>
             <dl className="guest-drawer-facts">
               <div><dt>Phone</dt><dd>{revealed === guest.customerId ? revealedPhone : guest.maskedPhone}</dd></div>
               <div><dt>Stamps</dt><dd>{countLabel(guest.stampsCurrent, "stamp")}</dd></div>
               <div><dt>Rewards ready</dt><dd>{guest.rewardsWaiting}</dd></div>
-              <div><dt>Last visit</dt><dd>{guest.lastVisitAt ? new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(new Date(guest.lastVisitAt)) : "No visits yet"}</dd></div>
+              <div><dt>Last visit</dt><dd>{guest.lastVisitAt ? new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", dateStyle: "medium" }).format(new Date(guest.lastVisitAt)) : "No visits yet"}</dd></div>
               <div><dt>SMS</dt><dd>{guest.smsOptedIn ? "Opted in" : "No consent"}</dd></div>
             </dl>
             <div className="guest-drawer-actions">
               {revealed !== guest.customerId ? (
-                <button
+                <button className="row-action"
                   type="button"
                   onClick={() => {
                     const phone = revealPhoneFor(guest.customerId);
@@ -375,11 +373,11 @@ function DemoCustomers() {
                   Show phone
                 </button>
               ) : (
-                <button type="button" onClick={() => setRevealed(null)}>Hide phone</button>
+                <button className="row-action" type="button" onClick={() => setRevealed(null)}>Hide phone</button>
               )}
               <a href={`/app/customers/${guest.customerId}`}>Open full profile</a>
               {guest.smsOptedIn && (
-                <button
+                <button className="row-action"
                   type="button"
                   onClick={() => {
                     const withdrawn = api.customers.remove({
@@ -411,7 +409,16 @@ function DemoCustomers() {
   }
 }
 
-function LiveCustomers({ data }: { data: LiveCustomerList | null }) {
+function LiveCustomers({
+  data,
+  lists,
+}: {
+  data: LiveCustomerList | null;
+  lists: Array<{ id: string; name: string; guestCount: number }>;
+}) {
+  const router = useRouter({ warn: false });
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<CustomerFilter>("all");
   const [sort, setSort] = useState<CustomerSort>("recent");
@@ -439,7 +446,7 @@ function LiveCustomers({ data }: { data: LiveCustomerList | null }) {
       <PageHeader
         eyebrow={`Customers · ${data.restaurantName}`}
         title="Your regulars."
-        intro="Read from your live guest list. Profile, export and list tools come next."
+        intro="Everyone on your loyalty card. Select a name to see their stamps and rewards."
       />
       <div className="builder-fields customer-filters">
         <FormField label="Search name or phone">
@@ -479,9 +486,37 @@ function LiveCustomers({ data }: { data: LiveCustomerList | null }) {
       <p className="demo-data-note">
         {countLabel(rows.length, "guest")} · page {current} of {pages}
       </p>
+      <LiveListPicker
+        lists={lists}
+        selecting={selecting}
+        selected={selected}
+        matching={rows.map((row) => row.membershipId)}
+        onSelecting={(next) => {
+          setSelecting(next);
+          setSelected([]);
+        }}
+        onSelected={setSelected}
+        onSaved={() => void router?.invalidate()}
+      />
       <div className="customer-table">
         {shown.map((row) => (
           <div className="customer-row" key={row.membershipId}>
+            {selecting && (
+              <label className="customer-select">
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${row.name}`}
+                  checked={selected.includes(row.membershipId)}
+                  onChange={(event) =>
+                    setSelected((current) =>
+                      event.target.checked
+                        ? [...current, row.membershipId]
+                        : current.filter((id) => id !== row.membershipId),
+                    )
+                  }
+                />
+              </label>
+            )}
             <div className="customer-row-main">
               <span>
                 <strong>
@@ -517,10 +552,10 @@ function LiveCustomers({ data }: { data: LiveCustomerList | null }) {
         />
       )}
       <div className="demo-control-actions">
-        <button disabled={current <= 1} onClick={() => setPage(current - 1)}>
+        <button className="builder-secondary" disabled={current <= 1} onClick={() => setPage(current - 1)}>
           Previous
         </button>
-        <button disabled={current >= pages} onClick={() => setPage(current + 1)}>
+        <button className="builder-secondary" disabled={current >= pages} onClick={() => setPage(current + 1)}>
           Next
         </button>
       </div>

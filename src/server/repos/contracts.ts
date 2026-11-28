@@ -54,6 +54,8 @@ export interface PublicPage {
   pageTemplate: string;
   menu: PublicMenuItem[];
   specials: PublicSpecial[];
+  /** Active branches, main first. Empty for a single-site venue with no branch rows. */
+  branches: Array<{ id: string; name: string; suburb: string | null; isMain: boolean }>;
 }
 
 export interface LeadInput {
@@ -84,6 +86,14 @@ export interface JoinInput {
   source: string;
   // Demo OTP seam: verified in demo, NOT real auth. Live keeps the same seam.
   otpVerified?: boolean;
+}
+
+/** A signed-in guest adding a card. The customer id always comes from their session. */
+export interface JoinCardInput {
+  slug: string;
+  customerId: string;
+  marketingSms: boolean;
+  source: string;
 }
 
 export interface JoinResult {
@@ -137,6 +147,7 @@ export interface PatronRepos {
   getPublicPage(slug: string): Promise<PublicPage | null>;
   submitLead(input: LeadInput): Promise<{ id: string; reference?: string }>;
   joinGuest(input: JoinInput): Promise<JoinResult>;
+  joinCard(input: JoinCardInput): Promise<JoinResult>;
   getCard(slug: string, customerId: string): Promise<CardView | null>;
   listCards(customerId: string): Promise<{ membershipId: string; restaurantSlug: string }[]>;
   recordStamp(input: {

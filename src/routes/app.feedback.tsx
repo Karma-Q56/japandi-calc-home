@@ -19,13 +19,7 @@ import {
   FEEDBACK_SHOT_MAX_BYTES,
   FEEDBACK_STATUS_LABELS,
 } from "@/domain/feedback";
-import {
-  Badge,
-  EmptyState,
-  FormField,
-  Helper,
-  PageHeader,
-} from "@/components/patron/dash";
+import { ConfirmDialog, Badge, EmptyState, FormField, Helper, PageHeader } from "@/components/patron/dash";
 import {
   HELP_ASK_LIMIT,
   HELP_ASK_MIN,
@@ -332,7 +326,7 @@ function DemoFeedback() {
             {askPhotos.map((photo) => (
               <figure key={photo.dataUrl.slice(-32)}>
                 <img src={photo.dataUrl} alt={photo.name} />
-                <button
+                <button className="row-action is-danger"
                   type="button"
                   onClick={() => setAskPhotos((current) => current.filter((item) => item !== photo))}
                 >
@@ -391,7 +385,13 @@ function DemoFeedback() {
                           <button className="builder-primary" onClick={() => applyDraft(draft.id)}>
                             Use these words
                           </button>
-                          <button onClick={() => dropDraft(draft.id)}>Throw away</button>
+                          <ConfirmDialog
+                            label="Throw away"
+                            question="Throw away these words?"
+                            confirmLabel="Yes, throw away"
+                            buttonClass="row-action is-danger"
+                            onConfirm={() => dropDraft(draft.id)}
+                          />
                         </div>
                       </div>
                     )}

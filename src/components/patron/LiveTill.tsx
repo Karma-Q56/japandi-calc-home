@@ -1,8 +1,11 @@
+import { safely } from "@/lib/server-call";
 import { useEffect, useState } from "react";
 import { CardScanner } from "@/components/patron/CardScanner";
 import { TillOrderStep } from "@/components/patron/live/TillOrderStep";
-import { FormField, PageHeader } from "@/components/patron/dash";
+import { FormField, PageHeader, ConfirmDialog } from "@/components/patron/dash";
 import { signOut } from "@/lib/sign-out";
+import { TillAction, TillStaffBar } from "@/components/patron/till/TillParts";
+import { useTillFeedback } from "@/lib/till-feedback";
 import { rewardGiveLine } from "@/lib/reward-copy";
 import { SIGNED_OUT_MESSAGE, UNLOCK_FIRST_MESSAGE } from "@/lib/till-messages";
 import {
@@ -10,6 +13,7 @@ import {
   lookupGuestFn,
   pairTillFn,
   tillRecordStampFn,
+  tillRedeemOfferFn,
   tillRedeemRewardFn,
   tillSignInFn,
   tillSignOutFn,
@@ -17,8 +21,6 @@ import {
   tillUnpairFn,
 } from "@/server/live";
 import type { LiveLookup, TillState } from "@/server/live-till";
-
-type Feedback = { kind: "ok" | "error"; text: string } | null;
 
 /**
  * Live till. Pairing, PIN sign in, stamping and redemption all go through the
@@ -32,9 +34,10 @@ export function LiveTill() {
   const [lookupCode, setLookupCode] = useState("");
   const [lookup, setLookup] = useState<LiveLookup | null>(null);
   const [scanning, setScanning] = useState(false);
-  const [feedback, setFeedback] = useState<Feedback>(null);
+  const { feedback, show, clear, clearIfRead } = useTillFeedback();
   const [busy, setBusy] = useState(false);
   const [orderFor, setOrderFor] = useState<string | null>(null);
+  const [offerCode, setOfferCode] = useState("");
   const [lastRedeem, setLastRedeem] = useState<{ rewardId: string; canUndoUntil: number } | null>(
     null,
   );
@@ -44,7 +47,7 @@ export function LiveTill() {
   };
 
   const say = (kind: "ok" | "error", text: string) => {
-    setFeedback({ kind, text });
+    show(kind, text);
     // The server clears a dead sign in, so reloading puts the PIN screen back.
     if (kind === "error" && (text === SIGNED_OUT_MESSAGE || text === UNLOCK_FIRST_MESSAGE)) {
       void load();
@@ -57,54 +60,57 @@ export function LiveTill() {
 
   const pair = async () => {
     setBusy(true);
-    const result = await pairTillFn({ data: { code: pairingCode } });
+    const result = await safely(pairTillFn({ data: { code: pairingCode } }));
     setBusy(false);
     if (!result.ok) {
       say("error", result.message);
       return;
     }
     setPairingCode("");
-    setFeedback(null);
     say("ok", "Till paired.");
     await load();
   };
 
   const signIn = async () => {
     setBusy(true);
-    const result = await tillSignInFn({ data: { staffId, pin } });
+    const result = await safely(tillSignInFn({ data: { staffId, pin } }));
     setBusy(false);
     setPin("");
     if (!result.ok) {
       say("error", result.message);
       return;
     }
-    setFeedback(null);
+    clear();
     await load();
   };
 
   const runLookup = async (raw: string) => {
     const code = raw.trim();
-    if (!code) return;
+    if (!code) {
+      say("error", "Type the member code or phone number first.");
+      return;
+    }
     setBusy(true);
-    const result = await lookupGuestFn({ data: { code } });
+    const result = await safely(lookupGuestFn({ data: { code } }));
     setBusy(false);
     setLastRedeem(null);
     setOrderFor(null);
+    setOfferCode("");
     if (!result.ok) {
       setLookup(null);
       say("error", result.message);
       return;
     }
-    setFeedback(null);
+    clearIfRead();
     setLookup(result);
   };
 
   const addStamp = async () => {
     if (!lookup?.ok) return;
     setBusy(true);
-    const result = await tillRecordStampFn({
+    const result = await safely(tillRecordStampFn({
       data: { membershipId: lookup.membershipId, key: crypto.randomUUID() },
-    });
+    }));
     if (!result.ok) {
       setBusy(false);
       say("error", result.message);
@@ -123,9 +129,9 @@ export function LiveTill() {
     setLookup({ ...lookup, stampsCurrent: result.stampsCurrent });
     setOrderFor(lookup.membershipId);
     // Reload so any new reward shows the Redeem button.
-    const fresh = await lookupGuestFn({
+    const fresh = await safely(lookupGuestFn({
       data: { code: lookupCode.trim() || lookup.membershipId },
-    });
+    }));
     setBusy(false);
     if (fresh.ok) setLookup(fresh);
   };
@@ -133,9 +139,9 @@ export function LiveTill() {
   const redeem = async (rewardId: string) => {
     if (!lookup?.ok) return;
     setBusy(true);
-    const result = await tillRedeemRewardFn({
+    const result = await safely(tillRedeemRewardFn({
       data: { membershipId: lookup.membershipId, rewardId },
-    });
+    }));
     setBusy(false);
     if (!result.ok) {
       say("error", result.message);
@@ -152,10 +158,30 @@ export function LiveTill() {
     setLastRedeem({ rewardId, canUndoUntil: result.canUndoUntil });
   };
 
+  const redeemOffer = async () => {
+    if (!lookup?.ok || !offerCode.trim()) return;
+    setBusy(true);
+    const result = await safely(tillRedeemOfferFn({
+      data: { membershipId: lookup.membershipId, code: offerCode, key: crypto.randomUUID() },
+    }));
+    setBusy(false);
+    if (!result.ok) {
+      say("error", result.message);
+      return;
+    }
+    setOfferCode("");
+    say(
+      "ok",
+      result.give
+        ? `Code accepted: ${result.title}. Give: ${result.give}`
+        : `Code accepted: ${result.title}.`,
+    );
+  };
+
   const undoRedeem = async () => {
     if (!lastRedeem) return;
     setBusy(true);
-    const result = await tillUndoRedeemFn({ data: { rewardId: lastRedeem.rewardId } });
+    const result = await safely(tillUndoRedeemFn({ data: { rewardId: lastRedeem.rewardId } }));
     setBusy(false);
     if (!result.ok) {
       say("error", result.message);
@@ -171,7 +197,20 @@ export function LiveTill() {
     setLookup(null);
     setPin("");
     setStaffId("");
-    setFeedback(null);
+    clear();
+    await load();
+  };
+
+  /** Ends this staff member's sign in and goes back to the PIN screen. The till stays paired. */
+  const staffSignOut = async () => {
+    await tillSignOutFn();
+    setLookup(null);
+    setLookupCode("");
+    setLastRedeem(null);
+    setOrderFor(null);
+    setPin("");
+    setStaffId("");
+    clear();
     await load();
   };
 
@@ -265,9 +304,10 @@ export function LiveTill() {
           </FormField>
           <div className="pin-pad">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((key) => (
-              <button
+              <button className="pin-key"
                 key={key || "empty"}
                 disabled={!key}
+                aria-label={key === "⌫" ? "Delete last digit" : undefined}
                 onClick={() => {
                   if (key === "⌫") setPin((current) => current.slice(0, -1));
                   else setPin((current) => (current + key).slice(0, 4));
@@ -285,7 +325,10 @@ export function LiveTill() {
             Unlock till
           </button>
           {feedback && (
-            <p role={feedback.kind === "error" ? "alert" : "status"} className="field-error">
+            <p
+              role={feedback.kind === "error" ? "alert" : "status"}
+              className={feedback.kind === "error" ? "field-error" : "till-toast is-ok"}
+            >
               {feedback.text}
             </p>
           )}
@@ -295,12 +338,22 @@ export function LiveTill() {
     );
   }
 
+  const guest = lookup?.ok ? lookup : null;
+
   return (
     <main className="demo-hub page-width">
+      <TillStaffBar
+        name={state.staff.displayName}
+        onSignOut={() => void staffSignOut()}
+        feedback={feedback}
+      />
       <PageHeader
-        eyebrow={`Till · ${state.staff.displayName}`}
-        title={state.restaurant?.name ?? ""}
-        intro="Look up a guest, add a stamp and send them off with their reward."
+        /* A set, because a first branch is often named after the restaurant itself. */
+        eyebrow={[...new Set(["Till", state.restaurant?.name, state.restaurant?.branchName])]
+          .filter(Boolean)
+          .join(" · ")}
+        title={`${state.staff.displayName}, you're on the till.`}
+        intro="Find the guest by scanning their card or typing their code. Then pick what to do below."
       />
       <section className="guest-panel">
         <form
@@ -315,11 +368,16 @@ export function LiveTill() {
               value={lookupCode}
               onChange={(event) => setLookupCode(event.target.value.toUpperCase())}
               placeholder="PT… or +27…"
+              maxLength={80}
               autoComplete="off"
               autoCapitalize="characters"
             />
           </FormField>
-          <button className="builder-primary" type="submit" disabled={busy}>
+          <button
+            className={guest ? "builder-secondary" : "builder-primary"}
+            type="submit"
+            disabled={busy}
+          >
             Look up
           </button>
           <button className="builder-secondary" type="button" onClick={() => setScanning(true)}>
@@ -340,21 +398,16 @@ export function LiveTill() {
           onClose={() => setScanning(false)}
         />
       )}
-      {feedback && (
-        <p role={feedback.kind === "error" ? "alert" : "status"} className="till-toast is-error">
-          {feedback.text}
-        </p>
-      )}
-      {lookup?.ok && (
-        <section className="guest-panel">
+      {guest && (
+        <section className="guest-panel" aria-label="Guest">
           <div className="till-member">
             <h2>
-              {lookup.firstName}
-              {lookup.lastInitial ? ` ${lookup.lastInitial}.` : ""}
+              {guest.firstName}
+              {guest.lastInitial ? ` ${guest.lastInitial}.` : ""}
             </h2>
             <strong>
-              {lookup.stampsCurrent}
-              <i> / {lookup.stampsRequired}</i>
+              {guest.stampsCurrent}
+              <i> / {guest.stampsRequired}</i>
             </strong>
           </div>
           <div className="till-bar-track" aria-hidden>
@@ -362,34 +415,79 @@ export function LiveTill() {
               style={{
                 width: `${Math.min(
                   100,
-                  Math.round((lookup.stampsCurrent / Math.max(1, lookup.stampsRequired)) * 100),
+                  Math.round((guest.stampsCurrent / Math.max(1, guest.stampsRequired)) * 100),
                 )}%`,
               }}
             />
           </div>
-          <button className="builder-primary" disabled={busy} onClick={() => void addStamp()}>
-            Add stamp
-          </button>
-          {lookup.rewards.map((reward) => (
-            <button
-              key={reward.id}
-              className="builder-secondary"
-              disabled={busy}
-              onClick={() => void redeem(reward.id)}
-            >
-              Redeem: {rewardGiveLine(reward)}
-            </button>
-          ))}
-          {lastRedeem && (
-            <button className="builder-secondary" disabled={busy} onClick={() => void undoRedeem()}>
-              Undo redemption (10 minutes)
-            </button>
-          )}
         </section>
       )}
-      {lookup?.ok && orderFor === lookup.membershipId && (
+      <TillAction title="Add a stamp" help="Use this when the guest buys something." waiting={!guest}>
+        <button
+          className={guest ? "builder-primary" : "builder-secondary"}
+          disabled={busy || !guest}
+          onClick={() => void addStamp()}
+        >
+          Add stamp
+        </button>
+      </TillAction>
+      {guest && orderFor === guest.membershipId && (
         <TillOrderStep membershipId={orderFor} onDone={() => setOrderFor(null)} />
       )}
+      <TillAction
+        title="Redeem a reward"
+        help="Use this when the guest wants a reward they have earned."
+        waiting={!guest}
+      >
+        {guest && guest.rewards.length === 0 && (
+          <p className="till-waiting">No rewards waiting for this guest.</p>
+        )}
+        {guest?.rewards.map((reward) => (
+          <button
+            key={reward.id}
+            className="builder-secondary"
+            disabled={busy}
+            onClick={() => void redeem(reward.id)}
+          >
+            Redeem: {rewardGiveLine(reward)}
+          </button>
+        ))}
+        {guest && lastRedeem && (
+          <button className="builder-secondary" disabled={busy} onClick={() => void undoRedeem()}>
+            Undo redemption (10 minutes)
+          </button>
+        )}
+      </TillAction>
+      <TillAction
+        title="Redeem an offer code"
+        help="Use this when the guest shows a code from a special or a message."
+        waiting={!guest}
+      >
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void redeemOffer();
+          }}
+        >
+          <FormField label="Offer code" hint="Exactly as the guest shows it.">
+            <input
+              value={offerCode}
+              onChange={(event) => setOfferCode(event.target.value.toUpperCase())}
+              maxLength={20}
+              autoCapitalize="characters"
+              autoComplete="off"
+              disabled={!guest}
+            />
+          </FormField>
+          <button
+            className="builder-secondary"
+            type="submit"
+            disabled={busy || !guest || !offerCode.trim()}
+          >
+            Use this code
+          </button>
+        </form>
+      </TillAction>
       <TillAccountActions paired onUnpair={() => void unpair()} onLogOut={() => void leave()} />
     </main>
   );
@@ -407,9 +505,14 @@ function TillAccountActions({
   return (
     <div className="till-account-actions">
       {paired && (
-        <button type="button" className="guest-back" data-testid="unpair-till" onClick={onUnpair}>
-          Unpair this till
-        </button>
+        <span data-testid="unpair-till">
+          <ConfirmDialog
+            label="Unpair this till"
+            question="Unpair this till? The owner must give a new code to pair it again."
+            confirmLabel="Yes, unpair it"
+            onConfirm={onUnpair}
+          />
+        </span>
       )}
       <button type="button" className="guest-back" data-testid="staff-logout" onClick={onLogOut}>
         Log out

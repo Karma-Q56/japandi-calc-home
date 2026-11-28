@@ -28,6 +28,19 @@ export const createListFn = createServerFn({ method: "POST" })
     return createSavedList(viewer, data.name, data.membershipIds);
   });
 
+/** Add chosen guests to a saved list. */
+export const addToListFn = createServerFn({ method: "POST" })
+  .validator(z.object({ id: z.string().uuid(), membershipIds: z.array(z.string().uuid()).max(2000) }))
+  .handler(async ({ data }) => {
+    const [{ readViewer }, { addToSavedList }] = await Promise.all([
+      import("./auth-viewer"),
+      import("./live-lists"),
+    ]);
+    const viewer = await readViewer();
+    if (!viewer) return { ok: false as const, message: "Sign in again." };
+    return addToSavedList(viewer, data.id, data.membershipIds);
+  });
+
 /** Rename a saved list. */
 export const renameListFn = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.string().uuid(), name: z.string().max(200) }))

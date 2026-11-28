@@ -4,7 +4,6 @@ import {
   redirect,
   Link,
   Outlet,
-  useChildMatches,
   useRouterState,
 } from "@tanstack/react-router";
 import { demoRepo } from "@/data/repo";
@@ -12,7 +11,6 @@ import { requireRole } from "@/data/session";
 import { canOpenArea } from "@/lib/auth-rules";
 import { getDataModeFn, getViewerFn } from "@/server/live";
 import { APP_NAME } from "@/config/app";
-import { DemoPlaceholder } from "@/components/patron/DemoPlaceholder";
 import { signOut } from "@/lib/sign-out";
 
 const LINKS = [
@@ -26,7 +24,6 @@ const LINKS = [
 
 function OpsShell() {
   const { mode } = Route.useLoaderData();
-  const children = useChildMatches();
   const path = useRouterState({ select: (state) => state.location.pathname });
   return (
     <div className="opsx">
@@ -55,21 +52,16 @@ function OpsShell() {
           Log out
         </button>
       </header>
-      {children.length > 0 ? (
-        <Outlet />
-      ) : (
-        <DemoPlaceholder
-          title="Operator console"
-          description="Pick a section above to set up restaurants, look and feel, credit and campaigns."
-        />
-      )}
+      <Outlet />
     </div>
   );
 }
 
 const OpsPage = markOutletComponent(OpsShell);
 export const Route = createFileRoute("/ops")({
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
+    // The console has no home screen of its own. Open the restaurants list.
+    if (location.pathname.replace(/\/$/, "") === "/ops") throw redirect({ to: "/ops/restaurants" });
     const { mode } = await getDataModeFn();
     if (mode === "live") {
       const viewer = await getViewerFn();

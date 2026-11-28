@@ -1,8 +1,10 @@
+import { refuseUnreadableColours } from "@/lib/card-palettes";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { demoRepo } from "@/data/repo";
 import { requireRole } from "@/data/session";
 import { api } from "@/api";
+import { getDataModeFn } from "@/server/live";
 import { can } from "@/clients/registry";
 import { ThemeEditor } from "@/components/patron/ThemeEditor";
 import { Badge, EmptyState, FormField, Helper, PageHeader } from "@/components/patron/dash";
@@ -17,7 +19,11 @@ import type { PageTemplate, Restaurant } from "@/data/types";
 import { useDemoState } from "@/data/useDemoState";
 
 export const Route = createFileRoute("/ops/restaurants/$id/look")({
-  beforeLoad: () => {
+  beforeLoad: async ({ params }) => {
+    // This editor works on demo data only. Live operators stay on the live restaurant page.
+    if ((await getDataModeFn()).mode === "live") {
+      throw redirect({ to: "/ops/restaurants/$id", params: { id: params.id } });
+    }
     if (!requireRole("operator")(demoRepo.read().session)) throw redirect({ to: "/login" });
   },
   component: LookEditor,
@@ -123,6 +129,11 @@ function LookEditor() {
   };
 
   const save = () => {
+    const refusal = refuseUnreadableColours(currentTheme.ink, currentTheme.paper);
+    if (refusal) {
+      setNotice(refusal);
+      return;
+    }
     const result = api.restaurant.update(restaurant.id, {
       theme: currentTheme,
       pageConfig: currentBlocks,
@@ -146,7 +157,7 @@ function LookEditor() {
             publish, send messages or spend credit. Guest phone numbers stay masked. Help ends on{" "}
             {helpDate(mode.until ?? "")}.
           </p>
-          <button onClick={closeHelp}>Stop helping</button>
+          <button className="row-action" onClick={closeHelp}>Stop helping</button>
         </div>
       )}
       {help.active && !helpingHere && (
@@ -320,10 +331,10 @@ function LookEditor() {
                   {block.type}
                 </label>
                 <div>
-                  <button aria-label={`Move ${block.type} up`} onClick={() => move(index, -1)}>
+                  <button className="row-action is-icon" aria-label={`Move ${block.type} up`} onClick={() => move(index, -1)}>
                     ↑
                   </button>
-                  <button aria-label={`Move ${block.type} down`} onClick={() => move(index, 1)}>
+                  <button className="row-action is-icon" aria-label={`Move ${block.type} down`} onClick={() => move(index, 1)}>
                     ↓
                   </button>
                 </div>

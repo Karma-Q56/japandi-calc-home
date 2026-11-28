@@ -1,28 +1,8 @@
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import {
-  LayoutDashboard,
-  Users,
-  Gift,
-  Megaphone,
-  Ellipsis,
-  Globe,
-  ChartNoAxesColumn,
-  Settings,
-} from "lucide-react";
-
-type Item = { to: string; label: string; icon: ComponentType; end?: boolean };
-
-/** The seven owner sections. Older tools keep their URLs and light up their section here. */
-export const OWNER_NAV: Item[] = [
-  { to: "/app", label: "Home", icon: LayoutDashboard, end: true },
-  { to: "/app/customers", label: "Guests", icon: Users },
-  { to: "/app/loyalty", label: "Loyalty", icon: Gift },
-  { to: "/app/specials", label: "Campaigns", icon: Megaphone },
-  { to: "/app/page", label: "Your page", icon: Globe },
-  { to: "/app/insights", label: "Insights", icon: ChartNoAxesColumn },
-  { to: "/app/settings", label: "Settings", icon: Settings },
-];
+import { Ellipsis } from "lucide-react";
+import { OWNER_NAV, type Item } from "./owner-nav-sections";
+import { SectionTabs } from "./kit/SectionTabs";
 
 /** Tool URL prefix -> the section it belongs to. Longest prefix wins. */
 const SECTION_OF: Array<[prefix: string, to: string]> = [
@@ -38,6 +18,8 @@ const SECTION_OF: Array<[prefix: string, to: string]> = [
   ["/app/team", "/app/settings"],
   ["/app/feedback", "/app/settings"],
   ["/app/audit", "/app/settings"],
+  ["/app/locations", "/app/settings"],
+  ["/app/billing", "/app/settings"],
 ];
 
 function sectionFor(path: string): string | null {
@@ -154,8 +136,10 @@ const SECTION_TABS: Record<string, Array<{ to: string; label: string }>> = {
   "/app/settings": [
     { to: "/app/settings", label: "Details" },
     { to: "/app/team", label: "Team" },
+    { to: "/app/locations", label: "Branches" },
     { to: "/app/feedback", label: "Feedback" },
     { to: "/app/audit", label: "Activity log" },
+    { to: "/app/billing", label: "Plan and billing" },
   ],
   "/app/insights": [
     { to: "/app/insights", label: "Insights" },
@@ -165,24 +149,23 @@ const SECTION_TABS: Record<string, Array<{ to: string; label: string }>> = {
   // tab bar (LoyaltyTabs) inside the page, so a second bar above would repeat it.
 };
 
-export function OwnerSectionTabs() {
+/** Live reports sit on the Performance tab of Insights, so live has no separate Reports page. */
+const DEMO_ONLY_TABS = new Set(["/app/reports"]);
+
+export function OwnerSectionTabs({ live = false }: { live?: boolean }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
   const clean = path.replace(/\/$/, "") || "/app";
   const section = sectionFor(clean);
-  const tabs = section ? SECTION_TABS[section] : undefined;
-  if (!tabs) return null;
+  const all = section ? SECTION_TABS[section] : undefined;
+  const tabs = live ? all?.filter((tab) => !DEMO_ONLY_TABS.has(tab.to)) : all;
+  // A bar with one tab has nowhere to go.
+  if (!tabs || tabs.length < 2) return null;
   return (
-    <nav className="ox-subtabs" aria-label="In this section">
-      {tabs.map((tab) => (
-        <Link
-          key={tab.to}
-          to={tab.to}
-          className={`ox-subtab${clean === tab.to ? " is-active" : ""}`}
-          aria-current={clean === tab.to ? "page" : undefined}
-        >
-          {tab.label}
-        </Link>
-      ))}
-    </nav>
+    <SectionTabs
+      tabs={tabs.map((tab) => ({ id: tab.to, href: tab.to, label: tab.label }))}
+      active={clean}
+      label="In this section"
+      className="section-tabs--page"
+    />
   );
 }

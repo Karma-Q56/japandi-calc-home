@@ -8,6 +8,8 @@ import {
 import { Check, ChevronLeft, Gift, Stamp, X } from "lucide-react";
 import type { Theme } from "@/data/types";
 import { BackLink } from "../BackLink";
+import { readableOnAccent } from "@/theme/contrast";
+import { SectionTabs } from "./SectionTabs";
 
 export { BackLink };
 
@@ -166,20 +168,13 @@ export function Tabs<T extends string>({
   label: string;
 }) {
   return (
-    <div className="pk-tabs" role="tablist" aria-label={label}>
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="tab"
-          className="pk-tab"
-          aria-selected={value === option.value}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <SectionTabs
+      tabs={options.map((option) => ({ id: option.value, label: option.label }))}
+      active={value}
+      onSelect={onChange}
+      label={label}
+      className="section-tabs--inline"
+    />
   );
 }
 
@@ -393,11 +388,13 @@ export function StampCircles({
   label?: string;
   tick?: boolean;
 }) {
+  // A half typed number in a settings box (999999999, -5) must not break the screen.
+  const count = Number.isFinite(total) ? Math.min(60, Math.max(0, Math.floor(total))) : 0;
   return (
     <div className="pk-stamps" role="img" aria-label={label ?? `${filled} of ${total} stamps`}>
-      {Array.from({ length: total }, (_, index) => {
+      {Array.from({ length: count }, (_, index) => {
         const on = index < filled;
-        const reward = index === total - 1;
+        const reward = index === count - 1;
         return (
           <span
             key={index}
@@ -433,13 +430,13 @@ export function VenueMark({
   size = "md",
 }: {
   name: string;
-  theme?: Pick<Theme, "accent" | "paper" | "logo">;
+  theme?: Pick<Theme, "accent" | "ink" | "paper" | "logo">;
   size?: "sm" | "md";
 }) {
   const style = theme
     ? {
         background: theme.accent,
-        color: theme.paper,
+        color: readableOnAccent(theme.accent, theme.ink, theme.paper),
       }
     : undefined;
   return (

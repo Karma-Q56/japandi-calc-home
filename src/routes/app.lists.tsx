@@ -1,3 +1,4 @@
+import { composerHref } from "@/lib/live-campaigns";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useState, useSyncExternalStore } from "react";
 import { api } from "@/api";
@@ -121,7 +122,7 @@ function LiveListsPage({ lists }: { lists: LiveList[] | null }) {
             )}
             {renaming !== list.id && (
               <span className="row-actions">
-                <a className="row-action is-primary" href="/app/campaigns/new">
+                <a className="row-action is-primary" href={composerHref({ segment: "saved_list", listId: list.id })}>
                   Send to this list
                 </a>
                 <button
@@ -138,7 +139,7 @@ function LiveListsPage({ lists }: { lists: LiveList[] | null }) {
                   label="Delete"
                   question="Delete this list? Only the list goes. The guests and their consent stay."
                   confirmLabel="Delete list"
-                  buttonClass="row-action"
+                  buttonClass="row-action is-danger"
                   onConfirm={() => remove(list.id)}
                 />
               </span>
@@ -212,7 +213,7 @@ function DemoListsPage() {
                 state.customers.find((c: Customer) => c.id === m.customerId)?.name ?? "A guest",
               ),
             );
-          const updated = new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(
+          const updated = new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", dateStyle: "medium" }).format(
             new Date(list.updatedAt),
           );
           return (
@@ -229,12 +230,12 @@ function DemoListsPage() {
                 )}
               </span>
               <span className="row-actions">
-                <a className="row-action is-primary" href="/app/campaigns/new">
+                <a className="row-action is-primary" href={composerHref({ segment: "saved_list", listId: list.id })}>
                   Send to this list
                 </a>
                 <button
                   type="button"
-                  className="row-action"
+                  className="row-action is-danger"
                   onClick={() => api.audience.deleteList({ id: list.id, restaurantId: restaurant.id })}
                 >
                   Delete

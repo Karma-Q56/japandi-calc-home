@@ -2,8 +2,14 @@ import { useState } from "react";
 import { createSeed } from "@/data/seed";
 import type { PageTemplate, Theme } from "@/data/types";
 import { LOGO_STAMP_GRIDS, buildLogoStamp, validateLogoFile } from "@/lib/logo-stamp";
-import { CARD_PALETTES, cardTextIsReadable } from "@/lib/card-palettes";
-import { ThemeProvider, themeHasAccessibleContrast } from "@/theme";
+import {
+  CARD_PALETTES,
+  refuseUnreadableColours,
+  suggestReadableInk,
+  suggestReadablePaper,
+} from "@/lib/card-palettes";
+import { ThemeProvider } from "@/theme";
+import { darkenForWhiteText, themeHasAccessibleContrast } from "@/theme/contrast";
 import cafePhoto from "@/assets/cafe-hero.jpg";
 import { LoyaltyCard } from "./LoyaltyCard";
 import { StampGlyph } from "./StampIcon";
@@ -80,7 +86,7 @@ export function ThemePreview({
                 className={`vp-hero${theme.coverPhoto ? " has-uploaded-photo" : ""}`}
                 style={theme.coverPhoto
                   ? { ["--vp-photo" as string]: `url(${theme.coverPhoto})` }
-                  : { ["--vp-hero-accent" as string]: theme.accent, ["--vp-hero-paper" as string]: theme.paper }}
+                  : { ["--vp-hero-accent" as string]: darkenForWhiteText(theme.accent), ["--vp-hero-paper" as string]: theme.paper }}
               >
                 <p>Johannesburg</p>
                 <h2>{name}</h2>
@@ -135,7 +141,8 @@ export function ThemeEditor({
   const [pendingLogo, setPendingLogo] = useState<File | null>(null);
   const [coverError, setCoverError] = useState("");
   const [coverBusy, setCoverBusy] = useState(false);
-  const [colourRefusal, setColourRefusal] = useState("");
+  // The colour the owner picked last stays; the readable fix changes the other one.
+  const [lastPicked, setLastPicked] = useState<"ink" | "paper">("paper");
   const set = <K extends keyof Theme>(key: K, value: Theme[K]) => onChange({ ...theme, [key]: value });
   const color = (label: string, key: keyof Theme) => (
     <label className="builder-field theme-color-field">
@@ -145,15 +152,8 @@ export function ThemeEditor({
         value={theme[key] as string}
         onChange={(event) => {
           const next = event.target.value;
-          // Keep the pick so the owner sees it, but flag an unreadable pair.
-          // The Design page refuses to preview or publish while it is unreadable.
-          const ink = key === "ink" ? next : theme.ink;
-          const paper = key === "paper" ? next : theme.paper;
-          setColourRefusal(
-            (key === "ink" || key === "paper") && !cardTextIsReadable(ink, paper)
-              ? "Text and background are too close to read comfortably. Darken the text or lighten the background."
-              : "",
-          );
+          // Keep the pick so the owner sees it. Saving stays refused while it cannot be read.
+          if (key === "ink" || key === "paper") setLastPicked(key);
           set(key, next as never);
         }}
       />
@@ -255,12 +255,12 @@ export function ThemeEditor({
           <h3>Start from a look</h3>
           <div className="te-presets">
             {presets.map((preset) => (
-              <button key={preset.name} type="button" onClick={() => onChange({ ...preset.theme })}>
+              <button className="te-preset" key={preset.name} type="button" onClick={() => onChange({ ...preset.theme })}>
                 <i style={{ background: preset.theme.accent }} />
                 {preset.name}
               </button>
             ))}
-            <button type="button" onClick={() => onChange({ ...blankTheme })}>
+            <button className="te-preset" type="button" onClick={() => onChange({ ...blankTheme })}>
               <i style={{ background: blankTheme.accent }} />
               Blank
             </button>
@@ -272,7 +272,7 @@ export function ThemeEditor({
           <h3>Colours</h3>
           <div className="te-presets">
             {CARD_PALETTES.map((palette) => (
-              <button
+              <button className="te-preset"
                 key={palette.id}
                 type="button"
                 onClick={() =>
@@ -292,16 +292,25 @@ export function ThemeEditor({
             {color("Stamp", "stampFilled")}
             {color("Empty stamp", "stampEmpty")}
           </div>
-          {colourRefusal && (
-            <p className="theme-warning" role="alert">
-              {colourRefusal}
-            </p>
-          )}
           {!themeHasAccessibleContrast(theme) && (
-            <p className="theme-warning" role="alert">
-              Text and background are too close to read comfortably. Make the text darker or the
-              background lighter.
-            </p>
+            <div className="theme-fix">
+              <p className="theme-warning" role="alert">
+                {refuseUnreadableColours(theme.ink, theme.paper)}
+              </p>
+              <button
+                type="button"
+                className="builder-secondary"
+                onClick={() =>
+                  onChange(
+                    lastPicked === "ink"
+                      ? { ...theme, paper: suggestReadablePaper(theme.ink) }
+                      : { ...theme, ink: suggestReadableInk(theme.paper) },
+                  )
+                }
+              >
+                Use a readable colour
+              </button>
+            </div>
           )}
         </section>
 
@@ -309,7 +318,7 @@ export function ThemeEditor({
           <h3>Stamp</h3>
           <div className="te-shapes">
             {SHAPES.map((shape) => (
-              <button
+              <button className="te-shape"
                 key={shape.id}
                 type="button"
                 aria-pressed={theme.stampShape === shape.id}
@@ -326,7 +335,7 @@ export function ThemeEditor({
           <h3>Card</h3>
           <div className="te-presets">
             {BACKGROUNDS.filter((item) => !live || item.id !== "photo").map((item) => (
-              <button
+              <button className="te-preset"
                 key={item.id}
                 type="button"
                 aria-pressed={theme.cardBackground === item.id}
@@ -405,7 +414,7 @@ export function ThemeEditor({
               </figure>
               <button
                 type="button"
-                className="builder-secondary"
+                className="builder-secondary is-danger"
                 onClick={() => {
                   const { logoStamp: _stamp, ...rest } = theme;
                   setPendingLogo(null);
@@ -428,7 +437,7 @@ export function ThemeEditor({
                 ["menu-first", "Menu first"],
                 ["minimal", "Minimal"],
               ] as const).map(([id, label]) => (
-                <button
+                <button className="te-preset"
                   key={id}
                   type="button"
                   aria-pressed={template === id}
@@ -456,7 +465,7 @@ export function ThemeEditor({
           </label>
           {coverBusy && <p className="te-help">Resizing photo…</p>}
           {coverError && <p className="theme-warning" role="alert">{coverError}</p>}
-          {theme.coverPhoto && <button type="button" className="builder-secondary" onClick={removeCover}>Remove cover photo</button>}
+          {theme.coverPhoto && <button type="button" className="builder-secondary is-danger" onClick={removeCover}>Remove cover photo</button>}
         </section>
         )}
 
@@ -493,7 +502,7 @@ export function ThemeEditor({
             Stamp logo · optional · up to 300 KB
             <input type="file" accept="image/png,image/jpeg,image/svg+xml" onChange={(event) => uploadLogo(event.target.files?.[0])} />
             {theme.logo && (
-              <button type="button" className="builder-secondary" onClick={removeLogo}>
+              <button type="button" className="builder-secondary is-danger" onClick={removeLogo}>
                 Remove logo
               </button>
             )}
@@ -505,10 +514,10 @@ export function ThemeEditor({
       <aside className="te-preview" aria-label="Live preview">
         {!live && (
         <div className="te-tabs" role="group" aria-label="Preview">
-          <button type="button" aria-pressed={view === "card"} onClick={() => setView("card")}>
+          <button className="te-tab" type="button" aria-pressed={view === "card"} onClick={() => setView("card")}>
             Guest card
           </button>
-          <button type="button" aria-pressed={view === "page"} onClick={() => setView("page")}>
+          <button className="te-tab" type="button" aria-pressed={view === "page"} onClick={() => setView("page")}>
             Public page
           </button>
         </div>

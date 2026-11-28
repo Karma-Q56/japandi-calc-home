@@ -28,7 +28,7 @@ const slugSchema = z
 
 const uuidSchema = z.string().uuid("Invalid id.");
 
-// E.164 (+country, 8–15 digits). Spaces/dashes typed by users are stripped
+// E.164 (+country, 8 to 15 digits). Spaces/dashes typed by users are stripped
 // first; anything else that is not E.164 is rejected.
 const e164Schema = z.preprocess(
   (v) => (typeof v === "string" ? v.replace(/[\s-]/g, "") : v),
@@ -115,33 +115,24 @@ export const submitLeadFn = createServerFn({ method: "POST" })
     }
   });
 
-export const joinGuestFn = createServerFn({ method: "POST" })
+/**
+ * A signed-in guest adds a restaurant's card (live). Name and number come from their own
+ * login; the browser only chooses the restaurant and the message consent.
+ */
+export const joinCardFn = createServerFn({ method: "POST" })
   .validator(
     z.object({
       slug: slugSchema,
-      name: z.string().trim().min(1, "Enter your first name.").max(40),
-      phone: e164Schema,
+      agreed: z.literal(true, { message: "Please agree to the terms to join." }),
       marketingSms: z.boolean(),
       source: z.string().trim().min(1).max(64),
+      referralCode: z.string().trim().min(1).max(20).optional(),
     }),
   )
   .handler(async ({ data }) => {
-    const { repos } = getRepos(serverEnv());
-    try {
-      // No real phone verification exists yet: joins stay disabled unless the
-      // demo bypass is explicitly enabled (DEMO_OTP_BYPASS=true). See
-      // docs/decisions.md ("Phone verification (OTP) gate").
-      if (process.env["DEMO_OTP_BYPASS"] !== "true") {
-        return { ok: false as const, message: "Phone verification is not enabled yet." };
-      }
-      const result = await repos.joinGuest({ ...data, otpVerified: true });
-      return { ok: true as const, ...result };
-    } catch (error) {
-      return {
-        ok: false as const,
-        message: error instanceof Error ? error.message : "Could not join.",
-      };
-    }
+    const { readViewer } = await import("./auth-viewer");
+    const { joinForViewer } = await import("./live-join");
+    return joinForViewer(await readViewer(), data);
   });
 
 /** Verify a signed card token on the server (live mode). The secret never
@@ -498,15 +489,17 @@ export const resetStaffPinFn = createServerFn({ method: "POST" })
   });
 
 /** Create an 8 character pairing code, shown once. Owner only. */
-export const createTillPairingFn = createServerFn({ method: "POST" }).handler(async () => {
-  const [{ readViewer }, { createPairingCode }] = await Promise.all([
-    import("./auth-viewer"),
-    import("./live-till"),
-  ]);
-  const viewer = await readViewer();
-  if (!viewer) return { ok: false as const, message: "Sign in again." };
-  return createPairingCode(viewer);
-});
+export const createTillPairingFn = createServerFn({ method: "POST" })
+  .validator(z.object({ locationId: uuidSchema.nullable().optional() }).optional())
+  .handler(async ({ data }) => {
+    const [{ readViewer }, { createPairingCode }] = await Promise.all([
+      import("./auth-viewer"),
+      import("./live-till"),
+    ]);
+    const viewer = await readViewer();
+    if (!viewer) return { ok: false as const, message: "Sign in again." };
+    return createPairingCode(viewer, data?.locationId ?? null);
+  });
 
 /** Pair this browser as a till. Single use, rate limited per IP. */
 export const pairTillFn = createServerFn({ method: "POST" })
@@ -557,6 +550,19 @@ export const tillRedeemRewardFn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { redeemRewardAtTill } = await import("./live-till");
     return redeemRewardAtTill(data.membershipId, data.rewardId);
+  });
+
+export const tillRedeemOfferFn = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      membershipId: uuidSchema,
+      code: z.string().trim().min(1, "Type the offer code.").max(20),
+      key: keySchema,
+    }),
+  )
+  .handler(async ({ data }) => {
+    const { redeemOfferAtTill } = await import("./live-till");
+    return redeemOfferAtTill(data.membershipId, data.code, data.key);
   });
 
 export const tillUndoRedeemFn = createServerFn({ method: "POST" })

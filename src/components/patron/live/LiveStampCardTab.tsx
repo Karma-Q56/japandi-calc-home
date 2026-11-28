@@ -1,5 +1,6 @@
+import { safely } from "@/lib/server-call";
 import { useState } from "react";
-import { FormField, Helper } from "@/components/patron/dash";
+import { ConfirmDialog, FormField, Helper } from "@/components/patron/dash";
 import { updateLoyaltySettingsFn } from "@/server/live";
 import { saveLogoFn } from "@/server/live-logo-fns";
 import { removeOwnerLogoFn, saveOwnerDesignFn } from "@/server/live-page-fns";
@@ -71,9 +72,14 @@ function LogoPanel({ initialVersion }: { initialVersion: number | null }) {
       {version !== null && (
         <div className="logo-panel-current">
           {shown && <img src={shown} alt="Your current logo" width={96} height={96} />}
-          <button className="builder-secondary" type="button" disabled={logoBusy} onClick={remove}>
-            Remove logo
-          </button>
+          <ConfirmDialog
+            label="Remove logo"
+            question="Remove your logo from your page and your QR code?"
+            confirmLabel="Yes, remove it"
+            buttonClass="builder-secondary is-danger"
+            disabled={logoBusy}
+            onConfirm={() => void remove()}
+          />
         </div>
       )}
       <FormField label={version === null ? "Choose a logo" : "Choose a new logo to replace it"}>
@@ -165,7 +171,7 @@ export function LiveStampCardTab({
 
   const save = async () => {
     setBusy(true);
-    const result = await updateLoyaltySettingsFn({
+    const result = await safely(updateLoyaltySettingsFn({
       data: {
         stampsRequired,
         rewardDescription: reward,
@@ -181,7 +187,7 @@ export function LiveStampCardTab({
         marketingWeeklyCap: data.marketingWeeklyCap,
         memberWeeklyCap: data.memberWeeklyCap,
       },
-    });
+    }));
     setBusy(false);
     setNotice(result.ok ? "Saved. The live card uses these rules now." : result.message);
   };

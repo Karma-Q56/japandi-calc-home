@@ -1,6 +1,22 @@
 /*
  * The Patron design kit. Loaded after styles.css and ui.css so these shared
  * tokens and components are the last word. Keep product surfaces on this file.
+ *
+ * Buttons: everything that can be pressed must look like it can be pressed.
+ * tests/e2e/look-audit.spec.ts checks this on every screen. The allowed looks:
+ *   Primary    builder-primary or pk-button (primary). The main action on a screen.
+ *              Filled with the main colour, light text, at least 44px high, rounded.
+ *   Secondary  builder-secondary or pk-button (secondary). A visible 1.5px border
+ *              and readable text, at least 44px high.
+ *   Row action row-action. Small actions in tables and lists. A visible border or
+ *              background, at least 32px high. Add is-icon for a symbol only button
+ *              (it then needs an aria-label and gets a 44px square).
+ *   Danger     is-danger on a secondary or row action: red border and red text,
+ *              together with a confirm step. There is no fourth family.
+ * Chips and pickers (pill-button, te-preset, te-shape, section-tab, pin keys)
+ * keep a visible border or fill and are at least 32px high.
+ * A link that opens another page may look like a link. A link that performs an
+ * action must be a button. A button's words never change while it is saving.
  */
 :root {
   /* Colour */
@@ -200,8 +216,7 @@
 .builder-secondary:focus-visible,
 .pk-input:focus-visible,
 .pk-select:focus-visible,
-.pk-filter:focus-visible,
-.pk-tab:focus-visible {
+.pk-filter:focus-visible {
   outline: 3px solid oklch(0.528 0.139 36 / 0.28);
   outline-offset: 2px;
 }
@@ -297,39 +312,74 @@
   }
 }
 
-/* Tabs */
-.pk-tabs {
+/* The one tab bar (components/patron/kit/SectionTabs.tsx). It scrolls sideways on a narrow screen. */
+.section-tabs {
   display: flex;
-  gap: 0.25rem;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
-  padding: 0.25rem;
-  border: 1px solid var(--pk-border);
-  border-radius: var(--pk-radius-pill);
-  background: var(--pk-cream-deep);
+  padding: 5px;
   scrollbar-width: none;
 }
 
-.pk-tabs::-webkit-scrollbar {
+.section-tabs::-webkit-scrollbar {
   display: none;
 }
 
-.pk-tab {
-  min-height: 38px;
-  padding: 0 0.9rem;
-  border: 0;
-  border-radius: var(--pk-radius-pill);
-  background: transparent;
-  color: var(--pk-ink-soft);
-  font: 650 0.8125rem / 1 var(--pk-font-body);
+.section-tabs--inline {
+  margin: 9px -5px 3px;
+}
+
+.section-tabs--page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto var(--pk-space-3);
+  padding: var(--pk-space-3) 48px var(--pk-space-1);
+}
+
+.section-tabs .section-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font: 650 14px / 1 var(--font-sans);
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.pk-tab[aria-selected="true"],
-.pk-tab[aria-current="page"] {
-  background: var(--pk-card);
-  color: var(--pk-ink);
-  box-shadow: 0 1px 5px oklch(0.3 0.04 50 / 0.12);
+.section-tabs .section-tab:hover {
+  border-color: var(--primary);
+}
+
+.section-tabs .section-tab.is-active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.section-tabs .section-tab:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+  .section-tabs--page {
+    padding-inline: 32px;
+  }
+}
+
+@media (max-width: 860px) {
+  .section-tabs--page {
+    padding-inline: 0.9rem;
+  }
 }
 
 /* Badges and pills */
@@ -2251,53 +2301,6 @@
   }
 }
 
-/* Tabs for pages that belong to one owner section (Your page, Settings, Insights, Loyalty). */
-.ox-subtabs {
-  display: flex;
-  gap: var(--pk-space-2);
-  max-width: 1200px;
-  margin: 0 auto var(--pk-space-3);
-  padding: var(--pk-space-3) 48px var(--pk-space-1);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.ox-subtabs::-webkit-scrollbar {
-  display: none;
-}
-
-.ox-subtab {
-  flex: none;
-  min-height: 2.5rem;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 var(--pk-space-4);
-  border: 1px solid var(--pk-border);
-  border-radius: 999px;
-  background: var(--pk-card);
-  color: var(--pk-ink);
-  font: 600 0.875rem var(--pk-font-body);
-  text-decoration: none;
-}
-
-.ox-subtab.is-active {
-  background: var(--pk-ink);
-  border-color: var(--pk-ink);
-  color: var(--pk-accent-ink);
-}
-
-@media (max-width: 1100px) {
-  .ox-subtabs {
-    padding-inline: 32px;
-  }
-}
-
-@media (max-width: 860px) {
-  .ox-subtabs {
-    padding-inline: 0.9rem;
-  }
-}
-
 /* Restaurant cards inside the narrow diner column stack to fit. */
 .restaurant-list .fd-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
@@ -2492,7 +2495,7 @@
   }
 }
 
-/* Loyalty page text and tabs. */
+/* Loyalty page text. */
 .what-happens-when ul {
   list-style: disc;
   padding-left: 1.25rem;
@@ -2504,16 +2507,6 @@
 .what-happens-when h3 {
   font: 700 0.9375rem / 1.3 var(--pk-font-heading);
   margin: 0 0 var(--pk-space-1);
-}
-
-.loyalty-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 2.625rem;
-  min-height: 0;
-  line-height: 1;
-  white-space: nowrap;
 }
 
 /* Insights layout and small visuals. */
@@ -2723,7 +2716,70 @@
   }
 }
 
-/* Challenges and Referrals tabs are links: no underline, same look as the button tabs. */
-a.loyalty-tab {
-  text-decoration: none;
+
+/* D28 button rules. See the comment at the top of this file. Kept last so they win. */
+:root .builder-primary,
+:root .builder-secondary,
+:root .pk-button--primary,
+:root .pk-button--secondary {
+  min-height: 44px;
+}
+
+.row-action,
+.pill-button {
+  min-height: 34px;
+  cursor: pointer;
+}
+
+.row-action.is-icon {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+:root .builder-secondary.is-danger,
+.row-action.is-danger {
+  border-color: var(--pk-danger);
+  color: var(--pk-danger);
+}
+
+.inbox-row {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+/* A guest row that opens: the button fills the card, so the whole box is clearly the button. */
+.customer-table .customer-row:has(> button.customer-row-main) {
+  padding: 0;
+  overflow: hidden;
+}
+
+button.customer-row-main {
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  background: var(--card);
+}
+
+button.customer-row-main:hover {
+  background: var(--pk-cream-deep);
+}
+
+button.customer-row-main:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}
+
+.customer-row > .customer-select {
+  align-self: center;
+  padding-left: 1rem;
+}
+
+.te-tabs .te-tab {
+  border: 1.5px solid var(--line);
+}
+
+.header-inner > button {
+  min-width: 44px;
+  min-height: 44px;
 }
