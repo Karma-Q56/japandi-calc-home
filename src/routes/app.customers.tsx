@@ -1,12 +1,15 @@
 import { SectionTabs } from "@/components/patron/kit/SectionTabs";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { useRouter } from "@tanstack/react-router";
 import { api } from "@/api";
 import { demoRepo } from "@/data/repo";
 import { useDemoState } from "@/data/useDemoState";
 import { requireRole } from "@/data/session";
 import { getCustomerListFn, getDataModeFn } from "@/server/live";
 import type { LiveCustomerList } from "@/server/live-dashboard";
+import { LiveListPicker } from "@/components/patron/live/LiveListPicker";
+import { getListsFn } from "@/server/live-lists-fns";
 import { filterLiveCustomers, maskLivePhone } from "@/lib/live-customers";
 import { withChildren } from "@/lib/nested";
 import type { CampaignAudience } from "@/data/types";
@@ -97,15 +100,16 @@ export const Route = createFileRoute("/app/customers")({
   },
   loader: async () => {
     const { mode } = await getDataModeFn();
-    if (mode !== "live") return { mode, live: null };
-    return { mode, live: await getCustomerListFn() };
+    if (mode !== "live") return { mode, live: null, lists: null };
+    const [live, lists] = await Promise.all([getCustomerListFn(), getListsFn()]);
+    return { mode, live, lists };
   },
   component: CustomersWithChildren,
 });
 
 function Customers() {
   const data = Route.useLoaderData();
-  if (data.mode === "live") return <LiveCustomers data={data.live} />;
+  if (data.mode === "live") return <LiveCustomers data={data.live} lists={data.lists ?? []} />;
   return <DemoCustomers />;
 }
 
@@ -405,7 +409,16 @@ function DemoCustomers() {
   }
 }
 
-function LiveCustomers({ data }: { data: LiveCustomerList | null }) {
+function LiveCustomers({
+  data,
+  lists,
+}: {
+  data: LiveCustomerList | null;
+  lists: Array<{ id: string; name: string; guestCount: number }>;
+}) {
+  const router = useRouter({ warn: false });
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<CustomerFilter>("all");
   const [sort, setSort] = useState<CustomerSort>("recent");
@@ -473,9 +486,37 @@ function LiveCustomers({ data }: { data: LiveCustomerList | null }) {
       <p className="demo-data-note">
         {countLabel(rows.length, "guest")} · page {current} of {pages}
       </p>
+      <LiveListPicker
+        lists={lists}
+        selecting={selecting}
+        selected={selected}
+        matching={rows.map((row) => row.membershipId)}
+        onSelecting={(next) => {
+          setSelecting(next);
+          setSelected([]);
+        }}
+        onSelected={setSelected}
+        onSaved={() => void router?.invalidate()}
+      />
       <div className="customer-table">
         {shown.map((row) => (
           <div className="customer-row" key={row.membershipId}>
+            {selecting && (
+              <label className="customer-select">
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${row.name}`}
+                  checked={selected.includes(row.membershipId)}
+                  onChange={(event) =>
+                    setSelected((current) =>
+                      event.target.checked
+                        ? [...current, row.membershipId]
+                        : current.filter((id) => id !== row.membershipId),
+                    )
+                  }
+                />
+              </label>
+            )}
             <div className="customer-row-main">
               <span>
                 <strong>

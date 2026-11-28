@@ -96,6 +96,47 @@ export async function createSavedList(
   );
 }
 
+/** Add guests to a list. Guests already on it are not added twice. */
+export async function addToSavedList(
+  viewer: Viewer,
+  id: string,
+  membershipIds: string[],
+): Promise<OutcomeWith<{ name: string; guestCount: number }>> {
+  if (getDataMode() !== "live" || !canManage(viewer)) return { ok: false, message: "Not allowed." };
+  if (membershipIds.length > LIST_MEMBERS_MAX) return { ok: false, message: "That list is too long." };
+  return withContext(
+    { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
+    async (transaction) => {
+      // Only this restaurant's guests can be on the list, old ones and new ones.
+      const row = await transaction.execute<{ name: string; guest_count: number }>(sql`
+        with wanted as (
+          select coalesce(jsonb_agg(m.id::text), '[]'::jsonb) as ids
+          from membership m, saved_list l
+          where l.id = ${id}::uuid
+            and l.restaurant_id = ${viewer.restaurantId}::uuid
+            and m.restaurant_id = ${viewer.restaurantId}::uuid
+            and (
+              l.membership_ids ? m.id::text
+              or m.id::text in (
+                select jsonb_array_elements_text(${JSON.stringify(membershipIds)}::text::jsonb)
+              )
+            )
+        )
+        update saved_list set membership_ids = wanted.ids, updated_at = now()
+        from wanted
+        where saved_list.id = ${id}::uuid
+          and saved_list.restaurant_id = ${viewer.restaurantId}::uuid
+          and jsonb_array_length(wanted.ids) <= ${LIST_MEMBERS_MAX}
+        returning saved_list.name, jsonb_array_length(saved_list.membership_ids)::int as guest_count
+      `);
+      const saved = row.rows[0];
+      return saved
+        ? { ok: true as const, name: saved.name, guestCount: Number(saved.guest_count) }
+        : { ok: false as const, message: "That list was not found, or it would be too long." };
+    },
+  );
+}
+
 /** Rename a list. */
 export async function renameSavedList(viewer: Viewer, id: string, name: string): Promise<Outcome> {
   if (getDataMode() !== "live" || !canManage(viewer)) return { ok: false, message: "Not allowed." };
