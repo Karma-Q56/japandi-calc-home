@@ -19,7 +19,15 @@ import {
   Select,
 } from "@/components/patron/kit";
 
+const PLACE_TYPES = ["cafe", "bakery", "restaurant", "takeaway"] as const;
+type PlaceType = (typeof PLACE_TYPES)[number];
+
 export const Route = createFileRoute("/find")({
+  // The home page links here with a kind of place already picked, such as ?type=cafe.
+  // Anything else in the address is set to nothing, so every place shows.
+  validateSearch: (search: Record<string, unknown>): { type?: PlaceType | undefined } => ({
+    type: PLACE_TYPES.find((item) => item === search["type"]),
+  }),
   head: () => ({
     meta: [
       { title: "Find a restaurant | Patron" },
@@ -39,7 +47,12 @@ export const Route = createFileRoute("/find")({
 
 function FindRoute() {
   const { live } = Route.useLoaderData();
-  return live ? <LiveFindPage /> : <FindPage />;
+  const { type } = Route.useSearch();
+  return live ? (
+    <LiveFindPage key={type ?? "all"} initialType={type} />
+  ) : (
+    <FindPage key={type ?? "all"} initialType={type} />
+  );
 }
 
 type VenueFilter = "all" | NonNullable<Restaurant["venueType"]> | "open" | "offers";
@@ -59,11 +72,11 @@ function sentenceCase(value: string) {
   return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : value;
 }
 
-function FindPage() {
+function FindPage({ initialType }: { initialType?: PlaceType | undefined }) {
   const state = useDemoState();
   const [query, setQuery] = useState("");
   const [suburb, setSuburb] = useState("all");
-  const [filter, setFilter] = useState<VenueFilter>("all");
+  const [filter, setFilter] = useState<VenueFilter>(initialType ?? "all");
   const [sort, setSort] = useState<Sort>("nearest");
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -138,8 +151,8 @@ function FindPage() {
             Find a restaurant. <span className="pk-accent">Become a regular.</span>
           </h1>
           <p className="fd-intro">
-            Search by name or area. Open a place to see its menu, offers and stamp card. Join
-            with a free account. No app needed.
+            Search by name or area. Open a place to see its menu, offers and stamp card. Join with a
+            free account. No app needed.
           </p>
         </div>
 

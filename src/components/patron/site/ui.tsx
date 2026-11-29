@@ -1,24 +1,11 @@
 import type { ComponentType, ReactNode } from "react";
-import { ArrowRight, Check, Gift, Stamp } from "lucide-react";
+import { Check } from "lucide-react";
 import { planLink, plans, rand } from "@/lib/patron";
+import { BowlArt, BurgerArt, CakeArt, CoffeeArt, CroissantArt, GiftArt } from "./art";
 
-/** Small label above a heading. */
-export function Kicker({ children }: { children: ReactNode }) {
-  return <p className="mk-kicker">{children}</p>;
-}
-
-export function SectionHead({
-  kicker,
-  title,
-  text,
-}: {
-  kicker?: string;
-  title: ReactNode;
-  text?: ReactNode;
-}) {
+export function SectionHead({ title, text }: { title: ReactNode; text?: ReactNode }) {
   return (
     <div className="mk-head">
-      {kicker && <Kicker>{kicker}</Kicker>}
       <h2>{title}</h2>
       {text && <p>{text}</p>}
     </div>
@@ -38,54 +25,103 @@ export function Cta({
   return (
     <a className={`mk-btn mk-btn-${tone}`} href={href}>
       <span>{children}</span>
-      <ArrowRight size={20} aria-hidden="true" />
     </a>
+  );
+}
+
+/** Three food drawings in coloured circles, for pages without their own picture. */
+export function ArtTrio() {
+  return (
+    <div className="mk-trio" aria-hidden="true">
+      <span>
+        <CoffeeArt />
+      </span>
+      <span>
+        <CroissantArt />
+      </span>
+      <span>
+        <CakeArt />
+      </span>
+    </div>
   );
 }
 
 /** The first screen of every inner page. */
 export function PageHero({
-  kicker,
   title,
   text,
   actions,
   art,
+  tone = "sun",
 }: {
-  kicker: string;
   title: ReactNode;
   text: ReactNode;
   actions?: ReactNode;
   art?: ReactNode;
+  tone?: "sun" | "blush" | "mint";
 }) {
   return (
-    <section className={`mk-hero${art ? "" : " is-plain"}`}>
+    <section className={`mk-hero is-${tone}${art ? " has-art" : ""}`}>
       <div className="mk-wrap mk-hero-grid">
         <div className="mk-hero-copy">
-          <Kicker>{kicker}</Kicker>
           <h1>{title}</h1>
           <p className="mk-lede">{text}</p>
           {actions && <div className="mk-actions">{actions}</div>}
         </div>
-        {art && <div className="mk-hero-art">{art}</div>}
+        <div className="mk-hero-art">{art ?? <ArtTrio />}</div>
       </div>
     </section>
   );
 }
 
-/** Numbered rows, for steps that read well as plain text. */
-export function Steps({ items }: { items: ReadonlyArray<{ title: string; text: string }> }) {
+/** The kinds of places on Patron, each opening Find with that kind picked. */
+const cravings = [
+  { type: "cafe", label: "Coffee", Picture: CoffeeArt },
+  { type: "bakery", label: "Fresh baking", Picture: CroissantArt },
+  { type: "restaurant", label: "A proper meal", Picture: BowlArt },
+  { type: "takeaway", label: "Takeaway", Picture: BurgerArt },
+] as const;
+
+export function Cravings() {
   return (
-    <ol className="q-steps">
-      {items.map((item, index) => (
-        <li key={item.title}>
-          <span className="q-number" aria-hidden="true">
-            {index + 1}
-          </span>
-          <h3>{item.title}</h3>
-          <p>{item.text}</p>
+    <ul className="w-cravings">
+      {cravings.map(({ type, label, Picture }) => (
+        <li key={type}>
+          <a href={`/find?type=${type}`}>
+            <span className="w-plate">
+              <Picture />
+            </span>
+            <span className="w-craving-name">{label}</span>
+          </a>
         </li>
       ))}
-    </ol>
+    </ul>
+  );
+}
+
+const treats = [
+  { title: "A free coffee", when: "When your card is full", Picture: CoffeeArt },
+  { title: "A slice of cake", when: "For your birthday", Picture: CakeArt },
+  { title: "10% off lunch", when: "For bringing a friend", Picture: BurgerArt },
+  { title: "R30 off your bill", when: "For finishing a challenge", Picture: BowlArt },
+] as const;
+
+/** Example treats, drawn as tickets. Each place picks its own. */
+export function Tickets() {
+  return (
+    <ul className="w-tickets">
+      {treats.map(({ title, when, Picture }) => (
+        <li key={title}>
+          <span className="w-ticket-art">
+            <Picture />
+          </span>
+          <div>
+            <h3>{title}</h3>
+            <p>{when}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -153,15 +189,32 @@ export function Phone({ children, label }: { children: ReactNode; label?: string
   );
 }
 
-export function Stamps({ filled, total = 8 }: { filled: number; total?: number }) {
+/** The drawings that appear as ink on a stamp card, in order. */
+const stampArt = [CoffeeArt, CroissantArt, BurgerArt, CakeArt, BowlArt, CoffeeArt, CroissantArt];
+
+/**
+ * The circles on a stamp card. Filled ones show a food drawing in ink, and the
+ * last one is the treat. `fresh` marks a stamp that was just added.
+ */
+export function Stamps({
+  filled,
+  total = 8,
+  fresh,
+}: {
+  filled: number;
+  total?: number;
+  fresh?: number | undefined;
+}) {
   return (
     <div className="mk-stamps">
       {Array.from({ length: total }, (_, index) => {
         const last = index === total - 1;
         const on = index < filled;
+        const Picture = stampArt[index % stampArt.length]!;
+        const state = `${on ? " is-on" : ""}${last ? " is-prize" : ""}`;
         return (
-          <span key={index} className={`mk-stamp${on ? " is-on" : ""}${last ? " is-prize" : ""}`}>
-            {last ? <Gift aria-hidden="true" /> : on ? <Stamp aria-hidden="true" /> : index + 1}
+          <span key={index} className={`mk-stamp${state}${index === fresh ? " is-new" : ""}`}>
+            {last ? <GiftArt /> : on ? <Picture /> : index + 1}
           </span>
         );
       })}

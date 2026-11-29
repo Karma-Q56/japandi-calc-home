@@ -1,5 +1,6 @@
-import { Check, Gift, MessageSquare, Palette, QrCode, Stamp } from "lucide-react";
+import { Check, MessageSquare, Palette, QrCode, Stamp } from "lucide-react";
 import { commercial } from "@/lib/patron";
+import { GiftArt } from "./art";
 import { Stamps } from "./ui";
 
 /** Small pictures of the product, drawn in code. All names and numbers are examples. */
@@ -71,7 +72,7 @@ export function RewardScreen() {
   return (
     <div className="mk-screen mk-screen-reward">
       <span className="mk-reward-badge">
-        <Gift aria-hidden="true" />
+        <GiftArt />
       </span>
       <span className="mk-screen-title">Free coffee</span>
       <p>Show this at the till</p>

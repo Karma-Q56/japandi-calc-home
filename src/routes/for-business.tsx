@@ -56,7 +56,7 @@ function ForBusiness() {
   return (
     <MarketingShell>
       <PageHero
-        kicker={`For restaurants in ${brand.location}`}
+        tone="blush"
         title="Fill more tables with people you know."
         text="A stamp card your guests keep on their phone. A guest list that is yours. Messages that bring them back."
         actions={
@@ -76,7 +76,7 @@ function ForBusiness() {
 
       <section className="mk-section" id="how-it-works">
         <div className="mk-wrap">
-          <SectionHead kicker="How it works" title="Up and running in three steps." />
+          <SectionHead title="Up and running in three steps." />
           <Walk items={steps} />
           <p className="mk-small">The names and numbers in the pictures are examples.</p>
         </div>
@@ -85,7 +85,6 @@ function ForBusiness() {
       <section className="mk-section mk-band" id="what-you-get">
         <div className="mk-wrap">
           <SectionHead
-            kicker="What you get"
             title="Everything in one place."
             text="No long manual. If you can send a message, you can use this. A label shows the plan something starts on. No label means every plan has it."
           />
@@ -107,7 +106,6 @@ function ForBusiness() {
       <section className="mk-section" id="pricing">
         <div className="mk-wrap">
           <SectionHead
-            kicker="Prices"
             title="Do it yourself, or let us help."
             text="Pay month by month. No long contract."
           />
@@ -133,7 +131,6 @@ function ForBusiness() {
       <section className="mk-section" id="founding">
         <div className="mk-wrap">
           <SectionHead
-            kicker="Founding places"
             title={`We want our first ${commercial.foundingSpots} restaurants.`}
             text={`Setup for ${rand(commercial.foundingSetup)}, then a lower monthly price for your first ${commercial.discountMonths} months. You tell us honestly what works. We only share your story if you are happy.`}
           />

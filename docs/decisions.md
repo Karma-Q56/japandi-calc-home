@@ -708,3 +708,14 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Easy to read.** One typeface made for reading (Atkinson Hyperlegible Next), large text on every public page, one accent colour and thin lines.
 - **Calm.** Nothing moves on its own. The scrolling word band and scroll effects of version 2 are not used. The spin wheel only turns when pressed.
 - **Everything is listed.** The restaurant page groups every feature and labels the plan it starts on. The list lives in `src/data/pricing.ts` next to the plans.
+
+## Website version 4, second pass: warm and friendly (29 November 2026)
+
+- **Why.** The founder found the first version 4 too clean, dull and made for companies. He wants clean, but warm, welcoming and appealing to guests, not only to owners. This replaces the one colour and thin lines choice above. The first pass is commit 07f8f6f.
+- **Guests first.** The home page speaks to guests and gives owners their own button and section.
+- **One thing to remember.** A stamp card on the first screen that visitors can tap. Its stamps are food drawings.
+- **Own artwork.** The food drawings are made in code (`src/components/patron/site/art.tsx`). No outside pictures or new packages.
+- **Look.** Sunny yellow, tomato red, plum, with soft pink, green and lilac. Bricolage Grotesque for headlines, Atkinson Hyperlegible Next for reading. Round buttons, ticket shapes and a shop awning edge.
+- **Still calm.** Nothing moves on its own. A stamp lands only when someone presses the button. Reduced motion turns movement off.
+- **Find.** `/find?type=cafe` (also bakery, restaurant, takeaway) opens Find with that kind already picked.
+- **Examples are labelled.** The treat tickets and the play card say they are examples.

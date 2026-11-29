@@ -29,7 +29,7 @@ function BlogList() {
   return (
     <MarketingShell>
       <PageHero
-        kicker="Notes"
+        tone="sun"
         title="Ideas to bring guests back."
         text="Short reads for restaurant owners, with links to the research."
       />

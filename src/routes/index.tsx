@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  ArrowRight,
   BellRing,
   CalendarDays,
   ChartNoAxesColumnIncreasing,
@@ -11,15 +10,18 @@ import {
   Users,
 } from "lucide-react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
+import { GiftArt, SignArt, StampToolArt } from "@/components/patron/site/art";
+import { PlayCard } from "@/components/patron/site/PlayCard";
 import {
   Closing,
+  Cravings,
   Cta,
   FaqList,
   Phone,
   Points,
   PriceCards,
   SectionHead,
-  Steps,
+  Tickets,
 } from "@/components/patron/site/ui";
 import { SendScreen, TillScreen } from "@/components/patron/site/screens";
 import cafeHero from "@/assets/cafe-hero.jpg";
@@ -28,13 +30,13 @@ import dish from "@/assets/dish.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Patron: stamp cards for places you love" },
+      { title: "Patron: free treats from places you love" },
       {
         name: "description",
         content:
           "A stamp card on your phone for local cafes, bakeries and restaurants. No app and no paper. Restaurants use it to bring guests back.",
       },
-      { property: "og:title", content: "Patron: stamp cards for places you love" },
+      { property: "og:title", content: "Patron: free treats from places you love" },
       {
         property: "og:description",
         content: "Eat out and earn treats. Run a restaurant and bring guests back.",
@@ -48,20 +50,19 @@ export const Route = createFileRoute("/")({
 
 const steps = [
   {
-    title: "Scan the code",
-    text: "Point your phone at the sign on the counter. Make one free account. You are in.",
+    title: "Scan the sign",
+    text: "Point your phone at the sign on the counter and make one free account.",
+    Picture: SignArt,
   },
   {
-    title: "Get a stamp",
-    text: "Pay as normal. The staff add a stamp. You see it on your phone right away.",
-  },
-  {
-    title: "Fill your card",
-    text: "Every visit gets you closer. You always know how many are left.",
+    title: "Collect stamps",
+    text: "Pay as normal. The staff add a stamp and you see it right away.",
+    Picture: StampToolArt,
   },
   {
     title: "Enjoy your treat",
     text: "Full card? Show it at the till and get your reward.",
+    Picture: GiftArt,
   },
 ];
 
@@ -132,39 +133,82 @@ const faqs = [
 function HomePage() {
   return (
     <MarketingShell>
-      <section className="q-hero">
-        <img className="q-hero-photo" src={cafeHero} alt="" width={1920} height={1024} />
-        <div className="mk-wrap q-hero-copy">
-          <h1>A stamp card that brings guests back.</h1>
-          <p className="mk-lede">
-            Guests keep it on their phone. No app and no paper. You see who came back, and you
-            invite the ones you miss.
-          </p>
-          <div className="mk-actions">
-            <Cta href="/contact">Get it for my place</Cta>
-            <Cta href="/find" tone="line">
-              Find a place
-            </Cta>
+      <section className="w-hero">
+        <div className="mk-wrap w-hero-grid">
+          <div className="w-hero-copy">
+            <h1>Free treats from places you love.</h1>
+            <p className="mk-lede">
+              Get a stamp each time you visit. Fill your card and something tasty is on the house.
+              No app and no paper.
+            </p>
+            <div className="mk-actions">
+              <Cta href="/find">Find a place</Cta>
+              <Cta href="/for-business" tone="line">
+                I own a place
+              </Cta>
+            </div>
+            <p className="w-hero-note">Owners: Starter and Growth are free for 30 days.</p>
           </div>
-          <p className="q-hero-note">30 days free on Starter and Growth.</p>
+          <div className="w-stage">
+            <img
+              className="w-stage-photo"
+              src={cafeHero}
+              alt="A coffee and a croissant on a cafe table beside a phone"
+              width={1920}
+              height={1024}
+            />
+            <PlayCard />
+          </div>
         </div>
       </section>
 
-      <section className="mk-section" id="how-it-works">
-        <div className="mk-wrap q-sidehead">
+      <section className="mk-section" id="cravings">
+        <div className="mk-wrap">
           <SectionHead
-            kicker="How it works"
-            title="Four easy steps."
-            text="The same for every guest, every visit."
+            title="What are you in the mood for?"
+            text="Cafes, bakeries, restaurants and takeaways. We are starting in Johannesburg."
           />
-          <Steps items={steps} />
+          <Cravings />
+          <a className="mk-link" href="/suggest">
+            Ask for a place you love
+          </a>
+        </div>
+      </section>
+
+      <section className="mk-section mk-band is-blush" id="how-it-works">
+        <div className="mk-wrap">
+          <SectionHead title="Scan, stamp, enjoy." text="The same every time you visit." />
+          <ol className="w-steps">
+            {steps.map(({ title, text, Picture }, index) => (
+              <li key={title}>
+                <span className="w-step-art">
+                  <Picture />
+                </span>
+                <h3>
+                  <span className="w-step-number">{index + 1}</span>
+                  {title}
+                </h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="mk-section" id="treats">
+        <div className="mk-wrap">
+          <SectionHead
+            title="Treats worth coming back for."
+            text="These are examples. Every place picks its own."
+          />
+          <Tickets />
         </div>
       </section>
 
       <section className="mk-section mk-band" id="places">
         <div className="mk-wrap q-split">
           <img
-            className="q-photo q-after"
+            className="q-photo w-tilt q-after"
             src={dish}
             alt="A pan of eggs in tomato sauce with bread"
             width={896}
@@ -173,29 +217,24 @@ function HomePage() {
           />
           <div>
             <SectionHead
-              kicker="For guests"
               title="For the spot around the corner."
-              text="Cafes, bakeries, restaurants and takeaways. We are starting in Johannesburg."
+              text="The coffee on your way to work. The bakery on Saturday. Your cards for all of them, on your phone."
             />
             <Points items={guestPoints} />
             <div className="mk-actions">
               <Cta href="/find">Search places</Cta>
-              <Cta href="/suggest" tone="line">
-                Ask for a place
+              <Cta href="/for-diners" tone="line">
+                How it helps guests
               </Cta>
             </div>
-            <a className="mk-link" href="/for-diners">
-              How it helps guests <ArrowRight size={18} aria-hidden="true" />
-            </a>
           </div>
         </div>
       </section>
 
-      <section className="mk-section" id="for-owners">
+      <section className="mk-section w-owners" id="for-owners">
         <div className="mk-wrap">
           <SectionHead
-            kicker="For restaurants"
-            title="Easy to run, even on a busy day."
+            title="Own a place? Give them a reason to come back."
             text="Your staff add stamps. You see your guests and invite them back."
           />
           <ul className="q-walk">
@@ -226,15 +265,17 @@ function HomePage() {
           <Points items={ownerTools} wide />
           <div className="mk-actions">
             <Cta href="/for-business">See what owners get</Cta>
+            <Cta href="/contact" tone="line">
+              Get it for my place
+            </Cta>
           </div>
         </div>
       </section>
 
-      <section className="mk-section mk-band" id="prices">
+      <section className="mk-section" id="prices">
         <div className="mk-wrap">
           <SectionHead
-            kicker="Prices"
-            title="Pick your plan."
+            title="Simple monthly prices."
             text="Pay month by month. No long contract."
           />
           <PriceCards short />
@@ -246,26 +287,26 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="mk-section" id="questions">
+      <section className="mk-section mk-band is-mint" id="questions">
         <div className="mk-wrap mk-faq-grid">
-          <SectionHead kicker="Questions" title="Quick answers." />
+          <SectionHead title="Quick answers." />
           <div>
             <FaqList items={faqs} />
             <a className="mk-link" href="/faq">
-              All questions <ArrowRight size={18} aria-hidden="true" />
+              All questions
             </a>
           </div>
         </div>
       </section>
 
       <Closing
-        title="Come back soon."
-        text="That is the whole idea. Start with a stamp card."
+        title="Your next treat is close."
+        text="Find a place near you and start your card."
         actions={
           <>
-            <Cta href="/contact">Get it for my place</Cta>
-            <Cta href="/find" tone="line">
-              Find a place
+            <Cta href="/find">Find a place</Cta>
+            <Cta href="/contact" tone="line">
+              Get it for my place
             </Cta>
           </>
         }

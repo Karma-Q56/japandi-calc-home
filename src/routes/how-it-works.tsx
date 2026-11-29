@@ -98,7 +98,7 @@ function HowItWorks() {
   return (
     <MarketingShell>
       <PageHero
-        kicker="How it works"
+        tone="sun"
         title="Scan. Stamp. Come back."
         text="Guests get a card on their phone. You get a list of guests and a way to invite them back."
         actions={
@@ -118,14 +118,14 @@ function HowItWorks() {
 
       <section className="mk-section" id="guests">
         <div className="mk-wrap">
-          <SectionHead kicker="For guests" title="Easy for people eating." />
+          <SectionHead title="Easy for people eating." />
           <Walk items={dinerSteps} />
         </div>
       </section>
 
       <section className="mk-section mk-band" id="restaurants">
         <div className="mk-wrap">
-          <SectionHead kicker="For restaurants" title="Easy for people cooking." />
+          <SectionHead title="Easy for people cooking." />
           <Walk items={ownerSteps} />
         </div>
       </section>

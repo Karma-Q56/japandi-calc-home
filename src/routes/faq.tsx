@@ -74,7 +74,7 @@ function Faq() {
   return (
     <MarketingShell>
       <PageHero
-        kicker="Questions"
+        tone="mint"
         title="Ask away. We keep it simple."
         text="The things people ask us. If yours is not here, send us a message."
         actions={

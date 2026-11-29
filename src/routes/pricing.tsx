@@ -49,7 +49,7 @@ function Pricing() {
   return (
     <MarketingShell>
       <PageHero
-        kicker="Prices"
+        tone="mint"
         title="Pick how much help you want."
         text="Try Starter or Growth free for 30 days. Then pay by the month, with no long contract. Your guests pay nothing."
         actions={
@@ -163,7 +163,6 @@ function Pricing() {
       <section className="mk-section mk-band" id="founding">
         <div className="mk-wrap">
           <SectionHead
-            kicker="Founding places"
             title={`Our first ${commercial.foundingSpots} restaurants.`}
             text={`Setup for ${rand(commercial.foundingSetup)}. Then these prices for your first ${commercial.discountMonths} months.`}
           />
@@ -185,7 +184,7 @@ function Pricing() {
 
       <section className="mk-section" id="questions">
         <div className="mk-wrap mk-faq-grid">
-          <SectionHead kicker="Questions" title="About paying." />
+          <SectionHead title="About paying." />
           <FaqList items={priceQuestions} />
         </div>
       </section>

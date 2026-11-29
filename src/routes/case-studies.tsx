@@ -36,7 +36,7 @@ function CaseStudies() {
   return (
     <MarketingShell>
       <PageHero
-        kicker="Stories"
+        tone="blush"
         title="No made up stories here."
         text={`We are looking for our first ${commercial.foundingSpots} restaurants in Johannesburg. Their real results will show here after a few months.`}
         actions={

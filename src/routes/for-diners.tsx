@@ -86,7 +86,7 @@ function ForDiners() {
   return (
     <MarketingShell>
       <PageHero
-        kicker="For diners"
+        tone="sun"
         title="Your free treat is a few visits away."
         text="Keep all your stamp cards on your phone. No app. No paper cards to lose."
         actions={
@@ -102,14 +102,14 @@ function ForDiners() {
 
       <section className="mk-section">
         <div className="mk-wrap q-sidehead">
-          <SectionHead kicker="What you get" title="Better than a paper card." />
+          <SectionHead title="Better than a paper card." />
           <Points items={benefits} />
         </div>
       </section>
 
       <section className="mk-section" id="how-it-works">
         <div className="mk-wrap">
-          <SectionHead kicker="How it works" title="Three easy steps." />
+          <SectionHead title="Three easy steps." />
           <Walk items={steps} />
         </div>
       </section>
@@ -119,7 +119,6 @@ function ForDiners() {
       <section className="mk-section" id="find-a-restaurant">
         <div className="mk-wrap">
           <SectionHead
-            kicker="Find a place"
             title={live ? "Who is near you?" : "Try an example place."}
             text={
               live
@@ -139,7 +138,7 @@ function ForDiners() {
 
       <section className="mk-section">
         <div className="mk-wrap mk-faq-grid">
-          <SectionHead kicker="Questions" title="Good to know." />
+          <SectionHead title="Good to know." />
           <FaqList items={faqs} />
         </div>
       </section>
