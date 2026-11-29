@@ -688,3 +688,9 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Repeated sections removed.** The business page lost its menu and screens block, and the home page links to Find a place instead of showing a demo venue list.
 - **Ask for a place.** On the live site `/suggest` goes to the contact form, because only the demo can save that page.
 
+## Looking at the site on Vercel (29 November 2026)
+- **Why it showed nothing.** The app is built for Cloudflare. Vercel built it without errors but had no page to serve.
+- **View-only copy.** When `VERCEL` is set at build time, the app is built with Nitro (`nitro` 3.0.261103-rc, a release candidate). Cloudflare builds are unchanged.
+- **Sample data only.** On Vercel the app always runs in demo mode and removes the database address, because the address Vercel holds belongs to the database owner and would skip row security. Forms there save nothing.
+- **Not a live host.** To use Vercel as the live host later, this lock and the database login must be changed on purpose first.
+
