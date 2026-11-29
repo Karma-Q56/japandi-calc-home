@@ -131,8 +131,10 @@ function OwnerShell() {
     </select>
   ) : null;
   const setupNeeded = isLive && data.needsSetup;
+  // Test of the new look: only the owner home screen uses it for now.
+  const freshLook = !setupNeeded && children.length === 0;
   return (
-    <div className="ox">
+    <div className={`ox${freshLook ? " ox-fresh" : ""}`}>
       <aside className="ox-side">
         {brand}
         {showVenueSwitcher && (
@@ -413,7 +415,7 @@ function Overview({
 function OverviewBody({ data }: { data: Overview }) {
   const max = Math.max(1, ...data.weeklyVisits);
   return (
-    <main className="demo-hub page-width">
+    <main className="demo-hub page-width home-fresh">
       <PageHeader
         eyebrow="Overview"
         title="Your week at a glance"
@@ -439,7 +441,7 @@ function OverviewBody({ data }: { data: Overview }) {
           />
         ))}
       </StatGrid>
-      <section className="builder-panel">
+      <section className="builder-panel home-trading">
         <h2>Visits · last 8 weeks</h2>
         <div
           className="week-chart"

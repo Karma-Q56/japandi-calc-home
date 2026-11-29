@@ -719,3 +719,12 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Still calm.** Nothing moves on its own. A stamp lands only when someone presses the button. Reduced motion turns movement off.
 - **Find.** `/find?type=cafe` (also bakery, restaurant, takeaway) opens Find with that kind already picked.
 - **Examples are labelled.** The treat tickets and the play card say they are examples.
+
+## Website version 4, third pass: partner feedback (29 November 2026)
+
+- **Phones look real.** The phone pictures now have a metal edge, side buttons, a camera cutout, a status bar and screens laid out like real apps (camera scanning the sign, the guest app, a text message, the till, the offer screen).
+- **Richer drawings.** The food drawings have shading, shine and thin soft outlines instead of thick flat outlines, so they look less like clip art. Still our own drawings in code.
+- **List icons.** Icons sit on small glossy tiles in the site colours. Plain ticks sit on white tiles.
+- **Footer and form from version 2.** The big "patron." word, rounded footer, and the Talk to us form as a white card on a coloured panel came back from version 2, in version 4 colours.
+- **Login is narrow.** Log in, sign up and password pages use one card at most 540px wide.
+- **Dashboard test.** Only the owner home screen (`/app`) uses the new look (`src/owner-home.css`, class `ox-fresh`). Every other owner screen is unchanged until the founders decide.

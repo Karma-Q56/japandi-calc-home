@@ -139,6 +139,9 @@ export function SiteFooter() {
             </nav>
           </div>
         </div>
+        <div className="mk-footer-word" aria-hidden="true">
+          {APP_NAME.toLowerCase()}.
+        </div>
         <p className="mk-footer-bottom">
           <span>© 2026 {APP_NAME}</span>
           <span>Made in South Africa</span>

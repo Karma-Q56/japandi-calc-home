@@ -42,3 +42,7 @@ The public website describes these, so they must work before anyone can read it.
 
 - AI advice.
 - Afrikaans.
+
+## Flaky database test: spin wheel "only a try again slot is left" (found 29 Nov)
+
+`src/test/db/spin-wheel-limits.db.test.ts` spins up to 30 times hoping to win a prize with 1 in 10 odds. About 1 run in 24 it never wins and the test fails. It passed 3 times in a row when run again. Fix later by giving the test guest more spins or a fixed draw.

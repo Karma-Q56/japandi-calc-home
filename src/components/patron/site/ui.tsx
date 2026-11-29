@@ -167,7 +167,9 @@ export function Points({ items, wide = false }: { items: ReadonlyArray<Point>; w
         const Icon = item.icon ?? Check;
         return (
           <li key={item.title}>
-            <Icon aria-hidden />
+            <span className={`q-icon${item.icon ? "" : " is-check"}`} aria-hidden="true">
+              <Icon aria-hidden />
+            </span>
             <h3>
               {item.title}
               {item.from && <span className="q-from"> {item.from}</span>}
@@ -180,11 +182,56 @@ export function Points({ items, wide = false }: { items: ReadonlyArray<Point>; w
   );
 }
 
+/** The top line of a phone screen: the time, signal, wifi and battery. */
+function StatusBar() {
+  return (
+    <div className="mk-status" aria-hidden="true">
+      <span className="mk-status-time">9:41</span>
+      <span className="mk-status-icons">
+        <svg viewBox="0 0 18 12" width="18" height="12">
+          <rect x="0" y="8" width="3" height="4" rx="1" />
+          <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
+          <rect x="10" y="3" width="3" height="9" rx="1" />
+          <rect x="15" y="0" width="3" height="12" rx="1" />
+        </svg>
+        <svg viewBox="0 0 16 12" width="16" height="12">
+          <path d="M8 2.3c2.5 0 4.8 1 6.5 2.6l1.2-1.2A10.9 10.9 0 0 0 8 .6 10.9 10.9 0 0 0 .3 3.7l1.2 1.2A9.2 9.2 0 0 1 8 2.3z" />
+          <path d="M8 5.7c1.6 0 3 .6 4.1 1.6l1.2-1.2A7.5 7.5 0 0 0 8 4a7.5 7.5 0 0 0-5.3 2.1l1.2 1.2c1.1-1 2.5-1.6 4.1-1.6z" />
+          <path d="M8 9.1c.7 0 1.3.3 1.8.7L8 11.6 6.2 9.8c.5-.4 1.1-.7 1.8-.7z" />
+        </svg>
+        <svg viewBox="0 0 27 13" width="24" height="12">
+          <rect
+            x="0.5"
+            y="0.5"
+            width="23"
+            height="12"
+            rx="3.6"
+            fill="none"
+            stroke="currentColor"
+            opacity="0.4"
+          />
+          <rect x="2.2" y="2.2" width="17" height="8.6" rx="2.2" />
+          <path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z" opacity="0.45" />
+        </svg>
+      </span>
+    </div>
+  );
+}
+
+/** A phone drawn in code, with real looking frame, buttons and glass. */
 export function Phone({ children, label }: { children: ReactNode; label?: string }) {
   return (
     <div className="mk-phone" role={label ? "img" : undefined} aria-label={label}>
-      <span className="mk-phone-notch" aria-hidden="true" />
-      <div className="mk-phone-screen">{children}</div>
+      <span className="mk-phone-key is-action" aria-hidden="true" />
+      <span className="mk-phone-key is-up" aria-hidden="true" />
+      <span className="mk-phone-key is-down" aria-hidden="true" />
+      <span className="mk-phone-key is-power" aria-hidden="true" />
+      <div className="mk-phone-glass">
+        <StatusBar />
+        <span className="mk-phone-island" aria-hidden="true" />
+        <div className="mk-phone-screen">{children}</div>
+        <span className="mk-phone-home" aria-hidden="true" />
+      </div>
     </div>
   );
 }

@@ -85,7 +85,7 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
   const totalDisplay = metric === "sales" ? rand(total) : total.toLocaleString("en-ZA");
 
   return (
-    <main className="demo-hub page-width">
+    <main className="demo-hub page-width home-fresh">
       <PageHeader
         eyebrow="Overview"
         title="Welcome back."
@@ -125,7 +125,7 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
         />
       </StatGrid>
 
-      <section className="builder-panel">
+      <section className="builder-panel home-trading">
         <div className="home-chart-head">
           <h2>Trading</h2>
           <div role="group" aria-label="Range" className="home-pills">
@@ -173,7 +173,7 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
         )}
       </section>
 
-      <section className="builder-panel">
+      <section className="builder-panel home-today">
         <h2>Today so far</h2>
         {todayStamps.length === 0 ? (
           <p className="demo-data-note">No stamps yet today.</p>
@@ -181,6 +181,7 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
           <ul className="home-feed">
             {todayStamps.map((s) => (
               <li key={s.id}>
+                <Face name={nameOf(s.membershipId)} />
                 <span>{nameOf(s.membershipId)} stamped</span>
                 <small>{clock(s.createdAt)}</small>
               </li>
@@ -189,7 +190,7 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
         )}
       </section>
 
-      <section className="builder-panel">
+      <section className="builder-panel home-hours">
         <h2>Busiest hours</h2>
         {peak ? (
           <>
@@ -220,7 +221,7 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
         )}
       </section>
 
-      <section className="builder-panel">
+      <section className="builder-panel home-regulars">
         <h2>Your best regulars</h2>
         {regulars.length === 0 ? (
           <p className="demo-data-note">
@@ -230,6 +231,7 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
           <ul className="home-feed">
             {regulars.map((r) => (
               <li key={r.membershipId}>
+                <Face name={nameOf(r.membershipId)} />
                 <span>{nameOf(r.membershipId)}</span>
                 <small>{r.visits} visits</small>
               </li>
@@ -238,7 +240,7 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
         )}
       </section>
 
-      <section className="builder-panel">
+      <section className="builder-panel home-attention">
         <h2>Needs attention</h2>
         {attention.length === 0 ? (
           <p className="demo-data-note">Nothing needs you right now.</p>
@@ -253,7 +255,7 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
         )}
       </section>
 
-      <section className="builder-panel">
+      <section className="builder-panel home-quick">
         <h2>Quick actions</h2>
         <div className="page-actions">
           <a className="builder-secondary" href="/app/campaigns/new">
@@ -268,5 +270,20 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
         </div>
       </section>
     </main>
+  );
+}
+
+/** A round badge with a guest's initials, for the lists on the home screen. */
+function Face({ name }: { name: string }) {
+  const letters = name
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  return (
+    <span className="home-face" aria-hidden="true">
+      {letters}
+    </span>
   );
 }

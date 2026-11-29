@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import uiCss from "../ui.css?url";
 import kitCss from "../components/patron/kit/kit.css?url";
 import marketingCss from "../marketing.css?url";
+import ownerHomeCss from "../owner-home.css?url";
 
 function NotFoundComponent() {
   return (
@@ -93,6 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: uiCss },
       { rel: "stylesheet", href: kitCss },
       { rel: "stylesheet", href: marketingCss },
+      { rel: "stylesheet", href: ownerHomeCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },

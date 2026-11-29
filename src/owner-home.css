@@ -1,0 +1,430 @@
+/*
+ * A test of the website's warm look inside the owner dashboard.
+ * Only the owner home screen has the `ox-fresh` class (src/routes/app.tsx), so every
+ * other owner screen keeps its current look until the founders decide.
+ */
+
+.ox.ox-fresh {
+  --pk-cream: #fffaf3;
+  --pk-cream-deep: #fff1dc;
+  --pk-card: #ffffff;
+  --pk-border: #ecddcd;
+  --pk-accent: #c8391b;
+  --pk-accent-soft: #ffeec8;
+  --pk-accent-ink: #ffffff;
+  --pk-ink: #33143a;
+  --pk-ink-soft: #594362;
+  --pk-font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --background: var(--pk-cream);
+  --card: var(--pk-card);
+  --border: var(--pk-border);
+  --primary: var(--pk-accent);
+  --primary-foreground: #ffffff;
+  --foreground: var(--pk-ink);
+  --muted-foreground: var(--pk-ink-soft);
+  --line: var(--pk-border);
+  --ink-soft: var(--pk-ink-soft);
+  --paper-2: #33143a;
+  --fresh-sun: #ffc53d;
+  --fresh-shadow: 0 1px 2px rgb(51 20 58 / 0.06), 0 14px 32px -18px rgb(51 20 58 / 0.28);
+
+  background: var(--pk-cream);
+  color: var(--pk-ink);
+  font-family: var(--pk-font-body);
+}
+
+/* ---------- Side menu: plum, with the open page in sunny yellow ---------- */
+
+.ox.ox-fresh .ox-side {
+  border-right: 0;
+  background: #33143a;
+  color: #f6eaf7;
+}
+
+.ox.ox-fresh .ox-side .ox-brand-copy strong {
+  color: #ffffff;
+}
+
+.ox.ox-fresh .ox-side .ox-owner-tag {
+  color: var(--fresh-sun);
+}
+
+.ox.ox-fresh .ox-venue-picker {
+  color: #e6d3ea;
+}
+
+.ox.ox-fresh .ox-side .ox-venue-picker select {
+  border-color: transparent;
+  border-radius: 12px;
+  background-color: #4a2052;
+  color: #ffffff;
+}
+
+.ox.ox-fresh .ox-side .ox-link {
+  border-radius: 14px;
+  color: #ead8ee;
+  font-family: var(--pk-font-body);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ox.ox-fresh .ox-side .ox-link:hover {
+  background: rgb(255 255 255 / 0.09);
+  color: #ffffff;
+}
+
+.ox.ox-fresh .ox-side .ox-link.is-active {
+  background: var(--fresh-sun);
+  color: #33143a;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+}
+
+.ox.ox-fresh .ox-side .ox-foot {
+  color: #cdb6d3;
+  font-size: 0.85rem;
+}
+
+.ox.ox-fresh a:focus-visible,
+.ox.ox-fresh button:focus-visible {
+  outline: 3px solid var(--pk-accent);
+  outline-offset: 2px;
+}
+
+.ox.ox-fresh .ox-side a:focus-visible {
+  outline-color: var(--fresh-sun);
+}
+
+/* ---------- Page header ---------- */
+
+.ox.ox-fresh .ox-main .eyebrow {
+  display: inline-flex;
+  width: fit-content;
+  padding: 5px 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  color: var(--pk-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ox.ox-fresh .ox-main .eyebrow-line {
+  display: none;
+}
+
+.ox.ox-fresh .ox-main h1 {
+  color: var(--pk-ink);
+  font-family: var(--pk-font-heading);
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.ox.ox-fresh .ox-main .demo-intro {
+  color: var(--pk-ink-soft);
+  font-size: 1.0625rem;
+}
+
+.ox.ox-fresh .builder-primary {
+  min-height: 48px;
+  padding-inline: 22px;
+  border: 0;
+  border-radius: 999px;
+  background-color: #b8331a;
+  background-image: linear-gradient(180deg, #c8391b, #a93017);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 8px 18px -10px rgb(158 42 17 / 0.8);
+}
+
+.ox.ox-fresh .builder-primary:hover {
+  background-color: #9e2a11;
+  background-image: linear-gradient(180deg, #b8331a, #8f2610);
+}
+
+.ox.ox-fresh .builder-secondary {
+  min-height: 46px;
+  padding-inline: 20px;
+  border: 2px solid #33143a;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #33143a;
+  font-weight: 700;
+}
+
+.ox.ox-fresh .builder-secondary:hover {
+  background: #ffeec8;
+}
+
+/* ---------- Numbers at the top: four soft colours ---------- */
+
+.ox.ox-fresh .stat-card {
+  padding: 20px 20px 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff1cc;
+  box-shadow: inset 0 0 0 1px rgb(51 20 58 / 0.04);
+  transition: transform 0.18s;
+}
+
+.ox.ox-fresh .stat-card:nth-child(2) {
+  background: #ffe3da;
+}
+
+.ox.ox-fresh .stat-card:nth-child(3) {
+  background: #e2f3e2;
+}
+
+.ox.ox-fresh .stat-card:nth-child(4) {
+  background: #efe5f6;
+}
+
+.ox.ox-fresh a.stat-card:hover {
+  transform: translateY(-2px);
+}
+
+.ox.ox-fresh .stat-card strong {
+  color: var(--pk-ink);
+  font-family: var(--pk-font-heading);
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ox.ox-fresh .stat-card span {
+  display: block;
+  margin-top: 10px;
+  color: var(--pk-ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ox.ox-fresh .stat-card small {
+  color: var(--pk-ink-soft);
+  font-size: 0.9rem;
+}
+
+/* ---------- Panels: white cards in two columns ---------- */
+
+.ox.ox-fresh .home-fresh {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.ox.ox-fresh .home-fresh > * {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.ox.ox-fresh .home-fresh > .home-today,
+.ox.ox-fresh .home-fresh > .home-attention,
+.ox.ox-fresh .home-fresh > .home-hours,
+.ox.ox-fresh .home-fresh > .home-regulars,
+.ox.ox-fresh .home-fresh > .builder-panel:not(.home-trading):not(.home-quick) {
+  grid-column: auto;
+}
+
+.ox.ox-fresh .ox-main .builder-panel {
+  padding: 24px;
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: var(--fresh-shadow);
+}
+
+.ox.ox-fresh .ox-main .builder-panel h2 {
+  color: var(--pk-ink);
+  font-family: var(--pk-font-heading);
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ox.ox-fresh .demo-data-note {
+  color: var(--pk-ink-soft);
+  font-size: 0.95rem;
+}
+
+.ox.ox-fresh .home-pills button {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--pk-border);
+  background: #ffffff;
+  color: var(--pk-ink);
+  font-weight: 600;
+}
+
+.ox.ox-fresh .home-pills button[aria-pressed="true"] {
+  border-color: #33143a;
+  background: #33143a;
+  color: #ffffff;
+}
+
+.ox.ox-fresh .trend-line {
+  stroke-width: 3;
+}
+
+.ox.ox-fresh .trend-dot {
+  fill: #ffffff;
+  stroke-width: 2.5;
+}
+
+.ox.ox-fresh .trend-axis {
+  font-family: var(--pk-font-body);
+  font-size: 12px;
+}
+
+.ox.ox-fresh .home-hours .week-chart,
+.ox.ox-fresh .home-hours .hour-labels {
+  gap: 3px;
+}
+
+.ox.ox-fresh .week-chart i {
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, #f0694a, #c8391b);
+}
+
+.ox.ox-fresh .week-chart i.home-peak {
+  background: linear-gradient(180deg, #ffd96e, #f0a91c);
+  box-shadow: inset 0 0 0 2px rgb(51 20 58 / 0.12);
+}
+
+.ox.ox-fresh .hour-labels span {
+  font-size: 12px;
+}
+
+/* Lists with round initials */
+
+.ox.ox-fresh .home-feed {
+  gap: 0;
+}
+
+.ox.ox-fresh .home-feed li {
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--pk-border);
+  font-size: 1rem;
+}
+
+.ox.ox-fresh .home-feed li:last-child {
+  border-bottom: 0;
+}
+
+.ox.ox-fresh .home-feed li > span:not(.home-face) {
+  flex: 1;
+}
+
+.ox.ox-fresh .home-feed small {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff4e0;
+  color: var(--pk-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #ffd6c9, #f4a48e);
+  color: #5a1d0d;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.home-feed li:nth-child(3n + 2) .home-face {
+  background: linear-gradient(160deg, #d6efd5, #9fd4a6);
+  color: #1f4d2e;
+}
+
+.home-feed li:nth-child(3n + 3) .home-face {
+  background: linear-gradient(160deg, #ecdff5, #c9aedb);
+  color: #33143a;
+}
+
+.ox.ox-fresh .home-attention li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  color: var(--pk-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ox.ox-fresh .home-attention li a::before {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pk-accent);
+  box-shadow: 0 0 0 4px #ffe3da;
+  content: "";
+}
+
+.ox.ox-fresh .home-attention li a::after {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-top: 2.5px solid var(--pk-accent);
+  border-right: 2.5px solid var(--pk-accent);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.ox.ox-fresh .home-attention li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ox.ox-fresh .ox-main .builder-panel.home-quick {
+  background: linear-gradient(135deg, #ffeec8, #ffe3da);
+}
+
+/* ---------- Phones and tablets ---------- */
+
+@media (max-width: 860px) {
+  .ox.ox-fresh .ox-top {
+    background: rgb(255 250 243 / 0.92);
+  }
+
+  .ox.ox-fresh .ox-tab {
+    font-size: 12px;
+  }
+
+  .ox.ox-fresh .ox-tab.is-active {
+    background: #ffeec8;
+    color: #33143a;
+  }
+}
+
+@media (max-width: 900px) {
+  .ox.ox-fresh .home-fresh {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ox.ox-fresh .home-fresh > * {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ox.ox-fresh .stat-card {
+    transition: none;
+  }
+
+  .ox.ox-fresh a.stat-card:hover {
+    transform: none;
+  }
+}
