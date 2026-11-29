@@ -1240,6 +1240,28 @@
   opacity: 0.75;
 }
 
+.mk-price-amount small {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.mk-price > p.mk-price-trial {
+  align-self: flex-start;
+  margin: 10px 0 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--mk-mint);
+  color: var(--mk-pine);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.mk-price > p.mk-price-plus {
+  margin: 22px 0 -10px;
+  font-weight: 700;
+}
+
 .mk-price ul {
   display: grid;
   gap: 12px;
@@ -1452,6 +1474,138 @@
 
 .mk-table td svg {
   color: var(--mk-tomato);
+}
+
+.mk-table tbody th {
+  font-weight: 600;
+}
+
+.mk-no {
+  opacity: 0.65;
+}
+
+/* On a phone all three plans fit side by side, so nothing has to be swiped. */
+@media (max-width: 700px) {
+  .mk-table {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 0.82rem;
+  }
+  .mk-table th,
+  .mk-table td {
+    padding: 14px 5px;
+    overflow-wrap: break-word;
+  }
+  .mk-table thead th {
+    font-size: 0.85rem;
+  }
+  .mk-table thead th:first-child {
+    width: 34%;
+  }
+}
+
+/* ---------- Setup, card design, messages and founding prices ---------- */
+
+.mk-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.mk-duo > article {
+  padding: clamp(24px, 4vw, 44px);
+  border-radius: 32px;
+  background: #ffffff;
+  color: var(--mk-pine);
+  line-height: 1.6;
+}
+
+.mk .mk-duo h2 {
+  margin: 0 0 18px;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  line-height: 1.05;
+}
+
+.mk-ticks {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.5;
+}
+
+.mk-ticks li {
+  display: flex;
+  gap: 10px;
+}
+
+.mk-ticks svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--mk-tomato);
+}
+
+.mk-rules {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  margin-top: 36px;
+}
+
+.mk-choices {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.mk-choices div {
+  padding: 16px 18px;
+  border: 1px solid var(--mk-line);
+  border-radius: 20px;
+}
+
+.mk-choices dt {
+  font-weight: 800;
+}
+
+.mk-choices dd {
+  margin: 4px 0 0;
+}
+
+.mk-founding {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 32px;
+}
+
+.mk-founding div {
+  padding: 24px;
+  border-radius: 28px;
+  background: #ffffff;
+  color: var(--mk-pine);
+}
+
+.mk-founding dt {
+  font-weight: 700;
+}
+
+.mk-founding dd {
+  margin: 8px 0 0;
+}
+
+.mk-founding strong {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 800px) {
+  .mk-duo,
+  .mk-founding {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .mk-notes {
@@ -1819,4 +1973,78 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- One blog post ---------- */
+
+.mk .blog-post {
+  max-width: 860px;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.mk .blog-post h1 {
+  margin: 18px 0 22px;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.05;
+}
+
+.mk .blog-post h2 {
+  margin: 44px 0 12px;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.15;
+}
+
+.mk .blog-post p {
+  margin: 0 0 14px;
+  overflow-wrap: break-word;
+}
+
+.mk .blog-post .page-cta-row {
+  margin-top: 36px;
+}
+
+.mk .blog-table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+  border: 1px solid var(--mk-line);
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.mk .blog-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--mk-pine);
+  font-size: 0.95rem;
+}
+
+.mk .blog-table th,
+.mk .blog-table td {
+  min-width: 108px;
+  padding: 14px;
+  border-bottom: 1px solid var(--mk-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.mk .blog-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.mk .blog-post ul {
+  margin: 12px 0;
+  padding-left: 1.2em;
+  line-height: 1.7;
+}
+
+.mk .blog-post li {
+  list-style: disc;
+}
+
+.mk .blog-post li a {
+  display: inline-block;
+  min-height: 32px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

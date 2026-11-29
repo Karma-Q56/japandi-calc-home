@@ -26,8 +26,8 @@ export function OwnerTools() {
         </article>
         <article className="mk-tile mk-tone-lime">
           <MessageSquare aria-hidden="true" />
-          <h3>SMS offers</h3>
-          <p>Only for guests who said yes. You see the cost before you send.</p>
+          <h3>Offers</h3>
+          <p>By phone alert, email or SMS, only to guests who said yes.</p>
           <div className="mk-bubble">Free coffee with breakfast this Tuesday.</div>
         </article>
         <article className="mk-tile mk-tone-sun">

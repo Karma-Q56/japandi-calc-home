@@ -20,8 +20,8 @@ const tools = [
   { name: "Stamp card", text: "Your own card with your own reward.", glow: "#ffd23f" },
   { name: "QR sign", text: "Guests scan it and join.", glow: "#3ee6b0" },
   { name: "Guest list", text: "See who comes back.", glow: "#ff7ac6" },
-  { name: "SMS offers", text: "Only to guests who said yes.", glow: "#8fd6ff" },
-  { name: "Spin wheel", text: "A bit of fun for your guests.", glow: "#ff9a66" },
+  { name: "Offers", text: "Phone alerts, email and SMS.", glow: "#8fd6ff" },
+  { name: "Games", text: "Spin wheel, challenges, bring a friend.", glow: "#ff9a66" },
   { name: "Menu and specials", text: "Show what is good today.", glow: "#c8ff5a" },
 ];
 
@@ -29,7 +29,7 @@ const tools = [
 export function Counter() {
   const [round, setRound] = useState(0);
   const sent = round > 0;
-  const total = `R${(missed.length * commercial.smsEstimate).toFixed(2)}`;
+  const total = `R${(missed.length * commercial.smsPrice).toFixed(2)}`;
   return (
     <section className="st-counter" id="counter" aria-labelledby="counter-title">
       <div className="st-wrap">
@@ -82,7 +82,7 @@ export function Counter() {
             </ul>
             <p className="st-text">We miss you! Coffee is on us this Friday. Reply STOP to stop.</p>
             <p className="st-cost">
-              {missed.length} texts, about {total}. You see the cost before you send.
+              {missed.length} SMS cost {total}. Phone alerts and email are free.
             </p>
             <button type="button" className="st-btn st-btn-sun" onClick={() => setRound(round + 1)}>
               Send them an offer

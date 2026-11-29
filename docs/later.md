@@ -1,0 +1,40 @@
+# Things to do later
+
+Started 29 November 2026. What the founder wants, and what the website already says but the app
+cannot do yet.
+
+## Build before the website goes live
+
+The public website describes these, so they must work before anyone can read it.
+
+- [ ] Automatic messages: we miss you, birthdays and almost at your reward. **Remind the founder about this one.**
+- [ ] 30 day free trial on Starter and Growth, with no free SMS until the first paid month.
+- [ ] New plan names and prices in app billing. The app still shows Growth at R1,200 and a plan called Pro.
+- [ ] SMS at R0.45 in the app. The app still charges 35 cents.
+- [ ] Free SMS each month: 200 on Growth, 600 on Done for you.
+- [ ] Email offers.
+- [ ] Lock features by plan. Only the branch limit is enforced, and it allows 10 on the top plan where the website says 5.
+- [ ] Show which offers brought guests back on real accounts (only the demo does).
+- [ ] A way for Patron to work inside a restaurant's account (custom card design and Done for you).
+- [ ] Collect birthdays when a real guest joins.
+- [ ] Show the guest's level on the real card.
+- [ ] Try a real SMS, a real phone alert and a real card payment.
+- [ ] Comparison blog post: lawyer check, check the other companies' prices again, then mark it reviewed.
+
+## Wanted, build later
+
+- [ ] Suggested messages a restaurant can send. The demo suggests one on a new offer; real accounts get one starting line.
+- [ ] Ask guests for a Google review.
+- [ ] Links to the restaurant's social media on its page.
+- [ ] Yearly plan with a discount. Needs a yearly choice at checkout and a database change for yearly renewal.
+- [ ] Much more card customising.
+- [ ] NFC tap tags that open the restaurant's page. Stamps still need a staff PIN. Maybe.
+
+## Decide before building
+
+- What happens when a free trial ends without payment. Suggested: offers stop, full cards can be claimed for 30 days, and the guest list and stamps are kept for 90 days.
+
+## Skipped for now
+
+- AI advice.
+- Afrikaans.

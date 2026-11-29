@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { commercial, estimateRegulars, plans } from '../lib/patron';
+import * as pricing from '../data/pricing';
+import { commercial, estimateRegulars, plannerPlans, plans, rand } from '../lib/patron';
 
 describe('regulars estimates', () => {
   it('matches the supplied R150, 300 guests, 8% example', () => {
@@ -10,12 +11,31 @@ describe('regulars estimates', () => {
   });
 });
 
-describe('proposed commercial terms', () => {
-  it('keeps Starter at R299–R499', () => { expect([plans[0].min, plans[0].max]).toEqual([299, 499]); });
-  it('keeps Growth at R999–R1800', () => { expect([plans[1].min, plans[1].max]).toEqual([999, 1800]); });
-  it('keeps Pro at R2500–R4000', () => { expect([plans[2].min, plans[2].max]).toEqual([2500, 4000]); });
-  it('keeps setup at R1000–R2000', () => { expect([commercial.setupMin, commercial.setupMax]).toEqual([1000, 2000]); });
-  it('keeps the prepaid SMS estimate at R0.35', () => { expect(commercial.smsEstimate).toBe(0.35); });
-  it('limits the founding offer to three restaurants', () => { expect(commercial.foundingSpots).toBe(3); });
-  it('keeps the founding monthly discount to three months', () => { expect(commercial.discountMonths).toBe(3); });
+describe('website prices', () => {
+  it('lists the three plans at R399, R749 and R2,999', () => {
+    expect(plans.map((plan) => [plan.name, plan.price])).toEqual([['Starter', 399], ['Growth', 749], ['Done for you', 2999]]);
+  });
+  it('marks only Growth as best value', () => {
+    expect(plans.map((plan) => plan.tag)).toEqual([undefined, 'Best value', undefined]);
+  });
+  it('charges R300 once for setup and R0.45 for an SMS', () => {
+    expect([commercial.setup, commercial.smsPrice, commercial.newDesign]).toEqual([300, 0.45, 250]);
+  });
+  it('offers the first three restaurants a lower price for three months', () => {
+    expect([commercial.foundingSpots, commercial.discountMonths, commercial.foundingSetup]).toEqual([3, 3, 150]);
+    expect(commercial.foundingMonthly).toEqual([299, 559, 2249]);
+  });
+  it('keeps founding prices below the normal ones', () => {
+    commercial.foundingMonthly.forEach((price, index) => expect(price).toBeLessThan(plans[index]!.price));
+    expect(commercial.foundingSetup).toBeLessThan(commercial.setup);
+  });
+  it('shows the same monthly prices in the compare table', () => {
+    expect(pricing.compareRows[0]).toEqual(['Price a month', ...plans.map((plan) => rand(plan.price))]);
+  });
+  it('uses no long dashes in any price wording', () => {
+    expect(JSON.stringify(pricing)).not.toMatch(/[\u2013\u2014]/);
+  });
+  it('offers the planner the same fees', () => {
+    expect(plannerPlans).toEqual(plans.map((plan) => ({ name: plan.name, fee: plan.price })));
+  });
 });

@@ -68,6 +68,6 @@ export function Planner({ quietDay: quietDayProp }: { quietDay?: string }) {
         </div>
       </div>
     </div>
-    <p className="estimate-note"><Info />This is an example, not a promise. Sales are not the same as profit. SMS costs and discounts are not counted.</p>
+    <p className="estimate-note"><Info />This is an example, not a promise. Sales are not the same as profit. Setup, extra SMS and discounts are not counted.</p>
   </section>;
 }

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/faq")({
       {
         name: "description",
         content:
-          "Simple answers about stamp cards, rewards, spins, SMS offers and prices, for guests and restaurant owners.",
+          "Simple answers about stamp cards, rewards, spins, offers and prices, for guests and restaurant owners.",
       },
     ],
   }),
@@ -34,7 +34,7 @@ const dinerFaqs: Array<[string, string]> = [
     "Each place picks how many stamps you need and what you get. When your card is full, show it to the staff.",
   ],
   [
-    "Do I have to get SMS offers?",
+    "Do I have to get offers?",
     "No. You choose for each place. You can switch it off under Me, then Messages. Your card still works.",
   ],
   [
@@ -49,8 +49,12 @@ const ownerFaqs: Array<[string, string]> = [
     "Only your staff, using your till and their own PIN. Other restaurants cannot see your guests.",
   ],
   [
-    "What does SMS cost?",
-    "You pay for SMS first. It is about R0.35 a message and it is not part of your monthly plan. You see the cost before you send.",
+    "How much is Patron?",
+    "Plans are R399, R749 and R2,999 a month. Setup is R300 once. Starter and Growth are free for the first 30 days. There is no long contract.",
+  ],
+  [
+    "What does it cost to send messages?",
+    "Phone alerts and email are free. An SMS is R0.45. Growth includes 200 free SMS a month and Done for you includes 600. You see the cost before you send.",
   ],
   [
     "Does everyone on my list get messages?",
@@ -58,11 +62,11 @@ const ownerFaqs: Array<[string, string]> = [
   ],
   [
     "Can I use my own colours and logo?",
-    "Yes. Your card and page use your colours, your logo and your reward.",
+    "Yes. We make your card design at setup. After that you can change it yourself for free, or ask us for a new design for R250.",
   ],
   [
     "What is a founding place?",
-    "Our first three restaurants pay less to set up, and less each month for three months. They tell us what works. We only share their story if they are happy.",
+    "Our first three restaurants pay R150 to set up, and a lower monthly price for three months. They tell us what works. We only share their story if they are happy.",
   ],
 ];
 

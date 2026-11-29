@@ -703,3 +703,11 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Sound is off.** It only plays after the visitor presses the sound button.
 - **Other public pages.** They got the new colours only. Dashboards are not changed.
 - **Sign font.** Headings on the home page use Bungee, served from the app itself (`@fontsource/bungee`).
+
+## Website prices and comparison post (29 November 2026)
+- **New prices on the website.** Starter R399, Growth R749, Done for you R2,999 a month, setup R300 once, SMS R0.45, new card design R250. First three restaurants: R150 setup, then R299, R559 and R2,249 for three months.
+- **30 day free trial.** Starter and Growth only. Setup is still charged and free SMS start with the first paid month.
+- **One price list.** Website wording and numbers live in `src/data/pricing.ts`. `src/config/plans.ts` keeps only the app's billing amounts, which are unchanged.
+- **Ahead of the app.** The founder chose to describe features that are not built yet, because nothing is published. They are listed in `docs/later.md`.
+- **Comparison post.** Facts about other companies come from their own websites, read on 29 November 2026. It keeps the draft banner until the founder approves it.
+- **Phone price table.** All three plans fit side by side on a phone, so nothing has to be swiped.

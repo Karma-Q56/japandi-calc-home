@@ -1508,6 +1508,7 @@
 }
 
 .v3 .st-ticketshadow {
+  position: relative;
   display: grid;
   filter: drop-shadow(0 18px 16px rgb(23 16 47 / 0.38));
   transition: transform 0.2s;
@@ -1554,7 +1555,9 @@
 }
 
 .mk .v3 .st-ticket h3 {
-  font: 400 32px/1 var(--v-sign);
+  min-height: 32px;
+  font: 400 clamp(20px, 2.25vw, 32px) / 32px var(--v-sign);
+  white-space: nowrap;
 }
 
 .mk .v3 .st-ticketline {
@@ -1574,6 +1577,26 @@
 .v3 .st-price small {
   font-size: 14px;
   font-weight: 600;
+}
+
+.mk .v3 .st-ticketnote {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.v3 .st-best {
+  position: absolute;
+  z-index: 1;
+  top: -16px;
+  right: 20px;
+  padding: 8px 16px;
+  border: 3px solid var(--v-ink);
+  border-radius: 999px;
+  background: var(--v-cream);
+  color: var(--v-ink);
+  font-size: 14px;
+  font-weight: 800;
+  transform: rotate(4deg);
 }
 
 .mk .v3 .st-ticket ul {
@@ -1837,6 +1860,9 @@
   }
   .v3 .st-ticketshadow:nth-child(n) {
     transform: none;
+  }
+  .mk .v3 .st-ticket h3 {
+    font-size: clamp(24px, 7vw, 32px);
   }
   .mk .v3 .st-ticketline {
     min-height: 56px;

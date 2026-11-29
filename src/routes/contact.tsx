@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MarketingShell } from "@/components/patron/MarketingShell";
+import { plans } from "@/lib/patron";
 import { LeadForm } from "@/components/patron/LeadForm";
 import type { LeadKind } from "@/data/types";
 
@@ -7,7 +8,9 @@ export const Route = createFileRoute("/contact")({
   validateSearch: (search: Record<string, unknown>): {
     kind?: LeadKind | undefined;
     quietDay?: string | undefined;
+    plan?: string | undefined;
   } => ({
+    plan: plans.find((item) => item.name === search["plan"])?.name,
     kind:
       search["kind"] === "diner" || search["kind"] === "other" || search["kind"] === "owner"
         ? search["kind"]
@@ -40,10 +43,15 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
-  const { kind, quietDay } = Route.useSearch();
+  const { kind, quietDay, plan } = Route.useSearch();
   return (
     <MarketingShell back={{ to: "/", label: "Back" }}>
-      <LeadForm initialKind={kind ?? "owner"} initialQuietDay={quietDay} asTitle />
+      <LeadForm
+        initialKind={kind ?? "owner"}
+        initialQuietDay={quietDay}
+        initialPlan={plan}
+        asTitle
+      />
     </MarketingShell>
   );
 }

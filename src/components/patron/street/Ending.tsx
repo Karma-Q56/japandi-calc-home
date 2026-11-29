@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, Stamp } from "lucide-react";
-import { commercial, plans, rand } from "@/lib/patron";
+import { commercial, planLink, plans, rand } from "@/lib/patron";
 import { Confetti } from "./Confetti";
 
 /** The three plans, printed as tickets. */
@@ -13,34 +13,34 @@ export function Tickets() {
         <div className="st-ticketrow">
           {plans.map((plan) => (
             <div className="st-ticketshadow" key={plan.name}>
+              {plan.tag && <span className="st-best">{plan.tag}</span>}
               <article className="st-ticket">
                 <h3>{plan.name}</h3>
-                <p className="st-ticketline">{plan.description}</p>
+                <p className="st-ticketline">{plan.promise}</p>
                 <div className="st-price">
-                  <b>
-                    {rand(plan.min)} to {rand(plan.max)}
-                  </b>
-                  <small>a month. Price not final yet.</small>
+                  <b>{rand(plan.price)}</b>
+                  <small>a month{plan.trial ? `. ${plan.trial}.` : ""}</small>
                 </div>
+                <p className="st-ticketnote">{plan.plus ?? plan.description}</p>
                 <ul>
-                  {plan.features.map((feature) => (
+                  {plan.highlights.map((feature) => (
                     <li key={feature}>
                       <Check aria-hidden="true" />
                       {feature}
                     </li>
                   ))}
                 </ul>
-                <a className="st-btn st-btn-night" href="/contact">
-                  Ask about {plan.name}
+                <a className="st-btn st-btn-night" href={planLink(plan.name)}>
+                  {plan.cta}
                 </a>
               </article>
             </div>
           ))}
         </div>
         <p className="st-extra">
-          Setup is paid once: {rand(commercial.setupMin)} to {rand(commercial.setupMax)}. Texts cost
-          about R{commercial.smsEstimate.toFixed(2)} each. Our first {commercial.foundingSpots}{" "}
-          restaurants pay less.
+          Setup is {rand(commercial.setup)} once and includes a custom card design. Phone alerts and
+          email are free. An SMS is R{commercial.smsPrice.toFixed(2)}. Our first{" "}
+          {commercial.foundingSpots} restaurants pay less.
         </p>
         <a className="st-btn st-btn-cream" href="/pricing">
           See everything in each plan
@@ -63,7 +63,7 @@ const questions = [
   ],
   [
     "I own a shop. What do I get?",
-    "Your own stamp card, a list of your guests, simple numbers and SMS offers for guests who said yes.",
+    "Your own stamp card, a list of your guests, simple numbers and offers by phone alert, email and SMS for guests who said yes.",
   ],
 ] as const;
 

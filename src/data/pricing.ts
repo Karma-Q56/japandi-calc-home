@@ -1,0 +1,213 @@
+// What the public website says about prices (29 November 2026).
+// Plain data, browser safe. Very simple wording and no long dashes.
+// The app's own billing amounts live in src/config/plans.ts and are changed separately.
+
+export type SitePlanName = "Starter" | "Growth" | "Done for you";
+
+export interface SitePlan {
+  name: SitePlanName;
+  /** Rand each month. */
+  price: number;
+  /** Small badge on the card. */
+  tag?: string;
+  /** The one line that says what kind of help this is. */
+  promise: string;
+  description: string;
+  /** Said under the price when the first month costs nothing. */
+  trial?: string;
+  /** "Everything in ..., plus:" on the higher plans. */
+  plus?: string;
+  features: string[];
+  /** The few lines shown where space is tight. */
+  highlights: string[];
+  cta: string;
+}
+
+export const sitePlans: readonly SitePlan[] = [
+  {
+    name: "Starter",
+    price: 399,
+    trial: "First 30 days free",
+    promise: "You run it.",
+    description: "Everything you need to bring guests back.",
+    features: [
+      "Digital stamp card with your own custom design",
+      "Guests scan your QR code to join. No app to download",
+      "Your own page with your menu and specials",
+      "Staff add stamps at the till with their own PIN",
+      "Rewards: a free item, % off or rand off",
+      "A birthday treat for your guests",
+      "Your guest list, and who you have not seen in a while",
+      "Send offers by phone alert, email and SMS, to everyone or to guests you miss",
+      "Basic numbers: visits, new guests and rewards",
+      "1 branch",
+    ],
+    highlights: [
+      "Your own custom card design",
+      "QR code, menu and specials page",
+      "Offers by phone alert, email and SMS",
+      "1 branch",
+    ],
+    cta: "Choose Starter",
+  },
+  {
+    name: "Growth",
+    price: 749,
+    tag: "Best value",
+    trial: "First 30 days free",
+    promise: "It works while you cook.",
+    description: "Messages send themselves and bring guests back.",
+    plus: "Everything in Starter, plus:",
+    features: [
+      "Automatic messages: we miss you, birthdays and almost at your reward. Switch them on once",
+      "200 free SMS every month",
+      "Send offers to the right people: new guests, guests close to a reward, birthday month or your own lists",
+      "See which offers brought guests back",
+      "Spin to win wheel",
+      "Challenges, like visit 3 times this week or try our new dish",
+      "Rewards when a guest brings a friend",
+      "Bonus stamps and guest levels, like Regular and VIP",
+      "See what your guests order",
+      "Up to 3 branches",
+    ],
+    highlights: [
+      "Messages that send themselves",
+      "200 free SMS every month",
+      "Spin wheel, challenges and bring a friend",
+      "Up to 3 branches",
+    ],
+    cta: "Choose Growth",
+  },
+  {
+    name: "Done for you",
+    price: 2999,
+    promise: "We run it for you.",
+    description: "You look after the food.",
+    plus: "Everything in Growth, plus:",
+    features: [
+      "We write and send up to 4 offers a month. Nothing goes out until you say yes",
+      "600 free SMS every month (instead of 200)",
+      "We set up your rewards, games and automatic messages",
+      "We update your menu and specials when you send them to us",
+      "A report every month and a 30 minute talk about what to try next",
+      "A new card design every 3 months",
+      "We train your new staff",
+      "You are first in line for help on WhatsApp",
+      "Up to 5 branches",
+    ],
+    highlights: [
+      "We write and send up to 4 offers a month",
+      "600 free SMS every month",
+      "A monthly report and a 30 minute talk",
+      "Up to 5 branches",
+    ],
+    cta: "Talk to us",
+  },
+];
+
+/** true is yes, false is no, text is shown as it is. Order: Starter, Growth, Done for you. */
+export type CompareCell = boolean | string;
+
+export const compareRows: ReadonlyArray<readonly [string, CompareCell, CompareCell, CompareCell]> =
+  [
+    ["Price a month", "R399", "R749", "R2,999"],
+    ["Free trial", "30 days", "30 days", false],
+    ["Custom card design to start", true, true, true],
+    ["QR sign up, page, menu and specials", true, true, true],
+    ["Staff till with PINs", true, true, true],
+    ["Guests and staff", "No limit", "No limit", "No limit"],
+    ["Birthday treat", true, true, true],
+    ["Phone alerts and email", "Free", "Free", "Free"],
+    ["Free SMS a month", "None", "200", "600"],
+    ["Extra SMS", "R0.45 each", "R0.45 each", "R0.45 each"],
+    ["Send to guests you miss", true, true, true],
+    ["Send to other groups and lists", false, true, true],
+    ["Automatic messages", false, true, "We set them up"],
+    ["See which offers brought guests back", false, true, "Yes, and we explain it"],
+    ["Wheel, challenges and bring a friend", false, true, true],
+    ["Bonus stamps and guest levels", false, true, true],
+    ["See what guests order", false, true, true],
+    ["We write and send your offers", false, false, "Up to 4 a month"],
+    ["We update your menu", false, false, true],
+    ["New card design every 3 months", false, false, true],
+    ["Branches", "1", "Up to 3", "Up to 5"],
+  ];
+
+export const moreBranches = "Need more than 5 branches? Talk to us.";
+
+export const commercial = {
+  /** Paid once. */
+  setup: 300,
+  /** Rand for one SMS. */
+  smsPrice: 0.45,
+  /** A new custom card design made by us after the first one. */
+  newDesign: 250,
+  foundingSpots: 3,
+  discountMonths: 3,
+  foundingSetup: 150,
+  /** Founding monthly prices, same order as the plans. */
+  foundingMonthly: [299, 559, 2249],
+} as const;
+
+export const setupIncludes = [
+  "Your page set up",
+  "One custom card design, made by us, with up to 2 rounds of changes before you say yes",
+  "Your own QR code, ready to print",
+  "We show your team how to use the till",
+];
+
+export const designChoices: ReadonlyArray<readonly [string, string]> = [
+  ["Do it yourself, free", "Change your colours, logo and stamp shape any time."],
+  ["Ask us", "A new custom design costs R250."],
+];
+
+export const designNote = "On Done for you, one new design every 3 months is included.";
+
+export const channels: ReadonlyArray<{ name: string; price: string; note: string }> = [
+  {
+    name: "Phone alerts",
+    price: "Free",
+    note: "Reaches guests who switch alerts on. On iPhone they first add the card to their home screen.",
+  },
+  { name: "Email", price: "Free", note: "Reaches guests who said yes." },
+  {
+    name: "SMS",
+    price: "R0.45 each",
+    note: "Reaches guests who said yes, even without data. A long message counts as 2.",
+  },
+];
+
+export const messageRules = [
+  "You pay for extra SMS up front, like airtime. You see the cost before you send.",
+  "Free SMS do not carry over to the next month.",
+  "Guests can stop messages at any time.",
+  "We do not send offers between 8pm and 8am.",
+  "There is a weekly limit on offers to each guest.",
+];
+
+export const priceQuestions: ReadonlyArray<readonly [string, string]> = [
+  ["Is there a contract?", "No. You pay month by month. Tell us when you want to stop."],
+  [
+    "Is there a free trial?",
+    "Yes. Starter and Growth are free for the first 30 days. Setup is still R300. Free SMS start with your first paid month. If you stop after the trial, you pay nothing more.",
+  ],
+  ["Is there a free plan?", "No."],
+  ["Do you charge for each staff member?", "No. Add as many as you need."],
+  ["Is there a limit on guests?", "No."],
+  [
+    "Do guests need an app?",
+    "No. They make a free login once, and the card opens in their phone's browser.",
+  ],
+  [
+    "How do I pay?",
+    "Starter and Growth are paid by card each month. Done for you is paid by invoice. You can buy SMS credit by card or bank transfer.",
+  ],
+  [
+    "What if a payment fails?",
+    "You have 7 days to fix it. After that, offers pause. Your till and stamp card keep working.",
+  ],
+  [
+    "Can I change plans?",
+    "Yes. Tell us and we move you up or down. If you move down, you may need to close extra branches first.",
+  ],
+];

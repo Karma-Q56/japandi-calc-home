@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, Loader2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { whatsappLink } from "@/lib/patron";
+import { plans, whatsappLink } from "@/lib/patron";
 import { api } from "@/api";
 import { getDataModeFn, submitLeadFn } from "@/server/live";
 import type { LeadKind } from "@/data/types";
@@ -38,10 +38,13 @@ const OWNER_REQUIRED: Array<Array<{ name: string; label: string }>> = [
 export function LeadForm({
   initialKind = "owner",
   initialQuietDay,
+  initialPlan,
   asTitle,
 }: {
   initialKind?: LeadKind;
   initialQuietDay?: string | undefined;
+  /** Set when someone came from a plan button. */
+  initialPlan?: string | undefined;
   /** The form is the whole page, so its heading is the page title. */
   asTitle?: boolean;
 }) {
@@ -319,10 +322,14 @@ export function LeadForm({
                   <div className="lead-step" hidden={step !== 2}>
                     <label>
                       Which plan interests you?
-                      <select name="plan_interest" defaultValue="Not sure yet">
-                        <option>Starter</option>
-                        <option>Growth</option>
-                        <option>Pro</option>
+                      <select
+                        key={initialPlan}
+                        name="plan_interest"
+                        defaultValue={initialPlan ?? "Not sure yet"}
+                      >
+                        {plans.map((plan) => (
+                          <option key={plan.name}>{plan.name}</option>
+                        ))}
                         <option>Not sure yet</option>
                       </select>
                     </label>

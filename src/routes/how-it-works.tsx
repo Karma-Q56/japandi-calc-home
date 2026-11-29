@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ChartNoAxesColumnIncreasing, QrCode, ScanLine, Send } from "lucide-react";
+import { BellRing, ChartNoAxesColumnIncreasing, Gift, QrCode, ScanLine, Send } from "lucide-react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
 import { Closing, Cta, PageHero, Phone, SectionHead } from "@/components/patron/site/ui";
 import { Story } from "@/components/patron/site/motion";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/how-it-works")({
       {
         name: "description",
         content:
-          "Guests scan a code, collect stamps and earn rewards. Restaurants stamp at the till and send SMS offers to guests who said yes.",
+          "Guests scan a code, collect stamps and earn rewards. Restaurants stamp at the till and send offers to guests who said yes.",
       },
     ],
   }),
@@ -65,8 +65,10 @@ const ownerSteps = [
 const tools = [
   { icon: QrCode, tone: "lime", title: "A QR page", text: "Menu, hours, specials and sign up behind one code." },
   { icon: ScanLine, tone: "pink", title: "A fast till", text: "Big buttons and a PIN for each staff member." },
-  { icon: Send, tone: "sun", title: "SMS offers", text: "Pick guests by last visit, weekday or a saved list." },
-  { icon: ChartNoAxesColumnIncreasing, tone: "mint", title: "Simple numbers", text: "New guests, returning guests and which offers worked." },
+  { icon: Send, tone: "sun", title: "Offers", text: "Send by phone alert, email or SMS. You see the cost first." },
+  { icon: BellRing, tone: "white", title: "Automatic messages", text: "We miss you, birthdays and almost at your reward. They send themselves." },
+  { icon: Gift, tone: "lime", title: "Games", text: "A spin wheel, challenges and rewards for bringing a friend." },
+  { icon: ChartNoAxesColumnIncreasing, tone: "mint", title: "Simple numbers", text: "New guests, returning guests and which offers brought them back." },
 ] as const;
 
 function HowItWorks() {
@@ -114,7 +116,10 @@ function HowItWorks() {
 
       <section className="mk-section">
         <div className="mk-wrap">
-          <SectionHead title="Four tools do the work." />
+          <SectionHead
+            title="What does the work."
+            text="Automatic messages and games come with Growth and Done for you."
+          />
           <div className="mk-cards">
             {tools.map((tool) => (
               <article className={`mk-box mk-tone-${tool.tone}`} key={tool.title}>
