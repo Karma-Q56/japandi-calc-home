@@ -32,7 +32,6 @@ export const Route = createFileRoute("/pricing")({
 });
 
 const channelIcons = [Smartphone, Mail, MessageSquare] as const;
-const channelTones = ["lime", "sun", "mint"] as const;
 
 function Cell({ value }: { value: CompareCell }) {
   if (value === true) {
@@ -50,19 +49,12 @@ function Pricing() {
   return (
     <MarketingShell>
       <PageHero
-        tone="mint"
         kicker="Prices"
-        title={
-          <>
-            Pick how much help <span className="mk-mark">you want.</span>
-          </>
-        }
+        title="Pick how much help you want."
         text="Try Starter or Growth free for 30 days. Then pay by the month, with no long contract. Your guests pay nothing."
         actions={
           <>
-            <Cta href="#plans" tone="ink">
-              See the plans
-            </Cta>
+            <Cta href="#plans">See the plans</Cta>
             <Cta href="/contact" tone="line">
               Talk to us
             </Cta>
@@ -109,7 +101,7 @@ function Pricing() {
         </div>
       </section>
 
-      <section className="mk-section mk-tone-sun" id="setup">
+      <section className="mk-section mk-band" id="setup">
         <div className="mk-wrap">
           <div className="mk-duo">
             <article>
@@ -147,7 +139,7 @@ function Pricing() {
             {channels.map((channel, index) => {
               const Icon = channelIcons[index]!;
               return (
-                <article className={`mk-box mk-tone-${channelTones[index]}`} key={channel.name}>
+                <article className="mk-box" key={channel.name}>
                   <Icon aria-hidden="true" />
                   <h3>
                     {channel.name}: {channel.price}
@@ -168,7 +160,7 @@ function Pricing() {
         </div>
       </section>
 
-      <section className="mk-section mk-tone-pine" id="founding">
+      <section className="mk-section mk-band" id="founding">
         <div className="mk-wrap">
           <SectionHead
             kicker="Founding places"
@@ -186,9 +178,7 @@ function Pricing() {
             ))}
           </dl>
           <div className="mk-actions">
-            <Cta href="/contact" tone="lime">
-              Ask for a place
-            </Cta>
+            <Cta href="/contact">Ask for a place</Cta>
           </div>
         </div>
       </section>
@@ -200,16 +190,14 @@ function Pricing() {
         </div>
       </section>
 
-      <section className="mk-section mk-tone-sun">
+      <section className="mk-section mk-band">
         <div className="mk-wrap">
           <SectionHead
             title="Not sure which plan?"
             text="Play with the numbers below, or ask us. We will give you a straight answer."
           />
           <div className="mk-actions">
-            <Cta href="/contact" tone="ink">
-              Ask us
-            </Cta>
+            <Cta href="/contact">Ask us</Cta>
             <Cta href="/blog/loyalty-card-apps-compared" tone="line">
               Compare us with others
             </Cta>

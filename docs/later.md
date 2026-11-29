@@ -30,6 +30,10 @@ The public website describes these, so they must work before anyone can read it.
 - [ ] Much more card customising.
 - [ ] NFC tap tags that open the restaurant's page. Stamps still need a staff PIN. Maybe.
 
+## Known problems
+
+- [ ] In the demo, the link that signs you in and opens the till sometimes lands on the log in page, so one browser test fails now and then. It happens on the version before website version 4 too.
+
 ## Decide before building
 
 - What happens when a free trial ends without payment. Suggested: offers stop, full cards can be claimed for 30 days, and the guest list and stamps are kept for 90 days.

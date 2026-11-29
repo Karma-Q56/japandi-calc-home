@@ -702,3 +702,9 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Comparison post.** Facts about other companies come from their own websites, read on 29 November 2026. It keeps the draft banner until the founder approves it.
 - **Phone price table.** All three plans fit side by side on a phone, so nothing has to be swiped.
 
+
+## Website version 4: calm and easy to read (29 November 2026)
+- **Own branch.** `claude/website-v4`, built on top of `claude/fix-regressions`. Only the public website changed. Admin, guest, staff and owner screens look as before.
+- **Easy to read.** One typeface made for reading (Atkinson Hyperlegible Next), large text on every public page, one accent colour and thin lines.
+- **Calm.** Nothing moves on its own. The scrolling word band and scroll effects of version 2 are not used. The spin wheel only turns when pressed.
+- **Everything is listed.** The restaurant page groups every feature and labels the plan it starts on. The list lives in `src/data/pricing.ts` next to the plans.

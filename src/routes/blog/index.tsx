@@ -13,26 +13,30 @@ export const Route = createFileRoute("/blog/")({
           "Short, practical notes on restaurant loyalty: cards that work, quiet days worth working, and SMS that respects the guest.",
       },
     ],
-    links: [{ rel: "alternate", type: "application/rss+xml", title: "Patron notes RSS", href: "/blog/rss" }],
+    links: [
+      {
+        rel: "alternate",
+        type: "application/rss+xml",
+        title: "Patron notes RSS",
+        href: "/blog/rss",
+      },
+    ],
   }),
   component: BlogList,
 });
-
-const tones = ["lime", "sun", "mint", "white"] as const;
 
 function BlogList() {
   return (
     <MarketingShell>
       <PageHero
-        tone="pink"
         kicker="Notes"
         title="Ideas to bring guests back."
         text="Short reads for restaurant owners, with links to the research."
       />
       <section className="mk-section mk-wrap">
-        <div className="mk-cards">
-          {blogPosts.map((post, index) => (
-            <article className={`mk-box mk-tone-${tones[index % tones.length]}`} key={post.slug}>
+        <div className="mk-cards q-two">
+          {blogPosts.map((post) => (
+            <article className="mk-box" key={post.slug}>
               <small>
                 {formatDate(post.date)} · {post.readMinutes} minute read
               </small>

@@ -25,7 +25,16 @@ export function QrArt() {
         [0, QR_SIZE - 3.6],
       ].map(([x, y]) => (
         <g key={`${x}-${y}`}>
-          <rect x={x! + 0.35} y={y! + 0.35} width="2.9" height="2.9" rx="0.35" fill="none" strokeWidth="0.7" stroke="currentColor" />
+          <rect
+            x={x! + 0.35}
+            y={y! + 0.35}
+            width="2.9"
+            height="2.9"
+            rx="0.35"
+            fill="none"
+            strokeWidth="0.7"
+            stroke="currentColor"
+          />
           <rect x={x! + 1.2} y={y! + 1.2} width="1.2" height="1.2" rx="0.15" />
         </g>
       ))}

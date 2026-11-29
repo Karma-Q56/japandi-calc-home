@@ -135,6 +135,107 @@ export const compareRows: ReadonlyArray<readonly [string, CompareCell, CompareCe
 
 export const moreBranches = "Need more than 5 branches? Talk to us.";
 
+/** Everything a restaurant gets, grouped by job. No "from" means every plan has it. */
+export interface FeatureGroup {
+  title: string;
+  text: string;
+  items: ReadonlyArray<{ title: string; text: string; from?: "Growth" | "Done for you" }>;
+}
+
+export const featureGroups: readonly FeatureGroup[] = [
+  {
+    title: "Bring guests in",
+    text: "Make joining quick.",
+    items: [
+      { title: "Your own stamp card", text: "A custom design in your colours." },
+      { title: "A QR code to join", text: "Guests scan it. No app to download." },
+      { title: "Your own page", text: "Your menu, hours and specials in one place." },
+      { title: "Bring a friend", text: "Reward guests who bring someone new.", from: "Growth" },
+    ],
+  },
+  {
+    title: "Know your guests",
+    text: "See who comes often and who has gone quiet.",
+    items: [
+      { title: "Your guest list", text: "Who joined, who came back and who you have not seen." },
+      { title: "Simple numbers", text: "Visits, new guests and rewards." },
+      { title: "What guests order", text: "See which dishes they choose.", from: "Growth" },
+      { title: "Which offers worked", text: "See which ones brought guests back.", from: "Growth" },
+    ],
+  },
+  {
+    title: "Bring them back",
+    text: "Give guests a good reason to return.",
+    items: [
+      {
+        title: "Offers",
+        text: "By phone alert, email and SMS, to everyone or to guests you miss.",
+      },
+      { title: "A birthday treat", text: "Something small on their day." },
+      {
+        title: "Automatic messages",
+        text: "We miss you, birthdays and almost at your reward. Switch them on once.",
+        from: "Growth",
+      },
+      {
+        title: "Free SMS every month",
+        text: "200 on Growth, 600 on Done for you.",
+        from: "Growth",
+      },
+      {
+        title: "The right people",
+        text: "New guests, guests close to a reward, birthday month or your own lists.",
+        from: "Growth",
+      },
+      {
+        title: "Spin wheel and challenges",
+        text: "Like visit 3 times this week, or try our new dish.",
+        from: "Growth",
+      },
+      { title: "Bonus stamps and levels", text: "Reward your Regulars and VIPs.", from: "Growth" },
+    ],
+  },
+  {
+    title: "At the till",
+    text: "Quick, even when it is busy.",
+    items: [
+      { title: "A PIN for each staff member", text: "Add as many staff as you need." },
+      { title: "Your choice of reward", text: "A free item, % off or rand off." },
+      { title: "Fewer mistakes", text: "It stops double stamps, and mistakes can be undone." },
+      {
+        title: "More than one branch",
+        text: "Up to 3 on Growth, up to 5 on Done for you.",
+        from: "Growth",
+      },
+    ],
+  },
+  {
+    title: "Help from us",
+    text: "We run it for you, so you can look after the food.",
+    items: [
+      {
+        title: "We write and send your offers",
+        text: "Up to 4 a month. Nothing goes out until you say yes.",
+        from: "Done for you",
+      },
+      {
+        title: "We set things up",
+        text: "Your rewards, games and automatic messages.",
+        from: "Done for you",
+      },
+      { title: "We update your menu", text: "Send us the changes.", from: "Done for you" },
+      {
+        title: "A report and a talk",
+        text: "Every month, with 30 minutes on what to try next.",
+        from: "Done for you",
+      },
+      { title: "A new card design", text: "Every 3 months.", from: "Done for you" },
+      { title: "Staff training", text: "We train your new staff.", from: "Done for you" },
+      { title: "First in line", text: "For help on WhatsApp.", from: "Done for you" },
+    ],
+  },
+];
+
 export const commercial = {
   /** Paid once. */
   setup: 300,

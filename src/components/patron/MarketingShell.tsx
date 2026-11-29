@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { PatronBrand } from "@/lib/patron-brand";
 import { APP_NAME } from "@/config/app";
 import { HelpBubble } from "@/components/patron/HelpBubble";
@@ -53,18 +53,21 @@ export function SiteHeader() {
         <PatronBrand />
         <nav className="mk-nav" aria-label="Main navigation">
           {mainLinks.map((link) => (
-            <a key={link.href} href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>
+            <a
+              key={link.href}
+              href={link.href}
+              aria-current={isCurrent(link.href) ? "page" : undefined}
+            >
               {link.label}
             </a>
           ))}
         </nav>
         <a
-          className="mk-btn mk-btn-tomato mk-header-cta"
+          className="mk-btn mk-btn-solid mk-header-cta"
           href="/contact"
           aria-current={path === "/contact" ? "page" : undefined}
         >
           <span>Talk to us</span>
-          <ArrowUpRight size={16} aria-hidden="true" />
         </a>
         <button
           type="button"
@@ -73,7 +76,8 @@ export function SiteHeader() {
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          {menuOpen ? <X /> : <Menu />}
+          {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          <span>{menuOpen ? "Close" : "Menu"}</span>
         </button>
       </div>
       {menuOpen && (
@@ -88,9 +92,8 @@ export function SiteHeader() {
               {link.label}
             </a>
           ))}
-          <a className="mk-btn mk-btn-tomato" href="/contact" onClick={closeNav}>
+          <a className="mk-btn mk-btn-solid" href="/contact" onClick={closeNav}>
             <span>Talk to us</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </nav>
       )}
@@ -135,9 +138,6 @@ export function SiteFooter() {
               {link("/terms", "Terms")}
             </nav>
           </div>
-        </div>
-        <div className="mk-footer-word" aria-hidden="true">
-          {APP_NAME.toLowerCase()}.
         </div>
         <p className="mk-footer-bottom">
           <span>© 2026 {APP_NAME}</span>

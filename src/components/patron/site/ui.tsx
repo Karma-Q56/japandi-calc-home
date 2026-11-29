@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { ArrowRight, Check, Gift, Stamp } from "lucide-react";
 import { planLink, plans, rand } from "@/lib/patron";
 
@@ -11,15 +11,13 @@ export function SectionHead({
   kicker,
   title,
   text,
-  center,
 }: {
   kicker?: string;
   title: ReactNode;
   text?: ReactNode;
-  center?: boolean;
 }) {
   return (
-    <div className={`mk-head${center ? " is-center" : ""}`}>
+    <div className="mk-head">
       {kicker && <Kicker>{kicker}</Kicker>}
       <h2>{title}</h2>
       {text && <p>{text}</p>}
@@ -31,32 +29,28 @@ export function SectionHead({
 export function Cta({
   href,
   children,
-  tone = "tomato",
+  tone = "solid",
 }: {
   href: string;
   children: ReactNode;
-  tone?: "tomato" | "lime" | "ink" | "line";
+  tone?: "solid" | "line";
 }) {
   return (
     <a className={`mk-btn mk-btn-${tone}`} href={href}>
       <span>{children}</span>
-      <ArrowRight size={18} aria-hidden="true" />
+      <ArrowRight size={20} aria-hidden="true" />
     </a>
   );
 }
 
-export type Tone = "pine" | "lime" | "tomato" | "mint" | "pink" | "sun";
-
 /** The first screen of every inner page. */
 export function PageHero({
-  tone,
   kicker,
   title,
   text,
   actions,
   art,
 }: {
-  tone: Tone;
   kicker: string;
   title: ReactNode;
   text: ReactNode;
@@ -64,8 +58,7 @@ export function PageHero({
   art?: ReactNode;
 }) {
   return (
-    <section className={`mk-hero mk-tone-${tone}${art ? "" : " is-plain"}`}>
-      <span className="mk-ring" aria-hidden="true" />
+    <section className={`mk-hero${art ? "" : " is-plain"}`}>
       <div className="mk-wrap mk-hero-grid">
         <div className="mk-hero-copy">
           <Kicker>{kicker}</Kicker>
@@ -79,22 +72,75 @@ export function PageHero({
   );
 }
 
-export function Marquee({ words }: { words: string[] }) {
+/** Numbered rows, for steps that read well as plain text. */
+export function Steps({ items }: { items: ReadonlyArray<{ title: string; text: string }> }) {
   return (
-    <div className="mk-marquee" aria-hidden="true">
-      <div className="mk-marquee-track">
-        {[0, 1].map((copy) => (
-          <span key={copy}>
-            {words.map((word) => (
-              <b key={word}>
-                {word}
-                <Stamp size={22} />
-              </b>
-            ))}
+    <ol className="q-steps">
+      {items.map((item, index) => (
+        <li key={item.title}>
+          <span className="q-number" aria-hidden="true">
+            {index + 1}
           </span>
-        ))}
-      </div>
-    </div>
+          <h3>{item.title}</h3>
+          <p>{item.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Numbered steps, each beside a picture of the product. The pictures swap sides. */
+export function Walk({
+  items,
+}: {
+  items: ReadonlyArray<{ title: string; text: string; screen: ReactNode }>;
+}) {
+  return (
+    <ol className="q-walk">
+      {items.map((item, index) => (
+        <li key={item.title}>
+          <div>
+            <span className="q-number" aria-hidden="true">
+              {index + 1}
+            </span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </div>
+          <div className="q-panel" aria-hidden="true">
+            <Phone>{item.screen}</Phone>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export type Point = {
+  title: string;
+  text: string;
+  /** The lowest plan that has it. Left out when every plan does. */
+  from?: string;
+  icon?: ComponentType<{ "aria-hidden"?: boolean }>;
+};
+
+/** A short list of things you get, one line each. `wide` puts them in two columns. */
+export function Points({ items, wide = false }: { items: ReadonlyArray<Point>; wide?: boolean }) {
+  return (
+    <ul className={`q-points${wide ? " is-wide" : ""}`}>
+      {items.map((item) => {
+        const Icon = item.icon ?? Check;
+        return (
+          <li key={item.title}>
+            <Icon aria-hidden />
+            <h3>
+              {item.title}
+              {item.from && <span className="q-from"> {item.from}</span>}
+            </h3>
+            <p>{item.text}</p>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -114,11 +160,7 @@ export function Stamps({ filled, total = 8 }: { filled: number; total?: number }
         const last = index === total - 1;
         const on = index < filled;
         return (
-          <span
-            key={index}
-            className={`mk-stamp${on ? " is-on" : ""}${last ? " is-prize" : ""}`}
-            style={{ "--i": index } as CSSProperties}
-          >
+          <span key={index} className={`mk-stamp${on ? " is-on" : ""}${last ? " is-prize" : ""}`}>
             {last ? <Gift aria-hidden="true" /> : on ? <Stamp aria-hidden="true" /> : index + 1}
           </span>
         );
@@ -167,16 +209,21 @@ export function PriceCards({
     <div className="mk-prices">
       {plans.map((plan) => (
         <article className={`mk-price${plan.tag ? " is-pick" : ""}`} key={plan.name}>
-          {plan.tag && <span className="mk-price-tag">{plan.tag}</span>}
-          <Heading>{plan.name}</Heading>
-          <p>
+          <div className="mk-price-head">
+            <Heading>{plan.name}</Heading>
+            {plan.tag && <span className="mk-price-tag">{plan.tag}</span>}
+          </div>
+          <p className="mk-price-promise">
             <strong>{plan.promise}</strong> {plan.description}
           </p>
           <div className="mk-price-amount">
             {rand(plan.price)} <small>a month</small>
           </div>
-          {plan.trial && <p className="mk-price-trial">{plan.trial}</p>}
-          {plan.plus && <p className="mk-price-plus">{plan.plus}</p>}
+          <p className="mk-price-trial">{plan.trial}</p>
+          <a className="mk-price-go" href={planLink(plan.name)}>
+            {plan.cta}
+          </a>
+          <p className="mk-price-plus">{plan.plus ?? "You get:"}</p>
           <ul>
             {(short ? plan.highlights : plan.features).map((feature) => (
               <li key={feature}>
@@ -185,16 +232,13 @@ export function PriceCards({
               </li>
             ))}
           </ul>
-          <a className="mk-price-go" href={planLink(plan.name)}>
-            {plan.cta}
-          </a>
         </article>
       ))}
     </div>
   );
 }
 
-/** The big closing band. */
+/** The closing band at the bottom of a page. */
 export function Closing({
   title,
   text,
@@ -206,10 +250,11 @@ export function Closing({
 }) {
   return (
     <section className="mk-closing">
-      <span className="mk-ring" aria-hidden="true" />
       <div className="mk-wrap">
-        <h2>{title}</h2>
-        <p>{text}</p>
+        <div>
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
         <div className="mk-actions">{actions}</div>
       </div>
     </section>

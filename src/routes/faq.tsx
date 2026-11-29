@@ -74,19 +74,12 @@ function Faq() {
   return (
     <MarketingShell>
       <PageHero
-        tone="pink"
         kicker="Questions"
-        title={
-          <>
-            Ask away. <span className="mk-mark">We keep it simple.</span>
-          </>
-        }
+        title="Ask away. We keep it simple."
         text="The things people ask us. If yours is not here, send us a message."
         actions={
           <>
-            <Cta href="#guests" tone="ink">
-              I eat out
-            </Cta>
+            <Cta href="#guests">I eat out</Cta>
             <Cta href="#restaurants" tone="line">
               I run a place
             </Cta>
@@ -101,7 +94,7 @@ function Faq() {
         </div>
       </section>
 
-      <section className="mk-section mk-tone-pine" id="restaurants">
+      <section className="mk-section" id="restaurants">
         <div className="mk-wrap mk-faq-grid">
           <SectionHead title="For restaurants" />
           <FaqList items={ownerFaqs} />
@@ -111,11 +104,7 @@ function Faq() {
       <Closing
         title="Still unsure?"
         text="Book a short visit. We will show you at your counter."
-        actions={
-          <Cta href="/contact" tone="ink">
-            Talk to us
-          </Cta>
-        }
+        actions={<Cta href="/contact">Talk to us</Cta>}
       />
     </MarketingShell>
   );

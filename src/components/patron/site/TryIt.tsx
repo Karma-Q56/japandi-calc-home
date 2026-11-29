@@ -36,9 +36,9 @@ export function TryIt() {
   };
 
   return (
-    <section className="mk-section mk-tone-tomato mk-try" id="try-it">
+    <section className="mk-section mk-band" id="try-it">
       <div className="mk-wrap">
-        <div className="mk-head is-center">
+        <div className="mk-head">
           <Kicker>Try it now</Kicker>
           <h2>Press the button. Fill the card.</h2>
           <p>This is a play card. Nothing is saved.</p>
@@ -58,7 +58,7 @@ export function TryIt() {
             <div className="mk-actions">
               <button
                 type="button"
-                className="mk-btn mk-btn-ink"
+                className="mk-btn mk-btn-solid"
                 onClick={() => setFilled((value) => Math.min(TOTAL, value + 1))}
                 disabled={full}
               >
@@ -71,10 +71,14 @@ export function TryIt() {
               )}
             </div>
           </div>
-          <div className="mk-try-panel mk-wheel-panel">
+          <div className="mk-try-panel">
             <div className="mk-wheel-box">
               <span className="mk-wheel-pointer" aria-hidden="true" />
-              <div className="mk-wheel" style={{ transform: `rotate(${turn}deg)` }} aria-hidden="true">
+              <div
+                className="mk-wheel"
+                style={{ transform: `rotate(${turn}deg)` }}
+                aria-hidden="true"
+              >
                 {PRIZES.map((name, index) => (
                   <span key={name} style={{ transform: `rotate(${index * SLICE + SLICE / 2}deg)` }}>
                     <b>{name}</b>
@@ -90,7 +94,7 @@ export function TryIt() {
                 ? `You won: ${PRIZES[prize]}.`
                 : "Some places also give you a spin."}
             </p>
-            <button type="button" className="mk-btn mk-btn-lime" onClick={spin}>
+            <button type="button" className="mk-btn mk-btn-line" onClick={spin}>
               <span>Spin the wheel</span>
             </button>
           </div>
