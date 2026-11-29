@@ -1913,6 +1913,10 @@
 }
 
 @media (max-width: 560px) {
+  .v3 .st-bigcard p b {
+    font-size: 14px;
+    white-space: nowrap;
+  }
   .v3 .st-hero-card {
     width: min(244px, 74%);
   }
@@ -1924,8 +1928,11 @@
   }
 }
 
-/* The narrowest phones: a smaller stamp bar. */
+/* The narrowest phones: no balloon over the words, and a smaller stamp bar. */
 @media (max-width: 360px) {
+  .v3 .st-balloon {
+    display: none;
+  }
   .v3 .st-hud {
     gap: 6px;
   }
