@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
 import { LeadForm } from "@/components/patron/LeadForm";
-import { MenuSection, SeeItWorking } from "@/components/patron/MenuAndScreens";
 import { QuietDay } from "@/components/patron/QuietDay";
 import { Planner } from "@/components/patron/Planner";
 import { Cta, Marquee, PageHero, Phone, PriceCards, SectionHead } from "@/components/patron/site/ui";
@@ -93,8 +92,6 @@ function ForBusiness() {
         </div>
       </section>
 
-      <MenuSection />
-      <SeeItWorking />
       <QuietDay />
       <Planner />
 

@@ -90,7 +90,7 @@ export function LiveFindPage() {
             Find a restaurant. <span className="pk-accent">Become a regular.</span>
           </h1>
           <p className="fd-intro">
-            Search by name, neighbourhood or type. Open a place to see its loyalty card.
+            Search by name, area or type. Open a place to see its stamp card.
           </p>
         </div>
 

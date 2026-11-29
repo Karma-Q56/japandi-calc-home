@@ -26,7 +26,7 @@ export const Route = createFileRoute("/find")({
       {
         name: "description",
         content:
-          "Find a cafe, bakery, restaurant or takeaway on Patron near you. Open its card or join with your phone number.",
+          "Find a cafe, bakery, restaurant or takeaway on Patron near you. Open its stamp card and join for free.",
       },
     ],
   }),
@@ -138,8 +138,8 @@ function FindPage() {
             Find a restaurant. <span className="pk-accent">Become a regular.</span>
           </h1>
           <p className="fd-intro">
-            Search by name or neighbourhood, then open a place to see its menu, specials and loyalty
-            card. Joining takes your name and number, with no app to download.
+            Search by name or area. Open a place to see its menu, offers and stamp card. Join
+            with a free account. No app needed.
           </p>
         </div>
 

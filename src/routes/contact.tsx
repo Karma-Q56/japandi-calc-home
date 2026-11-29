@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MarketingShell } from "@/components/patron/MarketingShell";
 import { LeadForm } from "@/components/patron/LeadForm";
-import { PageHero } from "@/components/patron/site/ui";
 import type { LeadKind } from "@/data/types";
 
 export const Route = createFileRoute("/contact")({
@@ -44,17 +43,7 @@ function Contact() {
   const { kind, quietDay } = Route.useSearch();
   return (
     <MarketingShell back={{ to: "/", label: "Back" }}>
-      <PageHero
-        tone="lime"
-        kicker="Contact"
-        title={
-          <>
-            Tell us about <span className="mk-mark">your place.</span>
-          </>
-        }
-        text="Five short steps. A real person answers within one working day. You sign nothing on the day."
-      />
-      <LeadForm initialKind={kind ?? "owner"} initialQuietDay={quietDay} />
+      <LeadForm initialKind={kind ?? "owner"} initialQuietDay={quietDay} asTitle />
     </MarketingShell>
   );
 }

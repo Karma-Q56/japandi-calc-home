@@ -28,6 +28,23 @@
   --sage: #c4f0da;
   --sage-foreground: #0f2a1f;
   --radius: 0.9rem;
+  --line: #d4dccd;
+  --paper-2: #e9ede2;
+  --pt-cream: #f4f6ee;
+  --pt-ink: #0f2a1f;
+  --pt-line: #d4dccd;
+  --pk-cream: #f4f6ee;
+  --pk-cream-deep: #e9ede2;
+  --pk-card: #ffffff;
+  --pk-border: #d4dccd;
+  --pk-accent: #c9360f;
+  --pk-accent-soft: #e8f8ad;
+  --pk-accent-ink: #ffffff;
+  --pk-ink: #0f2a1f;
+  --pk-ink-soft: #4a6154;
+  --pk-green: #c4f0da;
+  --pk-green-ink: #0f2a1f;
+  --shadow-paper: 0 10px 28px rgb(15 42 31 / 0.08);
 
   min-height: 100vh;
   overflow-x: clip;
@@ -45,7 +62,7 @@
 }
 
 .mk-wrap {
-  width: min(1200px, 100% - 40px);
+  width: min(1200px, 100% - clamp(40px, 8vw, 128px));
   margin-inline: auto;
 }
 
@@ -157,7 +174,7 @@
 
 @media (max-width: 1020px) {
   .mk-nav,
-  .mk .mk-header-cta {
+  .mk .mk-header .mk-header-cta {
     display: none;
   }
   .mk-menu-toggle {
@@ -445,7 +462,7 @@
 .mk .mk-switch-option {
   min-height: 44px;
   padding: 0 20px;
-  border: 0;
+  border: 1.5px solid rgb(244 246 238 / 0.35);
   border-radius: 999px;
   background: transparent;
   color: var(--mk-paper);
@@ -1634,6 +1651,7 @@
 }
 
 .mk-table-wrap {
+  position: relative;
   margin-top: 56px;
   overflow-x: auto;
   padding: 8px;
@@ -1799,8 +1817,9 @@
 
 /* ---------- Pieces shared with older pages, restyled for the website ---------- */
 
-.mk .editorial,
-.mk .pk-accent {
+.mk main .editorial,
+.mk main h1 .editorial,
+.mk main .pk-accent {
   color: var(--mk-tomato);
   font-family: var(--font-display);
   font-style: normal;
@@ -1879,6 +1898,7 @@
 }
 
 .mk .fd-head {
+  max-width: none;
   margin-top: 12px;
   padding: clamp(28px, 5vw, 56px);
   border-radius: 36px;
@@ -1887,6 +1907,78 @@
 
 .mk .fd-head .fd-intro {
   color: var(--mk-pine);
+}
+
+.mk .lead-kind.is-active {
+  border-color: var(--mk-pine);
+  background: var(--mk-lime);
+}
+
+.mk .lead-kind.is-active small {
+  color: var(--mk-pine);
+}
+
+.mk .builder-primary {
+  box-shadow: 0 8px 20px rgb(15 42 31 / 0.18);
+}
+
+/* The quiet day picker and the numbers planner */
+
+.mk .quiet-result {
+  border: 0;
+  border-radius: 32px;
+  background: var(--mk-sun);
+  color: var(--mk-pine);
+}
+
+.mk .quiet-result h3 {
+  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+  line-height: 1.05;
+}
+
+.mk .quiet-result p,
+.mk .quiet-result a,
+.mk .quiet-result .demo-label {
+  color: var(--mk-pine);
+}
+
+.mk .planner {
+  overflow: hidden;
+  border: 1px solid var(--mk-line);
+  background: #ffffff;
+}
+
+.mk .planner-results {
+  background: var(--mk-pine);
+  color: var(--mk-paper);
+}
+
+.mk .planner-results strong,
+.mk .planner-results span,
+.mk .planner-results dt,
+.mk .planner-results dd,
+.mk .planner-results p {
+  color: inherit;
+}
+
+.mk .planner-results dd,
+.mk .planner-results .planner-visits strong {
+  color: var(--mk-lime);
+}
+
+.mk .planner-results dl > div,
+.mk .planner-results .planner-visits {
+  border-color: rgb(255 255 255 / 0.2);
+}
+
+.mk .planner-results .planner-actions a {
+  color: #ffffff;
+}
+
+.mk .planner-results .planner-actions button {
+  border-color: rgb(255 255 255 / 0.55);
+  background: transparent;
+  color: var(--mk-paper);
 }
 
 /* ---------- Motion ---------- */

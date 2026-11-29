@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
 import { api } from "@/api";
+import { getDataModeFn } from "@/server/live";
 
 export const Route = createFileRoute("/suggest")({
   head: () => ({
@@ -14,6 +15,11 @@ export const Route = createFileRoute("/suggest")({
       },
     ],
   }),
+  // This page only saves in demo mode. The live site uses the contact form, which saves.
+  loader: async () => {
+    const { mode } = await getDataModeFn();
+    if (mode === "live") throw redirect({ to: "/contact", search: { kind: "diner" } });
+  },
   component: Suggest,
 });
 
@@ -85,8 +91,7 @@ function Suggest() {
           Which place should join <span className="editorial">Patron next?</span>
         </h1>
         <p>
-          One ask, fifteen seconds. We count asks per place and approach the ones guests want most. You can
-          skip every optional field.
+          It takes a few seconds. We count each ask and talk to the places people want most.
         </p>
       </section>
       <form onSubmit={submit} className="page-width form-inner lead-form" noValidate>

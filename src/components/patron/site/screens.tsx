@@ -14,8 +14,9 @@ export function QrArt() {
       {Array.from({ length: QR_SIZE * QR_SIZE }, (_, index) => {
         const x = index % QR_SIZE;
         const y = Math.floor(index / QR_SIZE);
-        if (isEye(x, y) || (x * 7 + y * 11 + x * y) % 5 > 1) return null;
-        return <rect key={index} x={x} y={y} width="0.92" height="0.92" rx="0.2" />;
+        // A fixed scatter, so the picture is the same on every load.
+        if (isEye(x, y) || ((x * 37 + y * 91 + x * y * 53 + 7) % 101) % 9 > 4) return null;
+        return <rect key={index} x={x} y={y} width="0.92" height="0.92" rx="0.12" />;
       })}
       {[
         [0, 0],
@@ -23,8 +24,8 @@ export function QrArt() {
         [0, QR_SIZE - 3.6],
       ].map(([x, y]) => (
         <g key={`${x}-${y}`}>
-          <rect x={x! + 0.35} y={y! + 0.35} width="2.9" height="2.9" rx="0.8" fill="none" strokeWidth="0.7" stroke="currentColor" />
-          <rect x={x! + 1.2} y={y! + 1.2} width="1.2" height="1.2" rx="0.35" />
+          <rect x={x! + 0.35} y={y! + 0.35} width="2.9" height="2.9" rx="0.35" fill="none" strokeWidth="0.7" stroke="currentColor" />
+          <rect x={x! + 1.2} y={y! + 1.2} width="1.2" height="1.2" rx="0.15" />
         </g>
       ))}
     </svg>
