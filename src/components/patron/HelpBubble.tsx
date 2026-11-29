@@ -7,17 +7,17 @@ const QUESTIONS = [
   {
     question: "Do my guests need an app?",
     answer:
-      "No. Their card opens in the phone's browser after they scan your QR code. They join with a name and phone number.",
+      "No. They scan your QR code and their card opens on their phone. They join with a name and phone number.",
   },
   {
     question: "What does it cost?",
     answer:
-      "Plans start at R299 a month, with SMS credit sold separately at about R0.35 a message. The pricing page has the full list and a monthly estimate.",
+      "Plans start at R299 a month. SMS costs extra, about R0.35 a message. See the Pricing page for all prices.",
   },
   {
     question: "Can a guest stop messages?",
     answer:
-      "Yes. Every SMS has STOP, which stops that restaurant's marketing. STOPALL stops every restaurant. Guests can also switch a restaurant off under Me, then Messages.",
+      "Yes. Reply STOP to stop offers from that place. Reply STOPALL to stop offers from all places. Guests can also turn a place off under Me, then Messages.",
   },
 ];
 

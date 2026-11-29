@@ -1379,6 +1379,11 @@
   transform: scale(1.05);
 }
 
+/* The cup and croissant sit on the right of this photo */
+.mk-place img.mk-place-right {
+  object-position: 82% 50%;
+}
+
 .mk-place > span {
   position: absolute;
   left: 18px;
@@ -1979,6 +1984,33 @@
   border-color: rgb(255 255 255 / 0.55);
   background: transparent;
   color: var(--mk-paper);
+}
+
+/* Small print on the day picker and the planner, big enough to read */
+
+.mk .calculator-control label,
+.mk .planner-legend {
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.mk .estimate-note,
+.mk .quiet-result .demo-label,
+.mk .quiet-result .quiet-note,
+.mk .sms-phone-top,
+.mk .sms-bubble span,
+.mk .plan-option span {
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.mk .sms-bubble {
+  font-size: 0.9rem;
+}
+
+.mk .planner-results .planner-visits span {
+  font-size: 0.95rem;
 }
 
 /* ---------- Motion ---------- */

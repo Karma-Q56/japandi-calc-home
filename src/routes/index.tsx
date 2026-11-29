@@ -243,7 +243,7 @@ function HomePage() {
           />
           <div className="mk-places">
             <a className="mk-place" href="/find">
-              <img src={cafeHero} alt="Coffee and a croissant on a cafe table" width={1920} height={1024} loading="lazy" />
+              <img className="mk-place-right" src={cafeHero} alt="Coffee and a croissant on a cafe table" width={1920} height={1024} loading="lazy" />
               <span>
                 Find a place <ArrowRight size={18} aria-hidden="true" />
               </span>

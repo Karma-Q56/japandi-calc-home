@@ -15,7 +15,7 @@ function Control({ f }: { f: Field }) {
   const clamp = (v: number) => Math.min(f.max, Math.max(f.min, v));
   return <div className="calculator-control">
     <div className="calculator-control-top">
-      <label id={`${f.id}-label`} htmlFor={`${f.id}-input`}>[ {f.label} ]</label>
+      <label id={`${f.id}-label`} htmlFor={`${f.id}-input`}>{f.label}</label>
       <span className="planner-field">{f.prefix}<input id={`${f.id}-input`} type="number" inputMode="decimal" min={f.min} max={f.max} step={f.step} value={f.value} onChange={e => { const v = Number(e.target.value); if (!Number.isNaN(v)) f.set(clamp(v)); }} />{f.suffix}</span>
     </div>
     <Slider aria-labelledby={`${f.id}-label`} min={f.min} max={f.max} step={f.step} value={[f.value]} onValueChange={v => { if (v[0] !== undefined) f.set(v[0]); }} />
@@ -47,7 +47,7 @@ export function Planner({ quietDay: quietDayProp }: { quietDay?: string }) {
     <div className="planner">
       <div className="planner-inputs">
         {fields.map(f => <Control key={f.id} f={f} />)}
-        <div className="calculator-control"><span className="planner-legend" id="plan-label">[ Plan ]</span>
+        <div className="calculator-control"><span className="planner-legend" id="plan-label">Plan</span>
           <div className="plan-toggle" role="radiogroup" aria-labelledby="plan-label">{plannerPlans.map(p => <button key={p.name} type="button" role="radio" aria-checked={plan === p.name} className="plan-option" onClick={() => setPlan(p.name)}>{p.name}<span>{rand(p.fee)}</span></button>)}</div>
         </div>
         <details className="planner-adjust"><summary>Change the profit number</summary>

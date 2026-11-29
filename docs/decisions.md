@@ -679,3 +679,12 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Demo billing uses fixed examples.** `DemoBilling.tsx` shows fixed values from `planBilling`; demo plan `managed` maps to Growth, `partner` to Pro, and anything else to Starter.
 - **Operator buttons need a reason.** "Mark monthly payment missed" and "Mark monthly payment received" both need a reason of at least 3 characters, and both go through `operator_set_subscription_state`.
 - **Monthly notice format is unverified.** Whether a monthly notice reuses the same `m_payment_id`, and what the `token` looks like, must be checked in the PayFast sandbox before launch.
+
+## Public website redesign (29 November 2026)
+- **Asked for by the founder.** A new look for the main public pages only. Admin, owner, staff and guest dashboards keep the old look.
+- **Own style sheet.** Website styles live in `src/marketing.css`. Every rule uses `.mk` (set by `MarketingShell`) or an `mk-` class name. Dashboard styles are not changed.
+- **Very simple words.** Page copy, plan descriptions and help answers were rewritten. Prices, consent wording and legal pages are unchanged.
+- **Examples are labelled.** Sample names, cards and numbers on the website say they are examples.
+- **Repeated sections removed.** The business page lost its menu and screens block, and the home page links to Find a place instead of showing a demo venue list.
+- **Ask for a place.** On the live site `/suggest` goes to the contact form, because only the demo can save that page.
+
