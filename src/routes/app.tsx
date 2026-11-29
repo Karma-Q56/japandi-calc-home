@@ -131,10 +131,8 @@ function OwnerShell() {
     </select>
   ) : null;
   const setupNeeded = isLive && data.needsSetup;
-  // Test of the new look: only the owner home screen uses it for now.
-  const freshLook = !setupNeeded && children.length === 0;
   return (
-    <div className={`ox${freshLook ? " ox-fresh" : ""}`}>
+    <div className="ox ox-fresh">
       <aside className="ox-side">
         {brand}
         {showVenueSwitcher && (

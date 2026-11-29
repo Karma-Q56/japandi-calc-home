@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { PatronBrand } from "@/lib/patron-brand";
 import { APP_NAME } from "@/config/app";
 import { HelpBubble } from "@/components/patron/HelpBubble";
@@ -68,6 +68,7 @@ export function SiteHeader() {
           aria-current={path === "/contact" ? "page" : undefined}
         >
           <span>Talk to us</span>
+          <ArrowUpRight size={16} aria-hidden="true" />
         </a>
         <button
           type="button"
@@ -94,6 +95,7 @@ export function SiteHeader() {
           ))}
           <a className="mk-btn mk-btn-solid" href="/contact" onClick={closeNav}>
             <span>Talk to us</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </nav>
       )}

@@ -1,0 +1,504 @@
+/*
+ * One theme for every screen people see: owner, guest, till and Patron's own console.
+ * It uses the website's colours and fonts (marketing.css): warm paper, plum ink,
+ * tomato for the main action, sunny yellow for what is open or picked, soft pink,
+ * green and lilac for groups. Loaded last, so these tokens are the last word.
+ *
+ * A restaurant's own card and page colours (the theme editor) are not changed here:
+ * guests see each place in its own colours.
+ */
+
+:root {
+  --theme-paper: #fffaf3;
+  --theme-paper-deep: #fff1dc;
+  --theme-ink: #33143a;
+  --theme-soft: #594362;
+  --theme-line: #ecddcd;
+  --theme-tomato: #c8391b;
+  --theme-tomato-deep: #9e2a11;
+  --theme-sun: #ffc53d;
+  --theme-tint: #ffeec8;
+  --theme-blush: #ffe3da;
+  --theme-mint: #e2f3e2;
+  --theme-lilac: #efe5f6;
+  --theme-font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --theme-font-head: "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif;
+  --theme-shadow: 0 1px 2px rgb(51 20 58 / 0.06), 0 14px 32px -18px rgb(51 20 58 / 0.28);
+  --theme-shadow-lift: 0 2px 4px rgb(51 20 58 / 0.06), 0 22px 44px -20px rgb(51 20 58 / 0.36);
+
+  /* styles.css and ui.css names */
+  --font-sans: var(--theme-font-body);
+  --font-display: var(--theme-font-head);
+  --radius: 0.75rem;
+  --background: var(--theme-paper);
+  --foreground: var(--theme-ink);
+  --card: #ffffff;
+  --primary: var(--theme-tomato);
+  --primary-foreground: #ffffff;
+  --secondary: var(--theme-paper-deep);
+  --muted: #fbf1e6;
+  --muted-foreground: var(--theme-soft);
+  --accent: var(--theme-tint);
+  --border: var(--theme-line);
+  --sage: var(--theme-mint);
+  --sage-foreground: #1f5a34;
+  --destructive: #b42318;
+  --ink-soft: var(--theme-soft);
+  --line: var(--theme-line);
+  --paper-2: var(--theme-paper-deep);
+  --shadow-paper: var(--theme-shadow);
+  --shadow-lift: var(--theme-shadow);
+  --shadow-phone: 0 22px 40px -16px rgb(51 20 58 / 0.35);
+  --image-wash: linear-gradient(90deg, rgb(255 250 243 / 0.7), transparent 70%);
+  --mobile-wash: linear-gradient(
+    180deg,
+    rgb(255 250 243 / 0.95),
+    rgb(255 250 243 / 0.78) 48%,
+    transparent 80%
+  );
+
+  /* kit.css names */
+  --pk-cream: var(--theme-paper);
+  --pk-cream-deep: var(--theme-paper-deep);
+  --pk-card: #ffffff;
+  --pk-border: var(--theme-line);
+  --pk-accent: var(--theme-tomato);
+  --pk-accent-soft: var(--theme-tint);
+  --pk-accent-ink: #ffffff;
+  --pk-ink: var(--theme-ink);
+  --pk-ink-soft: var(--theme-soft);
+  --pk-green: var(--theme-mint);
+  --pk-green-ink: #1f5a34;
+  --pk-amber: #fff1cc;
+  --pk-amber-ink: #6b4300;
+  --pk-danger: #b42318;
+  --pk-danger-soft: #fde4e1;
+  --pk-font-body: var(--theme-font-body);
+  --pk-font-heading: var(--theme-font-head);
+  --pk-font-accent: var(--theme-font-head);
+  --pk-radius-sm: 0.75rem;
+  --pk-radius-md: 1rem;
+  --pk-radius-lg: 1.25rem;
+  --pk-radius-xl: 1.5rem;
+  --pk-shadow-sm: var(--theme-shadow);
+  --pk-shadow-lg: var(--theme-shadow-lift);
+}
+
+body {
+  background: var(--theme-paper);
+  color: var(--theme-ink);
+  font-family: var(--theme-font-body);
+}
+
+/* The accent words in headings use the heading font, not an italic serif. */
+.pk-accent {
+  color: var(--theme-tomato);
+  font-family: var(--theme-font-head);
+  font-style: normal;
+  font-weight: 800;
+}
+
+/* Headings everywhere in the app */
+.ox-main h1,
+.gx h1,
+.opsx h1,
+.guest-page h1,
+.demo-hub h1 {
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.ox-main h2,
+.gx h2,
+.opsx h2,
+.guest-page h2,
+.demo-hub h2 {
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Small labels above headings become a quiet rounded tag. */
+:is(.ox-main, .gx, .opsx, .guest-page, .demo-hub) .eyebrow {
+  display: inline-flex;
+  width: fit-content;
+  padding: 5px 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  color: var(--theme-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:is(.ox-main, .gx, .opsx, .guest-page, .demo-hub) .eyebrow-line {
+  display: none;
+}
+
+/* Buttons: tomato pill for the main action, plum outline for the rest. */
+:root .builder-primary,
+:root .pk-button--primary {
+  border: 0;
+  border-radius: 24px;
+  background-color: #b8331a;
+  background-image: linear-gradient(180deg, var(--theme-tomato), #a93017);
+  color: #ffffff;
+  font-family: var(--theme-font-body);
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 8px 18px -10px rgb(158 42 17 / 0.75);
+}
+
+:root .builder-primary:hover:not(:disabled),
+:root .pk-button--primary:hover:not(:disabled) {
+  background-color: var(--theme-tomato-deep);
+  background-image: linear-gradient(180deg, #b8331a, #8f2610);
+}
+
+:root .builder-secondary,
+:root .pk-button--secondary {
+  border: 2px solid var(--theme-ink);
+  border-radius: 24px;
+  background: #ffffff;
+  color: var(--theme-ink);
+  font-family: var(--theme-font-body);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+:root .builder-secondary:hover:not(:disabled),
+:root .pk-button--secondary:hover:not(:disabled) {
+  background: var(--theme-tint);
+}
+
+:root .builder-secondary.is-danger,
+:root .row-action.is-danger {
+  border-color: var(--pk-danger);
+  color: var(--pk-danger);
+}
+
+/* Cards and panels: white, soft plum shadow, no hard border. */
+:root .builder-panel,
+:root .guest-panel,
+:root .pk-card {
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: var(--theme-shadow);
+}
+
+/* Inputs */
+:root
+  :is(.ox-main, .gx, .opsx, .guest-page, .demo-hub)
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+    select,
+    textarea
+  ) {
+  border-color: #cdb9c8;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: var(--theme-ink);
+  font-family: var(--theme-font-body);
+}
+
+:root :is(.ox-main, .gx, .opsx, .guest-page, .demo-hub) :is(input, select, textarea):focus-visible {
+  border-color: var(--theme-ink);
+  outline: 3px solid rgb(255 197 61 / 0.7);
+  outline-offset: 1px;
+}
+
+/* Chips and tabs: plum when picked. */
+:root .pill-button[aria-pressed="true"],
+:root .home-pills button[aria-pressed="true"] {
+  border-color: var(--theme-ink);
+  background: var(--theme-ink);
+  color: #ffffff;
+}
+
+/* Tables */
+:root .restaurant-table th {
+  color: var(--theme-soft);
+  font-family: var(--theme-font-body);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root .restaurant-table-wrap {
+  border: 0;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: var(--theme-shadow);
+}
+
+/* Charts */
+:root .trend-line {
+  stroke: var(--theme-tomato);
+  stroke-width: 3;
+}
+
+:root .trend-dot {
+  fill: #ffffff;
+  stroke: var(--theme-tomato);
+  stroke-width: 2.5;
+}
+
+:root .trend-axis {
+  font-family: var(--theme-font-body);
+  font-size: 12px;
+}
+
+:root .week-chart i {
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, #f0694a, var(--theme-tomato));
+}
+
+:root .week-chart i.home-peak {
+  background: linear-gradient(180deg, #ffd96e, #f0a91c);
+}
+
+/* Focus rings */
+:is(.ox, .gx, .opsx, .guest-page) :is(a, button):focus-visible {
+  outline: 3px solid var(--theme-tomato);
+  outline-offset: 2px;
+}
+
+/* Tabs along the top of a section: plum when open, like the chips. */
+.section-tabs .section-tab.is-active {
+  border-color: var(--theme-ink);
+  background: var(--theme-ink);
+  color: #ffffff;
+}
+
+.section-tabs .section-tab:hover {
+  border-color: var(--theme-ink);
+}
+
+/* Rule boxes on the loyalty screens */
+:root .preset-rule {
+  border: 0;
+  border-radius: 18px;
+  background: var(--theme-paper);
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+}
+
+/* ---------- Notice pages: not found, offline, expired links ---------- */
+
+.notice-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(circle at 15% 10%, rgb(255 197 61 / 0.35), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgb(255 222 211 / 0.8), transparent 45%), var(--theme-paper);
+}
+
+.notice-card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(460px, 100%);
+  padding: 32px 28px 30px;
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow: var(--theme-shadow-lift);
+  text-align: center;
+}
+
+.notice-card .notice-brand {
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.notice-card .notice-brand .wordmark-dot,
+.notice-card .notice-brand .brand-stamp {
+  color: var(--theme-tomato);
+}
+
+.notice-art {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  margin-top: 6px;
+  padding: 14px;
+  border-radius: 50%;
+  background: var(--theme-tint);
+}
+
+.notice-card h1 {
+  margin: 4px 0 0;
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-size: clamp(1.8rem, 6vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.notice-card p {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--theme-soft);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.notice-actions .builder-primary,
+.notice-actions .builder-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: 24px;
+  text-decoration: none;
+}
+
+/* ---------- Branches ---------- */
+
+.branch-table-wrap {
+  overflow-x: auto;
+}
+
+.branch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+
+.branch-table th {
+  padding: 10px 12px;
+  color: var(--theme-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.branch-table td {
+  padding: 14px 12px;
+  border-top: 1px dashed var(--theme-line);
+  vertical-align: top;
+}
+
+.branch-table td:first-child {
+  font-weight: 700;
+}
+
+.branch-table td:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.branch-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+
+.branch-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .branch-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .branch-table thead {
+    display: none;
+  }
+
+  .branch-table tr,
+  .branch-table td {
+    display: block;
+  }
+
+  .branch-table td {
+    padding: 4px 0;
+    border: 0;
+  }
+
+  .branch-table tr {
+    padding: 14px 0;
+    border-top: 1px dashed var(--theme-line);
+  }
+}
+
+:root .reports-range-button.is-active {
+  border-color: var(--theme-ink);
+  background: var(--theme-ink);
+  color: #ffffff;
+}
+
+/* Cards that sit straight inside the owner frame (live "Your page" and "Next steps")
+   line up with the page below them. */
+.ox-main > .builder-panel {
+  box-sizing: border-box;
+  width: calc(min(1040px, 100%) - 2 * clamp(16px, 4vw, 40px));
+  margin: 24px auto 0;
+}
+
+/* Number tiles on guest and console screens, the same as the owner screens. */
+:is(.gx, .opsx, .guest-page) .stat-card {
+  padding: 18px 18px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff1cc;
+  box-shadow: inset 0 0 0 1px rgb(51 20 58 / 0.04);
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card:nth-child(4n + 2) {
+  background: #ffe3da;
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card:nth-child(4n + 3) {
+  background: #e2f3e2;
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card:nth-child(4n + 4) {
+  background: #efe5f6;
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card strong {
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card span {
+  display: block;
+  margin-top: 8px;
+  color: var(--theme-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card small {
+  color: var(--theme-soft);
+  font-size: 0.85rem;
+}

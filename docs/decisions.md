@@ -728,3 +728,12 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Footer and form from version 2.** The big "patron." word, rounded footer, and the Talk to us form as a white card on a coloured panel came back from version 2, in version 4 colours.
 - **Login is narrow.** Log in, sign up and password pages use one card at most 540px wide.
 - **Dashboard test.** Only the owner home screen (`/app`) uses the new look (`src/owner-home.css`, class `ox-fresh`). Every other owner screen is unchanged until the founders decide.
+
+## One theme for the whole program (30 November 2026)
+
+- **Why.** Karma asked that everything an owner or guest can see looks like part of the same program as the website, live and demo.
+- **How.** `src/theme.css` is loaded last and sets the website's colours, fonts and shadows for every app screen: owner dashboard, guest card pages, the staff till and Patron's own console. Every owner screen now uses the plum side menu and white cards from `src/owner-home.css` (class `ox-fresh`).
+- **Restaurants keep their own colours.** A place's card and public page colours from the theme editor are not changed.
+- **Notice pages.** Page not found, error, offline, maintenance and expired link or session pages share one friendly card (`src/components/patron/NoticePage.tsx`). Their words are unchanged.
+- **Branches screen.** The list and the add form now sit in cards. Words unchanged, except the empty state now says the form is below.
+- **Top menu.** The website's top menu is the floating rounded bar from versions 2 and 3, in version 4 colours, at Karma's request.

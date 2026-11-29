@@ -1,7 +1,7 @@
 /*
- * A test of the website's warm look inside the owner dashboard.
- * Only the owner home screen has the `ox-fresh` class (src/routes/app.tsx), so every
- * other owner screen keeps its current look until the founders decide.
+ * The owner dashboard in the website's warm look: plum side menu, white cards,
+ * soft colour tiles. Every owner screen has the `ox-fresh` class (src/routes/app.tsx).
+ * Shared colours and fonts live in theme.css.
  */
 
 .ox.ox-fresh {
@@ -14,7 +14,7 @@
   --pk-accent-ink: #ffffff;
   --pk-ink: #33143a;
   --pk-ink-soft: #594362;
-  --pk-font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --pk-font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --background: var(--pk-cream);
   --card: var(--pk-card);
   --border: var(--pk-border);

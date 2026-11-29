@@ -132,21 +132,26 @@
 
 /* ---------- Header ---------- */
 
+/* A floating rounded bar, as in versions 2 and 3, in version 4 colours. */
 .mk-header {
   position: sticky;
   top: 0;
   z-index: 60;
-  border-bottom: 1px solid var(--c-line);
-  background: rgb(255 250 243 / 0.97);
+  padding: 12px 12px 0;
 }
 
 .mk-header-bar {
   display: flex;
   align-items: center;
-  gap: 28px;
-  width: min(1160px, 100% - clamp(40px, 8vw, 112px));
-  min-height: 80px;
+  gap: 16px;
+  max-width: 1240px;
   margin-inline: auto;
+  padding: 8px 8px 8px 22px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, #ffffff 92%, transparent);
+  box-shadow: 0 10px 30px rgb(51 20 58 / 0.1);
+  backdrop-filter: blur(12px);
 }
 
 .mk .mk-header .wordmark {
@@ -163,71 +168,81 @@
 
 .mk-nav {
   display: flex;
-  gap: 26px;
+  gap: 4px;
 }
 
 .mk-nav a {
-  padding: 8px 0;
-  border-bottom: 3px solid transparent;
-  font-size: 1.0625rem;
+  padding: 11px 15px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
   white-space: nowrap;
+  transition:
+    background 0.18s,
+    color 0.18s;
 }
 
 .mk-nav a:hover {
-  border-color: var(--c-sun);
+  background: var(--c-tint);
 }
 
 .mk-nav a[aria-current="page"] {
-  border-color: var(--c-accent);
-  font-weight: 700;
+  background: var(--c-ink);
+  color: var(--c-sun);
 }
 
 .mk .mk-header-cta {
-  min-height: 48px;
-  padding-block: 8px;
+  min-height: 46px;
+  padding-inline: 20px;
+  font-size: 1rem;
 }
 
 .mk-menu-toggle {
   display: none;
   align-items: center;
   gap: 8px;
-  min-height: 48px;
+  min-height: 46px;
   padding: 0 18px;
-  border: 2px solid var(--c-ink);
+  border: 0;
   border-radius: 999px;
-  background: transparent;
-  color: var(--c-ink);
+  background: var(--c-ink);
+  color: var(--c-sun);
   font: 700 1.0625rem var(--font-sans);
   cursor: pointer;
 }
 
 .mk-mobile-nav {
   display: grid;
-  width: min(1160px, 100% - clamp(40px, 8vw, 112px));
-  max-height: calc(100dvh - 90px);
-  margin-inline: auto;
-  padding: 4px 0 24px;
+  gap: 4px;
+  max-width: 1240px;
+  max-height: calc(100dvh - 96px);
+  margin: 8px auto 0;
+  padding: 14px;
   overflow-y: auto;
+  border: 1px solid var(--c-line);
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow: 0 24px 50px rgb(51 20 58 / 0.22);
 }
 
 .mk-mobile-nav > a:not(.mk-btn) {
-  padding: 16px 0;
-  border-bottom: 2px dashed var(--c-line);
+  padding: 13px 16px;
+  border-radius: 16px;
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   font-weight: 700;
 }
 
 .mk-mobile-nav > a[aria-current="page"]:not(.mk-btn) {
-  color: var(--c-accent);
+  background: var(--c-sun);
 }
 
 .mk .mk-mobile-nav .mk-btn {
   justify-content: center;
-  margin-top: 20px;
+  margin-top: 8px;
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 1080px) {
   .mk-nav,
   .mk .mk-header .mk-header-cta {
     display: none;
@@ -237,7 +252,7 @@
   }
 }
 
-@media (min-width: 1021px) {
+@media (min-width: 1081px) {
   .mk-mobile-nav {
     display: none;
   }
@@ -415,6 +430,13 @@
 
 .w-hero {
   padding-block: clamp(36px, 5vw, 72px) clamp(56px, 7vw, 96px);
+}
+
+/* The first coloured section runs up behind the floating menu, so no plain strip shows above it. */
+.mk main > .w-hero:first-child,
+.mk main > .mk-hero:first-child {
+  margin-top: -82px;
+  padding-top: calc(82px + clamp(36px, 5vw, 72px));
 }
 
 .mk .w-hero h1 {
