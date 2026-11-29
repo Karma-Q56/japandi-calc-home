@@ -8,7 +8,7 @@ import { Cta, Marquee, PageHero, Phone, PriceCards, SectionHead } from "@/compon
 import { Story } from "@/components/patron/site/motion";
 import { SendScreen, SetupScreen, TillScreen } from "@/components/patron/site/screens";
 import { OwnerTools } from "@/components/patron/site/OwnerTools";
-import { brand, commercial, whatsappLink } from "@/lib/patron";
+import { brand, commercial, rand, whatsappLink } from "@/lib/patron";
 
 export const Route = createFileRoute("/for-business")({
   head: () => ({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/for-business")({
       {
         name: "description",
         content:
-          "Stamp cards on your guests' phones, your own guest list and SMS offers. For independent South African restaurants. We help you set it up.",
+          "Stamp cards on your guests' phones, your own guest list, and offers by phone alert, email and SMS. For independent South African restaurants.",
       },
     ],
   }),
@@ -56,7 +56,7 @@ function ForBusiness() {
             Fill more tables with <span className="mk-mark">people you know.</span>
           </>
         }
-        text="A stamp card your guests keep on their phone. A guest list that is yours. Offers that bring them back."
+        text="A stamp card your guests keep on their phone. A guest list that is yours. Messages that bring them back."
         actions={
           <>
             <Cta href="#visit">Talk to us</Cta>
@@ -72,7 +72,9 @@ function ForBusiness() {
         }
       />
 
-      <Marquee words={["No app for guests", "Your own list", "SMS offers", "Quiet days", "We help you"]} />
+      <Marquee
+        words={["No app for guests", "Your own list", "Alerts, email and SMS", "Quiet days", "We help you"]}
+      />
 
       <section className="mk-section" id="what-you-get">
         <div className="mk-wrap">
@@ -103,20 +105,20 @@ function ForBusiness() {
             title="Do it yourself, or let us help."
             text="Pay month by month. No long contract."
           />
-          <PriceCards />
+          <PriceCards short />
           <div className="mk-notes">
             <p>
-              There is one setup fee of R1,000 to R2,000. It covers your page, QR signs, staff
-              training and your first offer.
+              Setup is {rand(commercial.setup)} once. It includes your page, a custom card design,
+              your QR code and showing your team the till.
             </p>
             <p>
-              SMS is paid for first, at about R{commercial.smsEstimate.toFixed(2)} a message. All
-              prices are not final yet.
+              Phone alerts and email are free. An SMS is R{commercial.smsPrice.toFixed(2)}, and the
+              two higher plans include free ones.
             </p>
           </div>
           <div className="mk-actions">
             <Cta href="/pricing" tone="line">
-              Compare the plans
+              See everything in each plan
             </Cta>
           </div>
         </div>
@@ -127,7 +129,7 @@ function ForBusiness() {
           <SectionHead
             kicker="Founding places"
             title={`We want our first ${commercial.foundingSpots} restaurants.`}
-            text={`You pay less to set up, and less each month for ${commercial.discountMonths} months. You tell us honestly what works. We only share your story if you are happy.`}
+            text={`Setup for ${rand(commercial.foundingSetup)}, then a lower monthly price for your first ${commercial.discountMonths} months. You tell us honestly what works. We only share your story if you are happy.`}
           />
           <div className="mk-actions">
             <Cta href="#visit" tone="ink">

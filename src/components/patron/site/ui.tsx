@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight, Check, Gift, Stamp } from "lucide-react";
-import { plans, rand } from "@/lib/patron";
+import { planLink, plans, rand } from "@/lib/patron";
 
 /** Small label above a heading. */
 export function Kicker({ children }: { children: ReactNode }) {
@@ -154,29 +154,39 @@ export function FaqList({ items }: { items: ReadonlyArray<readonly [string, stri
   );
 }
 
-export function PriceCards({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3" }) {
+/** The three plans. `short` shows only the main lines, for pages that are not about price. */
+export function PriceCards({
+  headingLevel = "h3",
+  short = false,
+}: {
+  headingLevel?: "h2" | "h3";
+  short?: boolean;
+}) {
   const Heading = headingLevel;
   return (
     <div className="mk-prices">
-      {plans.map((plan, index) => (
-        <article className={`mk-price${index === 1 ? " is-pick" : ""}`} key={plan.name}>
-          {index === 1 && <span className="mk-price-tag">We do the work</span>}
+      {plans.map((plan) => (
+        <article className={`mk-price${plan.tag ? " is-pick" : ""}`} key={plan.name}>
+          {plan.tag && <span className="mk-price-tag">{plan.tag}</span>}
           <Heading>{plan.name}</Heading>
-          <p>{plan.description}</p>
+          <p>
+            <strong>{plan.promise}</strong> {plan.description}
+          </p>
           <div className="mk-price-amount">
-            {rand(plan.min)} to {rand(plan.max)}
+            {rand(plan.price)} <small>a month</small>
           </div>
-          <small>per month. Price not final yet.</small>
+          {plan.trial && <p className="mk-price-trial">{plan.trial}</p>}
+          {plan.plus && <p className="mk-price-plus">{plan.plus}</p>}
           <ul>
-            {plan.features.map((feature) => (
+            {(short ? plan.highlights : plan.features).map((feature) => (
               <li key={feature}>
                 <Check aria-hidden="true" />
                 {feature}
               </li>
             ))}
           </ul>
-          <a className="mk-price-go" href="/contact">
-            Ask about {plan.name}
+          <a className="mk-price-go" href={planLink(plan.name)}>
+            {plan.cta}
           </a>
         </article>
       ))}

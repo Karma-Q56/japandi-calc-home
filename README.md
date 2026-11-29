@@ -2,6 +2,8 @@
 
 Patron is a loyalty card and customer-list platform for independent South African restaurants. This repository currently contains the marketing site and the M0 platform foundation; later product milestones remain tracked in [Tasks completed.md](./Tasks%20completed.md).
 
+What to build next, including what the website already promises, is in [docs/later.md](./docs/later.md).
+
 ## Local development
 
 Requirements: Node.js 22 or newer and pnpm.

@@ -1,6 +1,12 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { MarketingShell } from "@/components/patron/MarketingShell";
-import { blogPosts, findBlogPost, formatDate, type BlogPost } from "@/data/blog";
+import {
+  blogPosts,
+  findBlogPost,
+  formatDate,
+  type BlogPost,
+  type BlogSection,
+} from "@/data/blog";
 
 const RSS_LINK = [{ rel: "alternate", type: "application/rss+xml", title: "Patron notes RSS", href: "/blog/rss" }];
 
@@ -14,6 +20,62 @@ export const Route = createFileRoute("/blog/$slug")({
   },
   component: BlogPost,
 });
+
+function Section({ section }: { section: BlogSection }) {
+  const { table } = section;
+  return (
+    <section>
+      <h2>{section.heading}</h2>
+      {section.paragraphs.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+      {table && (
+        <div className="blog-table-wrap" role="region" aria-label={table.label} tabIndex={0}>
+          <table className="blog-table">
+            <thead>
+              <tr>
+                {table.columns.map((column) => (
+                  <th scope="col" key={column}>
+                    {column}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map(([first, ...rest]) => (
+                <tr key={first}>
+                  <th scope="row">{first}</th>
+                  {rest.map((cell, index) => (
+                    <td key={`${first}-${index}`}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {section.list && (
+        <ul>
+          {section.list.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
+      {section.links && (
+        <ul>
+          {section.links.map((link) => (
+            <li key={link.href}>
+              <a href={link.href} target="_blank" rel="noopener noreferrer">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {section.after?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+    </section>
+  );
+}
 
 function BlogPost() {
   const { slug } = Route.useParams();
@@ -34,13 +96,9 @@ function BlogPost() {
           </p>
         )}
         <h1>{post.title}</h1>
+        {post.intro?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         {post.sections.map((section) => (
-          <section key={section.heading}>
-            <h2>{section.heading}</h2>
-            {section.paragraphs.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
-            ))}
-          </section>
+          <Section key={section.heading} section={section} />
         ))}
         <div className="page-cta-row">
           <a className="builder-primary" href="/find">

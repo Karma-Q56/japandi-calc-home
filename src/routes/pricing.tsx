@@ -1,9 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Check } from "lucide-react";
+import { Check, Mail, MessageSquare, Smartphone } from "lucide-react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
 import { QuietDay } from "@/components/patron/QuietDay";
 import { Planner } from "@/components/patron/Planner";
-import { Cta, PageHero, PriceCards, SectionHead } from "@/components/patron/site/ui";
+import { Cta, FaqList, PageHero, PriceCards, SectionHead } from "@/components/patron/site/ui";
+import {
+  channels,
+  compareRows,
+  designChoices,
+  designNote,
+  messageRules,
+  moreBranches,
+  priceQuestions,
+  setupIncludes,
+  type CompareCell,
+} from "@/data/pricing";
 import { commercial, plans, rand } from "@/lib/patron";
 
 export const Route = createFileRoute("/pricing")({
@@ -13,36 +24,40 @@ export const Route = createFileRoute("/pricing")({
       {
         name: "description",
         content:
-          "Monthly plans for independent restaurants: Starter, Growth and Pro, with one setup fee and SMS paid for first.",
+          "Starter R399, Growth R749 and Done for you R2,999 a month, with R300 once for setup. 30 days free on Starter and Growth.",
       },
     ],
   }),
   component: Pricing,
 });
 
-const rows: Array<[string, true | string, true | string, true | string]> = [
-  ["Stamp card, QR code and page", true, true, true],
-  ["Guest list and numbers", true, true, true],
-  ["SMS offers you send", true, true, true],
-  ["Offers we send for you", "No", "4 a month", "Every week"],
-  ["Birthday offers", "No", "No", true],
-  ["Monthly report", "No", true, true],
-  ["Help", "Email", "Email and WhatsApp", "First in line"],
-  ["Staff training", true, true, true],
-];
+const channelIcons = [Smartphone, Mail, MessageSquare] as const;
+const channelTones = ["lime", "sun", "mint"] as const;
+
+function Cell({ value }: { value: CompareCell }) {
+  if (value === true) {
+    return (
+      <>
+        <Check aria-hidden="true" /> <span className="sr-only">Yes</span>
+      </>
+    );
+  }
+  if (value === false) return <span className="mk-no">No</span>;
+  return <>{value}</>;
+}
 
 function Pricing() {
   return (
     <MarketingShell>
       <PageHero
         tone="mint"
-        kicker="Prices. Not final yet."
+        kicker="Prices"
         title={
           <>
-            Simple plans. <span className="mk-mark">Pay by the month.</span>
+            Pick how much help <span className="mk-mark">you want.</span>
           </>
         }
-        text="Every plan has your page, your QR signs and staff training. No long contract."
+        text="Try Starter or Growth free for 30 days. Then pay by the month, with no long contract. Your guests pay nothing."
         actions={
           <>
             <Cta href="#plans" tone="ink">
@@ -58,7 +73,13 @@ function Pricing() {
       <section className="mk-section" id="plans">
         <div className="mk-wrap">
           <PriceCards headingLevel="h2" />
-          <div className="mk-table-wrap">
+        </div>
+      </section>
+
+      <section className="mk-section" id="compare">
+        <div className="mk-wrap">
+          <SectionHead title="Compare the plans." />
+          <div className="mk-table-wrap" role="region" aria-label="Compare the plans" tabIndex={0}>
             <table className="mk-table">
               <thead>
                 <tr>
@@ -71,18 +92,12 @@ function Pricing() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map(([label, ...values]) => (
+                {compareRows.map(([label, ...values]) => (
                   <tr key={label}>
                     <th scope="row">{label}</th>
                     {values.map((value, index) => (
                       <td key={`${label}-${index}`}>
-                        {value === true ? (
-                          <>
-                            <Check aria-hidden="true" /> <span className="sr-only">Yes</span>
-                          </>
-                        ) : (
-                          value
-                        )}
+                        <Cell value={value} />
                       </td>
                     ))}
                   </tr>
@@ -90,20 +105,98 @@ function Pricing() {
               </tbody>
             </table>
           </div>
-          <div className="mk-notes">
-            <p>
-              Setup is paid once: {rand(commercial.setupMin)} to {rand(commercial.setupMax)}. It
-              covers your page, QR signs, staff training and your first offer.
-            </p>
-            <p>
-              SMS is paid for first, at about R{commercial.smsEstimate.toFixed(2)} a message. You
-              see the cost before you send.
-            </p>
-            <p>
-              Our first {commercial.foundingSpots} restaurants pay less to set up, and less each
-              month for {commercial.discountMonths} months.
-            </p>
+          <p className="mk-small">{moreBranches}</p>
+        </div>
+      </section>
+
+      <section className="mk-section mk-tone-sun" id="setup">
+        <div className="mk-wrap">
+          <div className="mk-duo">
+            <article>
+              <h2>Setup: {rand(commercial.setup)} once.</h2>
+              <ul className="mk-ticks">
+                {setupIncludes.map((item) => (
+                  <li key={item}>
+                    <Check aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </article>
+            <article>
+              <h2>Changing your card design.</h2>
+              <p>Your first custom design is free with setup. After that you have two choices:</p>
+              <dl className="mk-choices">
+                {designChoices.map(([title, text]) => (
+                  <div key={title}>
+                    <dt>{title}</dt>
+                    <dd>{text}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p>{designNote}</p>
+            </article>
           </div>
+        </div>
+      </section>
+
+      <section className="mk-section" id="messages">
+        <div className="mk-wrap">
+          <SectionHead title="How messages work." text="Three ways to reach your guests." />
+          <div className="mk-cards">
+            {channels.map((channel, index) => {
+              const Icon = channelIcons[index]!;
+              return (
+                <article className={`mk-box mk-tone-${channelTones[index]}`} key={channel.name}>
+                  <Icon aria-hidden="true" />
+                  <h3>
+                    {channel.name}: {channel.price}
+                  </h3>
+                  <p>{channel.note}</p>
+                </article>
+              );
+            })}
+          </div>
+          <ul className="mk-ticks mk-rules">
+            {messageRules.map((rule) => (
+              <li key={rule}>
+                <Check aria-hidden="true" />
+                {rule}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="mk-section mk-tone-pine" id="founding">
+        <div className="mk-wrap">
+          <SectionHead
+            kicker="Founding places"
+            title={`Our first ${commercial.foundingSpots} restaurants.`}
+            text={`Setup for ${rand(commercial.foundingSetup)}. Then these prices for your first ${commercial.discountMonths} months.`}
+          />
+          <dl className="mk-founding">
+            {plans.map((plan, index) => (
+              <div key={plan.name}>
+                <dt>{plan.name}</dt>
+                <dd>
+                  <strong>{rand(commercial.foundingMonthly[index]!)}</strong> a month
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mk-actions">
+            <Cta href="/contact" tone="lime">
+              Ask for a place
+            </Cta>
+          </div>
+        </div>
+      </section>
+
+      <section className="mk-section" id="questions">
+        <div className="mk-wrap mk-faq-grid">
+          <SectionHead kicker="Questions" title="About paying." />
+          <FaqList items={priceQuestions} />
         </div>
       </section>
 
@@ -117,8 +210,8 @@ function Pricing() {
             <Cta href="/contact" tone="ink">
               Ask us
             </Cta>
-            <Cta href="/how-it-works" tone="line">
-              How it works
+            <Cta href="/blog/loyalty-card-apps-compared" tone="line">
+              Compare us with others
             </Cta>
           </div>
         </div>

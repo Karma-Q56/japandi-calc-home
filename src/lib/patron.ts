@@ -1,26 +1,24 @@
 import { siteDetails } from "@/config/site-details";
+import { commercial, sitePlans } from "@/data/pricing";
 
 export const brand = { name: 'patron', location: siteDetails.location.split(',')[0] ?? 'Johannesburg' };
 
 // Kept for older imports. The source of truth is src/config/site-details.ts.
 export const contact = { whatsappNumber: siteDetails.whatsappNumber };
 
-export const plans = [
-  { name: 'Starter', min: 299, max: 499, description: 'You run it yourself.', features: ['Your own stamp card', 'QR sign-up, menu and specials', 'Your guest list and numbers', 'Send your own SMS offers'] },
-  { name: 'Growth', min: 999, max: 1800, description: 'You run the food. We run the offers.', features: ['Everything in Starter', '4 offer campaigns a month, done for you', 'We invite back guests you miss', 'A report every month'] },
-  { name: 'Pro', min: 2500, max: 4000, description: 'Like having extra help every week.', features: ['Everything in Growth', 'Offers every week and on birthdays', 'More rewards and staff training', 'First in line for help'] },
-] as const;
+// Prices shown on the website live in src/data/pricing.ts.
+export { commercial };
+export const plans = sitePlans;
 
-/** Single illustrative monthly fees used by the repeat-visit planner. */
-export const plannerPlans = [
-  { name: 'Starter', fee: 399 },
-  { name: 'Growth', fee: 1200 },
-  { name: 'Pro', fee: 3000 },
-] as const;
+/** The contact form with this plan already picked. */
+export function planLink(name: string) {
+  return `/contact?kind=owner&plan=${encodeURIComponent(name)}#visit`;
+}
+
+/** The monthly fees the repeat-visit planner offers. */
+export const plannerPlans = sitePlans.map((plan) => ({ name: plan.name, fee: plan.price }));
 
 export const plannerDefaults = { spend: 160, visits: 250, lift: 3, margin: 35, plan: 'Growth' as const };
-
-export const commercial = { setupMin: 1000, setupMax: 2000, smsEstimate: 0.35, foundingSpots: 3, discountMonths: 3 };
 
 export const WEEKS_PER_MONTH = 4.333;
 

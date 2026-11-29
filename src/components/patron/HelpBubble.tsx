@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { HelpCircle, Mail, MessageCircle, X } from "lucide-react";
 import { siteDetails } from "@/config/site-details";
-import { whatsappLink } from "@/lib/patron";
+import { commercial, plans, rand, whatsappLink } from "@/lib/patron";
 
 const QUESTIONS = [
   {
@@ -11,8 +11,7 @@ const QUESTIONS = [
   },
   {
     question: "What does it cost?",
-    answer:
-      "Plans start at R299 a month. SMS costs extra, about R0.35 a message. See the Pricing page for all prices.",
+    answer: `Plans start at ${rand(plans[0]!.price)} a month, with ${rand(commercial.setup)} once for setup. Starter and Growth are free for the first 30 days. Phone alerts and email are free. An SMS is R${commercial.smsPrice.toFixed(2)}. See the Pricing page for all prices.`,
   },
   {
     question: "Can a guest stop messages?",

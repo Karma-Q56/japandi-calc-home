@@ -28,7 +28,7 @@ export function QuietDay() {
     if (e.key === 'End') { e.preventDefault(); pick(n - 1); }
   };
   const current = ideas[selected]!;
-  const cost = audience * commercial.smsEstimate;
+  const cost = audience * commercial.smsPrice;
   return <section className="section page-width quiet-section" id="quiet-day">
     <div data-reveal><div className="eyebrow"><span className="eyebrow-line" />Slow days</div>
     <h2 className="section-heading">Which day is your <span className="editorial">quietest?</span></h2></div>
@@ -40,7 +40,7 @@ export function QuietDay() {
         <span className="demo-label">An idea to try</span>
         <h3>{current.title}</h3>
         <p>{current.idea}</p>
-        <p className="quiet-cost">Sending to {audience} guests costs about {rand(cost)} <span>(example)</span></p>
+        <p className="quiet-cost">An SMS to {audience} guests costs about {rand(cost)} <span>(example). Phone alerts and email are free.</span></p>
         <p className="quiet-note">This is an idea. We cannot promise a result.</p>
         <a className="text-link" href={`/contact?kind=owner&quietDay=${fullDay(selected)}#visit`}>
           Plan a {fullDay(selected)} visit

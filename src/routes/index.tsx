@@ -272,7 +272,7 @@ function HomePage() {
             title="Pick your plan."
             text="Pay month by month. No long contract."
           />
-          <PriceCards />
+          <PriceCards short />
           <div className="mk-actions is-center">
             <Cta href="/pricing" tone="line">
               See everything in each plan
