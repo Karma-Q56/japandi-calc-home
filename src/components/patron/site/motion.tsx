@@ -2,50 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { prefersReducedMotion } from "@/components/patron/motion";
 import { Phone } from "./ui";
 
-/**
- * A large sentence whose words light up as the page scrolls past it.
- * Without scripts, or with reduced motion, every word is simply shown.
- */
-export function WordLight({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  const [progress, setProgress] = useState(1);
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const node = ref.current;
-    if (!node) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const box = node.getBoundingClientRect();
-      const screen = window.innerHeight;
-      const travelled = (screen * 0.88 - box.top) / (box.height + screen * 0.35);
-      setProgress(Math.min(1, Math.max(0, travelled)));
-    };
-    const queue = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    return () => {
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
-  const words = text.split(" ");
-  const lit = Math.round(progress * words.length);
-  return (
-    <p ref={ref} className="mk-statement">
-      {words.map((word, index) => (
-        <span key={`${word}-${index}`} className={index < lit ? "is-lit" : undefined}>
-          {word}{" "}
-        </span>
-      ))}
-    </p>
-  );
-}
-
 export type StoryStep = { title: string; text: string; screen: ReactNode };
 
 /**

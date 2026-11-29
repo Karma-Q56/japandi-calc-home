@@ -694,3 +694,12 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Sample data only.** On Vercel the app always runs in demo mode and removes the database address, because the address Vercel holds belongs to the database owner and would skip row security. Forms there save nothing.
 - **Not a live host.** To use Vercel as the live host later, this lock and the database login must be changed on purpose first.
 
+
+## Website version 3: the street (29 November 2026)
+- **Asked for by the founder.** A third version with full creative freedom, kept on its own branch (`claude/website-v3`). Version 2 and `main` are not changed by it.
+- **The home page is a walk.** Scrolling down moves a street sideways, the day turns to night, and each shop adds a stamp to a card that is only for fun. Nothing is saved or sent.
+- **Own style sheet.** The home page uses `src/street.css`, loaded only by that page, with every rule under `.mk .v3`. Shop names and guest names are made up and the page says so.
+- **Always readable.** With reduced motion, on a very short screen or without scripts, the same eight shops show as a plain list.
+- **Sound is off.** It only plays after the visitor presses the sound button.
+- **Other public pages.** They got the new colours only. Dashboards are not changed.
+- **Sign font.** Headings on the home page use Bungee, served from the app itself (`@fontsource/bungee`).

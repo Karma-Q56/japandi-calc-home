@@ -1,4 +1,4 @@
-import { Check, Gift, MessageSquare, Palette, QrCode, Stamp } from "lucide-react";
+import { Check, Gift, Palette, QrCode, Stamp } from "lucide-react";
 import { Stamps } from "./ui";
 
 /** Small pictures of the product, drawn in code. All names and numbers are examples. */
@@ -66,20 +66,6 @@ export function RewardScreen() {
       <span className="mk-screen-title">Free coffee</span>
       <p>Show this at the till</p>
       <span className="mk-screen-code">DG 4821</span>
-    </div>
-  );
-}
-
-export function OfferScreen() {
-  return (
-    <div className="mk-screen">
-      <span className="mk-screen-title">
-        <MessageSquare size={20} aria-hidden="true" /> Message
-      </span>
-      <div className="mk-bubble">
-        Hi Thandi. We miss you. Come on Tuesday and get a free coffee with breakfast.
-        <small>The Daily Grind. Reply STOP to stop.</small>
-      </div>
     </div>
   );
 }
