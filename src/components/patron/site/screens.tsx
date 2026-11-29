@@ -1,4 +1,5 @@
 import { Check, Gift, Palette, QrCode, Stamp } from "lucide-react";
+import { commercial } from "@/lib/patron";
 import { Stamps } from "./ui";
 
 /** Small pictures of the product, drawn in code. All names and numbers are examples. */
@@ -110,7 +111,7 @@ export function SendScreen() {
       <p>Not seen for 30 days</p>
       <span className="mk-big-number">84 guests</span>
       <div className="mk-bubble">A free coffee with breakfast this Tuesday.</div>
-      <span className="mk-screen-pill">Cost: about R29.40</span>
+      <span className="mk-screen-pill">SMS cost: R{(84 * commercial.smsPrice).toFixed(2)}</span>
     </div>
   );
 }
