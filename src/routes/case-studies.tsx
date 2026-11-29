@@ -1,71 +1,76 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { CalendarCheck, Repeat, TicketCheck } from "lucide-react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
+import { Closing, Cta, PageHero, SectionHead } from "@/components/patron/site/ui";
 import { commercial } from "@/lib/patron";
 
 export const Route = createFileRoute("/case-studies")({
   head: () => ({
     meta: [
-      { title: "Case studies: neighbourhood results | Patron" },
+      { title: "Restaurant stories | Patron" },
       {
         name: "description",
         content:
-          "Pilot stories from the first independent South African restaurants using Patron: what we measure and what we will publish.",
+          "Real results from the first South African restaurants using Patron will appear here. See what we will measure.",
       },
     ],
   }),
   component: CaseStudies,
 });
 
+const measures = [
+  { icon: Repeat, tone: "lime", title: "Return visits", text: "How many guests come back, and how soon." },
+  { icon: CalendarCheck, tone: "sun", title: "Quiet days", text: "Did the special bring more people on that day?" },
+  { icon: TicketCheck, tone: "pink", title: "Offers used", text: "How many guests used an offer, and what it cost to send." },
+] as const;
+
 function CaseStudies() {
   return (
     <MarketingShell>
-      <section className="marketing-page-hero page-width">
-        <span className="eyebrow">
-          <span className="eyebrow-line" /> Case studies
-        </span>
-        <h1>
-          Neighbourhood <span className="editorial">results.</span>
-        </h1>
-        <p>
-          We are working with our first {commercial.foundingSpots} founding restaurants in
-          Johannesburg. This page stays honest: it fills up once those restaurants have a few months
-          of real numbers behind them.
-        </p>
+      <PageHero
+        tone="sun"
+        kicker="Stories"
+        title="No made up stories here."
+        text={`We are looking for our first ${commercial.foundingSpots} restaurants in Johannesburg. Their real results will show here after a few months.`}
+        actions={
+          <>
+            <Cta href="/contact" tone="ink">
+              Be one of the first
+            </Cta>
+            <Cta href="/pricing" tone="line">
+              See prices
+            </Cta>
+          </>
+        }
+      />
+
+      <section className="mk-section">
+        <div className="mk-wrap">
+          <SectionHead
+            title="What we will show."
+            text="Each story will have the owner's own words, the numbers and the dates. The owner checks it first."
+          />
+          <div className="mk-cards">
+            {measures.map((item) => (
+              <article className={`mk-box mk-tone-${item.tone}`} key={item.title}>
+                <item.icon aria-hidden="true" />
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
       </section>
 
-      <section className="section page-width">
-        <div className="case-placeholder">
-          <h2>Nothing invented.</h2>
-          <p>
-            There are no pilot results to show yet. When there are, each story will show the
-            restaurant in its own words, the numbers behind it and the period they cover, approved
-            by the owner before it goes up.
-          </p>
-        </div>
-        <ul className="case-measures">
-          <li>
-            <strong>Return visits</strong>
-            <span>How many guests come back a second and third time, and how quickly.</span>
-          </li>
-          <li>
-            <strong>Quiet-day covers</strong>
-            <span>Whether a weekday special actually shifts covers on that day.</span>
-          </li>
-          <li>
-            <strong>Campaign response</strong>
-            <span>How many opted-in guests redeemed a code, against what the send cost.</span>
-          </li>
-        </ul>
-        <div className="page-cta-row">
-          <a className="builder-primary" href="/contact">
-            Become a founding partner <ArrowRight size={16} />
-          </a>
-          <a className="text-link" href="/pricing">
-            See the plans
-          </a>
-        </div>
-      </section>
+      <Closing
+        title="Your story next?"
+        text="Come and help us shape Patron."
+        actions={
+          <Cta href="/contact" tone="ink">
+            Talk to us
+          </Cta>
+        }
+      />
     </MarketingShell>
   );
 }

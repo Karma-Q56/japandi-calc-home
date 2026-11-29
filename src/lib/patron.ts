@@ -6,9 +6,9 @@ export const brand = { name: 'patron', location: siteDetails.location.split(',')
 export const contact = { whatsappNumber: siteDetails.whatsappNumber };
 
 export const plans = [
-  { name: 'Starter', min: 299, max: 499, description: 'A little loyalty. A lot of possibility.', features: ['Your own digital stamp card', 'QR sign-up, menu & specials', 'Your regulars list & results', 'Send your own SMS specials'] },
-  { name: 'Growth', min: 999, max: 1800, description: 'You run the restaurant. We run the specials.', features: ['Everything in Starter', '4 campaigns a month, done for you', 'Bring back customers you miss', 'A monthly results report'] },
-  { name: 'Pro', min: 2500, max: 4000, description: 'Your very own extra pair of hands.', features: ['Everything in Growth', 'Weekly campaigns & birthday offers', 'Multiple rewards & staff coaching', 'Priority, hands-on support'] },
+  { name: 'Starter', min: 299, max: 499, description: 'You run it yourself.', features: ['Your own stamp card', 'QR sign-up, menu and specials', 'Your guest list and numbers', 'Send your own SMS offers'] },
+  { name: 'Growth', min: 999, max: 1800, description: 'You run the food. We run the offers.', features: ['Everything in Starter', '4 offer campaigns a month, done for you', 'We invite back guests you miss', 'A report every month'] },
+  { name: 'Pro', min: 2500, max: 4000, description: 'Like having extra help every week.', features: ['Everything in Growth', 'Offers every week and on birthdays', 'More rewards and staff training', 'First in line for help'] },
 ] as const;
 
 /** Single illustrative monthly fees used by the repeat-visit planner. */

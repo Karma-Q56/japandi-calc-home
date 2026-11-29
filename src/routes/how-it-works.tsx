@@ -1,15 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, ChartNoAxesColumnIncreasing, QrCode, ScanLine, Send } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, QrCode, ScanLine, Send } from "lucide-react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
+import { Closing, Cta, PageHero, Phone, SectionHead } from "@/components/patron/site/ui";
+import { Story } from "@/components/patron/site/motion";
+import {
+  CardScreen,
+  RewardScreen,
+  ScanScreen,
+  SendScreen,
+  SetupScreen,
+  TillScreen,
+} from "@/components/patron/site/screens";
 
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
     meta: [
-      { title: "How it works: from QR to regular | Patron" },
+      { title: "How it works: from first visit to regular | Patron" },
       {
         name: "description",
         content:
-          "How Patron works for diners and restaurants: scan a QR, collect stamps, earn rewards, and send thoughtful SMS offers to guests who opted in.",
+          "Guests scan a code, collect stamps and earn rewards. Restaurants stamp at the till and send SMS offers to guests who said yes.",
       },
     ],
   }),
@@ -19,137 +29,118 @@ export const Route = createFileRoute("/how-it-works")({
 const dinerSteps = [
   {
     title: "Scan the code",
-    text: "A QR code on the counter or the table. Your card opens in your phone's browser, no app and no password.",
+    text: "Find the sign on the counter or table. Make one free account.",
+    screen: <ScanScreen />,
   },
   {
     title: "Collect stamps",
-    text: "Staff confirm a stamp after a qualifying purchase. Welcome stamps land the moment you join.",
+    text: "The staff add a stamp after you buy.",
+    screen: <CardScreen filled={4} note="Stamp added" />,
   },
   {
-    title: "Earn and return",
-    text: "Fill the card for the restaurant's reward. Spins, challenges and member-only offers show up as you go.",
+    title: "Get your reward",
+    text: "Fill the card, then show it at the till.",
+    screen: <RewardScreen />,
   },
 ];
 
 const ownerSteps = [
   {
     title: "Set up your place",
-    text: "We load your hours, menu and reward, and design the card in your colours. You get a QR pack for tables and the till.",
+    text: "We add your menu, hours and reward. You get QR signs for tables and the till.",
+    screen: <SetupScreen />,
   },
   {
     title: "Stamp at the till",
-    text: "Staff pair the till, enter a PIN and tap Add stamp. A too-soon guard stops double stamping; undo is available for mistakes.",
+    text: "Staff enter their PIN and tap Add stamp. It stops double stamps, and mistakes can be undone.",
+    screen: <TillScreen />,
   },
   {
-    title: "Fill the quiet days",
-    text: "Pick the guests you miss or your slowest weekday, write the offer and see the cost before sending. Only opted-in guests receive it.",
+    title: "Fill quiet days",
+    text: "Choose who to invite. See the cost before you send. Only guests who said yes get it.",
+    screen: <SendScreen />,
   },
 ];
 
-function StepList({ steps }: { steps: Array<{ title: string; text: string }> }) {
-  return (
-    <ol className="split-list">
-      {steps.map((step, index) => (
-        <li key={step.title}>
-          <span className="split-number">0{index + 1}</span>
-          <div>
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
+const tools = [
+  { icon: QrCode, tone: "lime", title: "A QR page", text: "Menu, hours, specials and sign up behind one code." },
+  { icon: ScanLine, tone: "pink", title: "A fast till", text: "Big buttons and a PIN for each staff member." },
+  { icon: Send, tone: "sun", title: "SMS offers", text: "Pick guests by last visit, weekday or a saved list." },
+  { icon: ChartNoAxesColumnIncreasing, tone: "mint", title: "Simple numbers", text: "New guests, returning guests and which offers worked." },
+] as const;
 
 function HowItWorks() {
   return (
     <MarketingShell>
-      <section className="marketing-page-hero page-width">
-        <span className="eyebrow">
-          <span className="eyebrow-line" /> How it works
-        </span>
-        <h1>
-          Scan. Stamp. <span className="editorial">Return.</span>
-        </h1>
-        <p>
-          One system, two experiences. Diners get a card that lives in their phone. Restaurants get
-          a guest list and a reason to use it.
-        </p>
+      <PageHero
+        tone="lime"
+        kicker="How it works"
+        title={
+          <>
+            Scan. Stamp. <span className="mk-mark">Come back.</span>
+          </>
+        }
+        text="Guests get a card on their phone. You get a list of guests and a way to invite them back."
+        actions={
+          <>
+            <Cta href="#guests" tone="ink">
+              For guests
+            </Cta>
+            <Cta href="#restaurants" tone="line">
+              For restaurants
+            </Cta>
+          </>
+        }
+        art={
+          <Phone label="Example stamp card with six of eight stamps">
+            <CardScreen filled={6} note="2 more to go" />
+          </Phone>
+        }
+      />
+
+      <section className="mk-section" id="guests">
+        <div className="mk-wrap">
+          <SectionHead kicker="For guests" title="Easy for people eating." />
+          <Story steps={dinerSteps} />
+        </div>
       </section>
 
-      <section className="section page-width">
-        <div className="split-steps">
-          <article className="split-panel">
-            <span className="split-kicker">For diners</span>
-            <StepList steps={dinerSteps} />
-            <a className="text-link" href="/for-diners">
-              The diner page <ArrowRight size={14} />
-            </a>
-          </article>
-          <article className="split-panel split-panel-owner">
-            <span className="split-kicker">For restaurants</span>
-            <StepList steps={ownerSteps} />
-            <a className="text-link" href="/for-business">
-              The owner page <ArrowRight size={14} />
-            </a>
-          </article>
+      <section className="mk-section mk-tone-pine" id="restaurants">
+        <div className="mk-wrap">
+          <SectionHead kicker="For restaurants" title="Easy for people cooking." />
+          <Story steps={ownerSteps} />
         </div>
       </section>
 
-      <section className="section page-width">
-        <div className="center-heading">
-          <span className="eyebrow">
-            <span className="eyebrow-line" /> The parts that do the work
-          </span>
-          <h2 className="section-heading">
-            Four small tools.
-            <br />
-            <span className="editorial">One guest list.</span>
-          </h2>
-        </div>
-        <div className="diner-benefit-grid">
-          {[
-            {
-              icon: QrCode,
-              title: "A QR page",
-              text: "Your hours, menu, specials and sign-up on one code that never has to be reprinted.",
-            },
-            {
-              icon: ScanLine,
-              title: "A till that keeps up",
-              text: "Big buttons, a per-staff PIN, a too-soon guard and an undo window.",
-            },
-            {
-              icon: Send,
-              title: "Thoughtful SMS",
-              text: "Audiences by recency, weekday or saved list, with the cost shown before you send.",
-            },
-            {
-              icon: ChartNoAxesColumnIncreasing,
-              title: "Plain results",
-              text: "New guests, returning guests and which campaign brought people in.",
-            },
-          ].map((item) => (
-            <article className="diner-benefit" key={item.title}>
-              <item.icon aria-hidden />
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </article>
-          ))}
-        </div>
-        <div className="page-cta-row">
-          <a className="builder-primary" href="/contact">
-            Talk to us <ArrowRight size={16} />
-          </a>
-          <a className="text-link" href="/pricing">
-            See pricing
-          </a>
-          <a className="text-link" href="/blog">
-            Notes on loyalty
-          </a>
+      <section className="mk-section">
+        <div className="mk-wrap">
+          <SectionHead title="Four tools do the work." />
+          <div className="mk-cards">
+            {tools.map((tool) => (
+              <article className={`mk-box mk-tone-${tool.tone}`} key={tool.title}>
+                <tool.icon aria-hidden="true" />
+                <h3>{tool.title}</h3>
+                <p>{tool.text}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
+
+      <Closing
+        title="Want to see it?"
+        text="We can show you at your own counter."
+        actions={
+          <>
+            <Cta href="/contact" tone="ink">
+              Talk to us
+            </Cta>
+            <Cta href="/pricing" tone="line">
+              See prices
+            </Cta>
+          </>
+        }
+      />
     </MarketingShell>
   );
 }

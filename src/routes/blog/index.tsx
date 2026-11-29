@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MarketingShell } from "@/components/patron/MarketingShell";
+import { PageHero } from "@/components/patron/site/ui";
 import { blogPosts, formatDate } from "@/data/blog";
 
 export const Route = createFileRoute("/blog/")({
@@ -17,33 +18,27 @@ export const Route = createFileRoute("/blog/")({
   component: BlogList,
 });
 
+const tones = ["lime", "sun", "mint", "white"] as const;
+
 function BlogList() {
   return (
     <MarketingShell>
-      <section className="marketing-page-hero page-width">
-        <span className="eyebrow">
-          <span className="eyebrow-line" /> Notes
-        </span>
-        <h1>
-          Notes on <span className="editorial">loyalty.</span>
-        </h1>
-        <p>
-          Short notes for restaurant owners on what keeps regulars coming back. Written from the tools we
-          build, with the research behind them linked in.
-        </p>
-      </section>
-      <section className="section page-width">
-        <div className="blog-list">
-          {blogPosts.map((post) => (
-            <article className="blog-card" key={post.slug}>
-              <p className="demo-data-note">
+      <PageHero
+        tone="pink"
+        kicker="Notes"
+        title="Ideas to bring guests back."
+        text="Short reads for restaurant owners, with links to the research."
+      />
+      <section className="mk-section mk-wrap">
+        <div className="mk-cards">
+          {blogPosts.map((post, index) => (
+            <article className={`mk-box mk-tone-${tones[index % tones.length]}`} key={post.slug}>
+              <small>
                 {formatDate(post.date)} · {post.readMinutes} minute read
-              </p>
-              <h2>
-                <a href={`/blog/${post.slug}`}>{post.title}</a>
-              </h2>
+              </small>
+              <h2>{post.title}</h2>
               <p>{post.excerpt}</p>
-              <a className="text-link" href={`/blog/${post.slug}`}>
+              <a href={`/blog/${post.slug}`} aria-label={`Read: ${post.title}`}>
                 Read the note
               </a>
             </article>
