@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { FilePicker } from "@/components/patron/FilePicker";
 import { useState } from "react";
 import { getDataModeFn } from "@/server/live";
 import {
@@ -310,17 +311,13 @@ function DemoFeedback() {
             placeholder="For example: please rewrite our page story for the winter menu."
           />
         </FormField>
-        <FormField label="Add pictures (optional)">
-          <input
-            type="file"
-            multiple
-            accept="image/png,image/jpeg,image/webp"
-            onChange={(event) => {
-              pickAskPhotos(event.target.files);
-              event.target.value = "";
-            }}
-          />
-        </FormField>
+        <FilePicker
+          label="Add pictures (optional)"
+          hint="PNG, JPG or WebP"
+          accept="image/png,image/jpeg,image/webp"
+          multiple
+          onFiles={(files) => pickAskPhotos(files)}
+        />
         {askPhotos.length > 0 && (
           <div className="help-photos">
             {askPhotos.map((photo) => (
@@ -436,13 +433,12 @@ function DemoFeedback() {
             placeholder="For example: the Preview button did nothing on my phone."
           />
         </FormField>
-        <FormField label="Add a picture (optional)">
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={(event) => pickShot(event.target.files?.[0])}
-          />
-        </FormField>
+        <FilePicker
+          label="Add a picture (optional)"
+          hint="PNG, JPG or WebP"
+          accept="image/png,image/jpeg,image/webp"
+          onFiles={(files) => pickShot(files[0])}
+        />
         {shot && (
           <p className="builder-hint">
             {shot.name} attached. Pictures are seen only by you and the Patron team.

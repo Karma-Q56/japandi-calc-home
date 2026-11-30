@@ -1,5 +1,6 @@
 import { safely } from "@/lib/server-call";
 import { useEffect, useState, type FormEvent } from "react";
+import { PatronBrand } from "@/lib/patron-brand";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Outlet, useChildMatches, useLocation } from "@tanstack/react-router";
 import { api } from "@/api";
@@ -134,6 +135,7 @@ function OwnerShell() {
   return (
     <div className="ox ox-fresh">
       <aside className="ox-side">
+        <PatronBrand className="ox-patron" href="/app" />
         {brand}
         {showVenueSwitcher && (
           <label className="ox-venue-picker">
@@ -156,7 +158,10 @@ function OwnerShell() {
             <BackLink to={back.to} label={back.label} />
           </div>
         )}
-        <header className="ox-top">{brand}</header>
+        <header className="ox-top">
+          <PatronBrand className="ox-patron" href="/app" />
+          {brand}
+        </header>
         <OwnerMobileNav venueSwitcher={venuePicker} />
         <OwnerSectionTabs live={isLive} />
         {isLive && data.banner && data.banner.kind !== "none" ? (

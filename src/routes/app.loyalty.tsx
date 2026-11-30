@@ -19,7 +19,7 @@ import { oddsInWords, weightWarning } from "@/lib/wheel";
 import { MISS_YOU_COOLDOWN_DAYS, MISS_YOU_MAX_AFTER_DAYS, MISS_YOU_MIN_AFTER_DAYS } from "@/domain/presets";
 import { WEEKDAYS } from "@/domain/tools";
 import type { SpinConfig, SpinMode, SpinSegment } from "@/data/types";
-import { useDemoState } from "@/data/useDemoState";
+import { useDemoReady, useDemoState } from "@/data/useDemoState";
 import { getDataModeFn, getLoyaltySettingsFn } from "@/server/live";
 import { getGuestTiersFn, getLoyaltyToolsFn } from "@/server/live-tools-fns";
 import { getOwnerPageFn } from "@/server/live-page-fns";
@@ -75,6 +75,7 @@ function blankSegment(): SpinSegment {
 
 function Loyalty() {
   const data = Route.useLoaderData();
+  const ready = useDemoReady();
   if (data.mode === "live") {
     return (
       <LiveLoyalty
@@ -86,7 +87,7 @@ function Loyalty() {
       />
     );
   }
-  return <DemoLoyalty />;
+  return <DemoLoyalty key={ready ? "stored" : "first"} />;
 }
 
 function DemoLoyalty() {

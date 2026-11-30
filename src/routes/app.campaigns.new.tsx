@@ -39,6 +39,7 @@ import {
 } from "@/domain/suggestions";
 
 import type { CampaignAudience, SegmentType } from "@/data/types";
+import { DEFAULT_TOPIC, MESSAGE_TOPICS, TOPIC_INFO, type MessageTopic } from "@/config/message-topics";
 import { useDemoState } from "@/data/useDemoState";
 
 export const Route = createFileRoute("/app/campaigns/new")({
@@ -71,6 +72,7 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
   const [listName, setListName] = useState<string | null>(null);
   const [day, setDay] = useState(search.weekday ?? 3);
   const [channel, setChannel] = useState<LiveChannel>("sms");
+  const [topic, setTopic] = useState<MessageTopic>(DEFAULT_TOPIC);
   const [counts, setCounts] = useState<ReachCounts | null>(null);
   const [scheduledAt, setScheduledAt] = useState("");
   const [notice, setNotice] = useState("");
@@ -105,7 +107,7 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
 
   const countNow = async () => {
     setBusy(true);
-    const result = await countRecipientsFn({ data: { audience: liveAudience() as never } });
+    const result = await countRecipientsFn({ data: { audience: liveAudience() as never, topic } });
     setBusy(false);
     if (result.ok) setCounts(result.counts);
     else setNotice(result.message);
@@ -119,6 +121,7 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
         body,
         code: code.trim().toUpperCase(),
         audience: liveAudience() as never,
+        topic,
         scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : new Date(Date.now() + 60_000).toISOString(),
         segments,
         channel,
@@ -151,6 +154,13 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
           <FormField label="Message" hint={`${body.length} of ${MESSAGE_MAX} characters, ${segments} ${segments === 1 ? "text" : "texts"} each. The STOP line is added for you.`}>
             <textarea value={body} maxLength={MESSAGE_MAX} onChange={(event) => setBody(event.target.value)} />
           </FormField>
+          <TopicPicker
+            value={topic}
+            onChange={(next) => {
+              setTopic(next);
+              setCounts(null);
+            }}
+          />
           <FormField label="Campaign code" hint="3 to 12 letters or numbers. Guests show it at the till.">
             <input value={code} maxLength={12} onChange={(event) => setCode(event.target.value.toUpperCase())} />
           </FormField>
@@ -296,6 +306,7 @@ function ComposerPage() {
   const [editingIds, setEditingIds] = useState<string[]>([]);
   const [editingName, setEditingName] = useState("");
   const [previewChannel, setPreviewChannel] = useState<"sms" | "push">("push");
+  const [topic, setTopic] = useState<MessageTopic>(DEFAULT_TOPIC);
 
   const restaurant = state.restaurants.find((r) => r.id === restaurantId);
   if (!restaurant) {
@@ -309,7 +320,7 @@ function ComposerPage() {
   const savedLists = api.audience.lists(restaurant.id);
   // The saved-list card shows the list's own size, not the opted-in subset.
   const selectedList = savedLists.find((list) => list.id === listId);
-  const audience: CampaignAudience =
+  const audienceRule: CampaignAudience =
     segment === "saved_list"
       ? { type: "saved_list", listId }
       : segment === "weekday"
@@ -323,6 +334,7 @@ function ComposerPage() {
               : segment === "close_to_reward"
                 ? { type: "close_to_reward", remaining: 2 }
                 : { type: "everyone" };
+  const audience: CampaignAudience = { ...audienceRule, topic };
   const channel: "push" | "sms" | "push_then_sms" | "none" =
     pushOn && smsOn ? "push_then_sms" : pushOn ? "push" : smsOn ? "sms" : "none";
   const pushEligible = pushOn ? eligiblePushMemberships(state, restaurant.id, audience) : [];
@@ -467,6 +479,7 @@ function ComposerPage() {
             />
             <small>Guests never see this name. It is how you find the offer later.</small>
           </label>
+          <TopicPicker value={topic} onChange={setTopic} />
           {suggestions.length > 0 && (
             <div className="cmp-suggest">
               <p className="cmp-suggest-head">
@@ -550,7 +563,7 @@ function ComposerPage() {
                     countLabel(
                       segment === choice.type
                         ? rawCount
-                        : api.audience.count(restaurant.id, segmentAudience(choice.type, weekday, listId)),
+                        : api.audience.count(restaurant.id, { ...segmentAudience(choice.type, weekday, listId), topic }),
                       "guest",
                     )
                   )}
@@ -854,4 +867,30 @@ function segmentAudience(type: SegmentType, weekday: number, listId: string): Ca
   if (type === "lapsed30") return { type: "lapsed30", days: 30 };
   if (type === "close_to_reward") return { type: "close_to_reward", remaining: 2 };
   return { type: "everyone" };
+}
+
+/** What kind of message this is. Guests choose which kinds they get, per channel. */
+function TopicPicker({
+  value,
+  onChange,
+}: {
+  value: MessageTopic;
+  onChange: (next: MessageTopic) => void;
+}) {
+  return (
+    <label className="builder-field">
+      What kind of message is it?
+      <select value={value} onChange={(event) => onChange(event.target.value as MessageTopic)}>
+        {MESSAGE_TOPICS.map((item) => (
+          <option key={item} value={item}>
+            {TOPIC_INFO[item].label}: {TOPIC_INFO[item].text}
+          </option>
+        ))}
+      </select>
+      <small>
+        Guests choose which kinds they get by SMS and push. Anyone who switched off{" "}
+        {TOPIC_INFO[value].label.toLowerCase()} on a channel won&apos;t get this on that channel.
+      </small>
+    </label>
+  );
 }

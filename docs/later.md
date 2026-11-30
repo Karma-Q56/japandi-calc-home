@@ -46,3 +46,11 @@ The public website describes these, so they must work before anyone can read it.
 ## Flaky database test: spin wheel "only a try again slot is left" (found 29 Nov)
 
 `src/test/db/spin-wheel-limits.db.test.ts` spins up to 30 times hoping to win a prize with 1 in 10 odds. About 1 run in 24 it never wins and the test fails. It passed 3 times in a row when run again. Fix later by giving the test guest more spins or a fixed draw.
+
+## Messages and pictures (30 Nov)
+
+- Migrations 0043 (guest message choices) and 0044 (page banner picture) are written but not applied to the preview or production database. Until they are, the live guest messages box and the live banner upload will fail. Apply them with the "Update database" button after checking the preview.
+- Email: guests can tick or untick email, but Patron does not send email campaigns yet and there is no email consent wording. The choices are kept for later.
+- Live push campaigns reached nobody before, because nothing ever set a guest's push yes on their card. The new SMS and push switches on the guest's place page record that yes (with the words shown, in `consent_event`).
+- QR sign words are kept per device. Move them to the database if owners want them on every device.
+- The demo public page logs a "hydration" warning when the saved demo data differs from the sample (for example a new banner). The page still shows the right thing. It happened before too.

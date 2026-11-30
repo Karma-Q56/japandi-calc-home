@@ -1,6 +1,5 @@
 import type { Membership, Restaurant, Special } from "@/data/types";
 import { johannesburgTime } from "@/lib/johannesburg-time";
-import { formatRand } from "@/lib/money";
 import {
   formatVenuePhone,
   venuePhone,
@@ -9,6 +8,7 @@ import {
 } from "@/lib/venue-details";
 import { BackLink } from "@/components/patron/BackLink";
 import { VenueMedia } from "@/components/patron/VenueMedia";
+import { VenueMenu } from "@/components/patron/VenueMenu";
 import { Button, StampCircles, VenueMark } from "@/components/patron/kit";
 import type { VenueSection } from "@/components/patron/PublicTemplates";
 import {
@@ -163,29 +163,7 @@ export function VenuePage({
                 </div>
               )}
               {hasMenu ? (
-                sections
-                  .filter((section) => section.items.length > 0)
-                  .map((section) => (
-                    <div className="vn-menu-section" key={section.id}>
-                      <div className="vn-menu-heading">
-                        <h2>{section.name}</h2>
-                        <span>
-                          {section.items.length} item{section.items.length === 1 ? "" : "s"}
-                        </span>
-                      </div>
-                      <ul>
-                        {section.items.map((item) => (
-                          <li key={item.id}>
-                            <span>
-                              <strong>{item.name}</strong>
-                              {item.description && <small>{item.description}</small>}
-                            </span>
-                            {item.priceCents > 0 && <b>{formatRand(item.priceCents)}</b>}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))
+                <VenueMenu sections={sections} />
               ) : (
                 <p className="vn-empty-menu">The menu is being updated. Ask the team what is good today.</p>
               )}

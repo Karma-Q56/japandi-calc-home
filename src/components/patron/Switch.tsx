@@ -8,12 +8,15 @@ export function Switch({
   label,
   hint,
   disabled = false,
+  ariaLabel,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
   hint?: string;
   disabled?: boolean;
+  /** A fuller name for screen readers when the visible label repeats, for example "Monday open". */
+  ariaLabel?: string;
 }) {
   return (
     <label className={`switch${disabled ? " is-disabled" : ""}`}>
@@ -22,6 +25,7 @@ export function Switch({
         role="switch"
         checked={checked}
         disabled={disabled}
+        {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
         onChange={(event) => onChange(event.target.checked)}
       />
       <span className="switch-track" aria-hidden="true">

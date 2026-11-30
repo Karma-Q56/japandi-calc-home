@@ -1,3 +1,4 @@
+import type { MessageChoices, MessageTopic } from "@/config/message-topics";
 export type RestaurantStatus = "draft" | "active" | "paused" | "closed";
 export type Plan = "starter" | "managed" | "partner" | "custom";
 export type DemoRole = "guest" | "staff" | "owner" | "manager" | "operator";
@@ -382,6 +383,8 @@ export interface Membership {
   lastSeenStamps: number;
   /** This guest's own bring a friend share code, set the first time they share. */
   referralCode?: string;
+  /** Kinds of messages this guest said no to, per channel. Missing means yes. */
+  messageChoices?: MessageChoices;
 }
 export interface ConsentEvent {
   id: string;
@@ -436,7 +439,10 @@ export type SegmentType =
   | "birthday_month"
   | "saved_list";
 
-export type CampaignAudience =
+/** Who gets a campaign. `topic` says what kind of message it is, so guests' choices apply. */
+export type CampaignAudience = CampaignAudienceRule & { topic?: MessageTopic };
+
+export type CampaignAudienceRule =
   | { type: "everyone" }
   | { type: "new"; days: number }
   | { type: "lapsed30"; days: number }

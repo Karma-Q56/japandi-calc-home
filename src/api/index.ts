@@ -26,6 +26,7 @@ import {
   requestAccountDeletion,
   rotateMemberCode,
   setMarketingConsent,
+  setMessageChoice,
   updateGuestProfile,
   withdrawMarketingConsent,
 } from "@/domain/members";
@@ -232,6 +233,7 @@ export const api = {
     checkJoinRateLimit,
     rateLimit,
     setConsent: setMarketingConsent,
+    setMessageChoice,
     optOut: withdrawMarketingConsent,
     optOutByToken,
     createOptOutToken,

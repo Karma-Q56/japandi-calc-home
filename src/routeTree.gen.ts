@@ -91,6 +91,7 @@ import { Route as AppCustomersCustomerIdRouteImport } from './routes/app.custome
 import { Route as MeRestaurantsSlugRouteImport } from './routes/me.restaurants.$slug'
 import { Route as OpsRestaurantsIdRouteImport } from './routes/ops.restaurants.$id'
 import { Route as OpsRestaurantsNewRouteImport } from './routes/ops.restaurants.new'
+import { Route as RSlugBannerRouteImport } from './routes/r.$slug.banner'
 import { Route as RSlugCardRouteImport } from './routes/r.$slug.card'
 import { Route as RSlugJoinRouteImport } from './routes/r.$slug.join'
 import { Route as RSlugLogoRouteImport } from './routes/r.$slug.logo'
@@ -508,6 +509,11 @@ const OpsRestaurantsNewRoute = OpsRestaurantsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => OpsRestaurantsRoute,
 } as any)
+const RSlugBannerRoute = RSlugBannerRouteImport.update({
+  id: '/banner',
+  path: '/banner',
+  getParentRoute: () => RSlugRoute,
+} as any)
 const RSlugCardRoute = RSlugCardRouteImport.update({
   id: '/card',
   path: '/card',
@@ -622,6 +628,7 @@ export interface FileRoutesByFullPath {
   '/me/restaurants/$slug': typeof MeRestaurantsSlugRoute
   '/ops/restaurants/$id': typeof OpsRestaurantsIdRouteWithChildren
   '/ops/restaurants/new': typeof OpsRestaurantsNewRoute
+  '/r/$slug/banner': typeof RSlugBannerRoute
   '/r/$slug/card': typeof RSlugCardRoute
   '/r/$slug/join': typeof RSlugJoinRoute
   '/r/$slug/logo': typeof RSlugLogoRoute
@@ -712,6 +719,7 @@ export interface FileRoutesByTo {
   '/me/restaurants/$slug': typeof MeRestaurantsSlugRoute
   '/ops/restaurants/$id': typeof OpsRestaurantsIdRouteWithChildren
   '/ops/restaurants/new': typeof OpsRestaurantsNewRoute
+  '/r/$slug/banner': typeof RSlugBannerRoute
   '/r/$slug/card': typeof RSlugCardRoute
   '/r/$slug/join': typeof RSlugJoinRoute
   '/r/$slug/logo': typeof RSlugLogoRoute
@@ -803,6 +811,7 @@ export interface FileRoutesById {
   '/me/restaurants/$slug': typeof MeRestaurantsSlugRoute
   '/ops/restaurants/$id': typeof OpsRestaurantsIdRouteWithChildren
   '/ops/restaurants/new': typeof OpsRestaurantsNewRoute
+  '/r/$slug/banner': typeof RSlugBannerRoute
   '/r/$slug/card': typeof RSlugCardRoute
   '/r/$slug/join': typeof RSlugJoinRoute
   '/r/$slug/logo': typeof RSlugLogoRoute
@@ -895,6 +904,7 @@ export interface FileRouteTypes {
     | '/me/restaurants/$slug'
     | '/ops/restaurants/$id'
     | '/ops/restaurants/new'
+    | '/r/$slug/banner'
     | '/r/$slug/card'
     | '/r/$slug/join'
     | '/r/$slug/logo'
@@ -985,6 +995,7 @@ export interface FileRouteTypes {
     | '/me/restaurants/$slug'
     | '/ops/restaurants/$id'
     | '/ops/restaurants/new'
+    | '/r/$slug/banner'
     | '/r/$slug/card'
     | '/r/$slug/join'
     | '/r/$slug/logo'
@@ -1075,6 +1086,7 @@ export interface FileRouteTypes {
     | '/me/restaurants/$slug'
     | '/ops/restaurants/$id'
     | '/ops/restaurants/new'
+    | '/r/$slug/banner'
     | '/r/$slug/card'
     | '/r/$slug/join'
     | '/r/$slug/logo'
@@ -1705,6 +1717,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpsRestaurantsNewRouteImport
       parentRoute: typeof OpsRestaurantsRoute
     }
+    '/r/$slug/banner': {
+      id: '/r/$slug/banner'
+      path: '/banner'
+      fullPath: '/r/$slug/banner'
+      preLoaderRoute: typeof RSlugBannerRouteImport
+      parentRoute: typeof RSlugRoute
+    }
     '/r/$slug/card': {
       id: '/r/$slug/card'
       path: '/card'
@@ -1925,12 +1944,14 @@ const OpsRouteChildren: OpsRouteChildren = {
 const OpsRouteWithChildren = OpsRoute._addFileChildren(OpsRouteChildren)
 
 interface RSlugRouteChildren {
+  RSlugBannerRoute: typeof RSlugBannerRoute
   RSlugCardRoute: typeof RSlugCardRoute
   RSlugJoinRoute: typeof RSlugJoinRoute
   RSlugLogoRoute: typeof RSlugLogoRoute
 }
 
 const RSlugRouteChildren: RSlugRouteChildren = {
+  RSlugBannerRoute: RSlugBannerRoute,
   RSlugCardRoute: RSlugCardRoute,
   RSlugJoinRoute: RSlugJoinRoute,
   RSlugLogoRoute: RSlugLogoRoute,

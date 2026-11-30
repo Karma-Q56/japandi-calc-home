@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CreditCard, MapPin, UserRound } from "lucide-react";
+import { CreditCard, LogOut, MapPin, UserRound } from "lucide-react";
+import { signOut } from "@/lib/sign-out";
 import { PatronBrand } from "@/lib/patron-brand";
 import type { Theme } from "@/data/types";
 import { BackLink } from "@/components/patron/BackLink";
@@ -29,8 +30,9 @@ export function GuestShell({
     <div className="gx">
       <header className="gx-top">
         <div className="gx-identity">
+          <PatronBrand className="gx-brand-wordmark" href={live ? "/me" : "/"} />
           {venue ? (
-            <>
+            <span className="gx-venue">
               <VenueMark
                 name={venueName(venue.name)}
                 size="sm"
@@ -40,10 +42,8 @@ export function GuestShell({
                 <strong>{venueName(venue.name)}</strong>
                 <small>Loyalty card</small>
               </span>
-            </>
-          ) : (
-            <PatronBrand className="gx-brand-wordmark" />
-          )}
+            </span>
+          ) : null}
         </div>
         <div className="gx-header-actions">
           {back ? <BackLink to={back.to} label={back.label} className="gx-back" /> : null}
@@ -52,6 +52,14 @@ export function GuestShell({
               {title}
             </span>
           )}
+          <button
+            type="button"
+            className="gx-signout"
+            onClick={() => void signOut(live ? "live" : "demo")}
+          >
+            <LogOut size={16} aria-hidden="true" />
+            <span>Sign out</span>
+          </button>
         </div>
       </header>
       <main className="gx-body">{children}</main>

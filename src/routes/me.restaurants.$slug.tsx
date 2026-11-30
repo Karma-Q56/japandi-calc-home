@@ -8,12 +8,27 @@ import { api } from "@/api";
 import { SpinWheel } from "@/components/patron/SpinWheel";
 import { ChallengeRow } from "@/components/patron/ChallengeRow";
 import { formatRand } from "@/lib/money";
-import { getDataModeFn } from "@/server/live";
+import { useState } from "react";
+import { getDataModeFn, getViewerFn } from "@/server/live";
+import {
+  getMyMessageSettingsFn,
+  saveMyChannelFn,
+  saveMyMessageChoiceFn,
+} from "@/server/live-message-choices-fns";
+import type { LiveMessageSettings } from "@/server/live-message-choices";
+import { MessageChoicesPanel } from "@/components/patron/MessageChoicesPanel";
+import { enableBrowserPush } from "@/lib/web-push-client";
+import { subscribePushFn } from "@/server/live-push-fns";
+import { DemoMessageSettings } from "@/components/patron/DemoMessageSettings";
 
 export const Route = createFileRoute("/me/restaurants/$slug")({
   beforeLoad: async () => {
     const { mode } = await getDataModeFn();
-    if (mode === "live") throw redirect({ to: "/me" });
+    if (mode === "live") {
+      const viewer = await getViewerFn();
+      if (!viewer || viewer.role !== "guest") throw redirect({ to: "/login" });
+      return;
+    }
     if (
       !requireRole("guest")(demoRepo.read().session) ||
       (typeof window !== "undefined" && !demoRepo.read().session.customerId)
@@ -21,8 +36,104 @@ export const Route = createFileRoute("/me/restaurants/$slug")({
       throw redirect({ to: "/login" });
     }
   },
-  component: VenuePage,
+  loader: async ({ params }) => {
+    const { mode } = await getDataModeFn();
+    if (mode !== "live") return { live: false as const, settings: null };
+    return { live: true as const, settings: await getMyMessageSettingsFn({ data: { slug: params.slug } }) };
+  },
+  component: VenueRoute,
 });
+
+function VenueRoute() {
+  const data = Route.useLoaderData();
+  return data.live ? <LiveVenuePage settings={data.settings} /> : <VenuePage />;
+}
+
+/** Live: the guest's messages for one place they joined. */
+function LiveVenuePage({ settings: initial }: { settings: LiveMessageSettings | null }) {
+  const [settings, setSettings] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  if (!settings) {
+    return (
+      <GuestShell back={{ to: "/me", label: "My cards" }} live>
+        <section className="guest-panel">
+          <h1>We couldn’t find that place.</h1>
+          <p className="gx-note">You can only choose messages for places you have joined.</p>
+          <a className="builder-primary" href="/me">
+            My cards
+          </a>
+        </section>
+      </GuestShell>
+    );
+  }
+  const slug = settings.restaurantSlug;
+  async function run(
+    action: () => Promise<{ ok: true; settings: LiveMessageSettings } | { ok: false; message: string }>,
+    done: string,
+  ) {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const result = await action();
+      if (result.ok) {
+        setSettings(result.settings);
+        setNotice(done);
+      } else setNotice(result.message);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not save. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <GuestShell back={{ to: "/me", label: "My cards" }} live>
+      <section className="venue-hero-card">
+        <h1>{settings.restaurantName}</h1>
+        <Link className="guest-back" to="/r/$slug/card" params={{ slug }}>
+          Open my card
+        </Link>
+      </section>
+      <MessageChoicesPanel
+        restaurantName={settings.restaurantName}
+        busy={busy}
+        sms={{
+          on: settings.sms,
+          onChange: (on) =>
+            void run(
+              () => saveMyChannelFn({ data: { slug, channel: "sms", on } }),
+              on ? "SMS is on for this place." : "SMS is off for this place.",
+            ),
+        }}
+        push={{
+          on: settings.push,
+          onChange: (on) =>
+            void run(async () => {
+              if (on) {
+                const subscription = await enableBrowserPush(
+                  import.meta.env["VITE_VAPID_PUBLIC_KEY"] ?? "",
+                );
+                const saved = await subscribePushFn({ data: subscription });
+                if (!saved.ok) return saved;
+              }
+              return saveMyChannelFn({ data: { slug, channel: "push", on } });
+            }, on ? "Push is on for this place on this device." : "Push is off for this place."),
+        }}
+        choices={settings.choices}
+        onChoice={(topic, channel, allowed) =>
+          void run(() => saveMyMessageChoiceFn({ data: { slug, topic, channel, allowed } }), "Saved.")
+        }
+        extra={
+          notice ? (
+            <p className="msg-notice" role="status" aria-live="polite">
+              {notice}
+            </p>
+          ) : null
+        }
+      />
+    </GuestShell>
+  );
+}
 
 
 
@@ -96,6 +207,10 @@ function VenuePage() {
         </section>
 
         {membership && <SpinWheel membershipId={membership.id} />}
+
+        {membership && (
+          <DemoMessageSettings membership={membership} restaurantName={restaurant.name} />
+        )}
 
         {challenges.length > 0 && (
           <section className="gx-panel">

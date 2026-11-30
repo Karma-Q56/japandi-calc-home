@@ -743,3 +743,34 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Why.** Karma's partner picked a wheel style: bright slices, a white rim with small studs, a white centre and a black pin pointer.
 - **How.** The shared wheel drawing (`src/components/patron/SpinWheelSvg.tsx`) has tomato, lilac and sunny yellow slices that never repeat side by side, a white rim with grey studs at each slice edge, a grey outer edge, a white centre and a black pin pointer at the top. Colours are in `src/lib/wheel.ts`.
 - **One wheel everywhere.** The website's play wheel now uses the same drawing as the guest card and the owner's test wheel, so they always match. On the website the prize list under the wheel is hidden; the result line says what was won.
+
+## Guests choose their messages per place, kind and channel (30 November 2026)
+
+- **Why.** Karma asked that guests do not have to switch off all SMS or all push. A guest can say no to specials by SMS but yes by email, or yes to challenges by push.
+- **How.** Each restaurant a guest joined has a "Your messages" box on its page in the guest area (`/me/restaurants/<place>#messages`). SMS and push can be switched on or off for that place. Under that, each kind of message (Specials, Offers, Challenges, Rewards, News) has a tick for SMS, push and email. Everything is ticked until the guest unticks it.
+- **Stored.** Only the "no" answers are kept (`message_choice`, migration 0043). Owners pick the kind when they write a campaign. Old campaigns count as Offers.
+- **Sending.** Who a campaign reaches (`campaign_audience_ids`) and the text sent when a push fails (`queue_sms_fallback`) now skip guests who said no to that kind on that channel. A STOP or a withdrawn SMS yes still stops every SMS.
+- **Settings page.** The guest settings page now lists each place with a link to its messages box.
+
+## Your page and card design are split (30 November 2026)
+
+- **Your page** has everything guests see on the public page: the banner picture, the line under the name, the story, the area, the address and the opening hours. Live owners save a banner picture straight away (migration 0044, `restaurant_banner`, served at `/r/<place>/banner`). In the demo it is part of the draft and goes live on Publish.
+- **Card design** has only the card: colours, stamps, the logo, the logo as stamps and fonts. Patron's own console still has everything in one place.
+- **Banner size.** The browser shrinks the photo to at most 1600 pixels and saves WebP (or JPEG where WebP is not available), at most 1 MB. The server checks the file type by its first bytes.
+
+## QR sign words (30 November 2026)
+
+- Owners can change the big line, the small line and the bottom note on their QR signs. Empty boxes use our words. The words are kept on that device (not in the database yet) and go on the preview, the print and the PDF.
+- Live owners now get the same printable signs as the demo, under the join link.
+
+## Public page menu on phones (30 November 2026)
+
+- Each part of the menu (for example Coffee, From the oven) sits in its own white box. On a phone, guests pick one part at a time from a row of buttons that stays at the top while they scroll, so the page does not become one long list. On a computer every part shows.
+
+## Owner forms (30 November 2026)
+
+- Opening hours: one tidy row per day with an Open switch and the two times side by side. The "Closed that day" button is gone; switch it off instead.
+- Loyalty fold-outs have a clear arrow. Labels, hints and on/off switches use larger text. Yes-or-no questions sit in a soft box.
+- Picture uploads are large dashed boxes with an icon, so they look like something to press. Drop-down lists use the program's own look everywhere.
+- The guest pop-up on the Guests list is a proper card with the guest's numbers, how to reach them and a button to open the full profile.
+- Demo editors (Your page, Card design, Loyalty) now start from the saved demo data. Before, after a page reload they started from the sample data, so publishing could undo earlier changes.

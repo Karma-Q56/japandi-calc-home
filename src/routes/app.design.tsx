@@ -1,8 +1,8 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { api } from "@/api";
 import { demoRepo } from "@/data/repo";
-import { useDemoState } from "@/data/useDemoState";
+import { useDemoReady, useDemoState } from "@/data/useDemoState";
 import { requireRole } from "@/data/session";
 import type { Theme } from "@/data/types";
 import { ConfirmDialog, PageHeader } from "@/components/patron/dash";
@@ -25,6 +25,11 @@ export const Route = createFileRoute("/app/design")({
 });
 
 function Design() {
+  const ready = useDemoReady();
+  return <DesignEditor key={ready ? "stored" : "first"} />;
+}
+
+function DesignEditor() {
   const state = useDemoState();
   const restaurant =
     state.restaurants.find((item) => item.id === state.session.restaurantId) ??
@@ -39,10 +44,6 @@ function Design() {
   const preview = () => {
     if (!readable) {
       setNotice("Text and background are too close to read comfortably. Darken the text or lighten the background.");
-      return;
-    }
-    if (!theme.tagline.trim()) {
-      setNotice("Add a short tagline. It sits under your name on the card.");
       return;
     }
     setNotice("");
@@ -70,7 +71,7 @@ function Design() {
       <PageHeader
         eyebrow={`Design · ${restaurant.name}`}
         title="Card design"
-        intro="Colours, stamp shape, logo and background for the card guests keep. You see every change before it goes live."
+        intro="Colours, stamps, logo and fonts for the card guests keep. You see every change before it goes live."
       />
       <PublishSteps step={step} labels={["Design", "Preview", "Publish"]} />
       {notice && (
@@ -81,7 +82,7 @@ function Design() {
 
       {step === 1 && (
         <>
-          <ThemeEditor theme={theme} onChange={setTheme} name={restaurant.name} />
+          <ThemeEditor cardOnly theme={theme} onChange={setTheme} name={restaurant.name} />
           <div className="page-actions">
             <button className="builder-primary" onClick={preview}>
               Preview my card
@@ -93,8 +94,9 @@ function Design() {
             )}
           </div>
           <p className="demo-data-note">
-            The same colours and tagline appear on your public page. Nothing changes for guests
-            until you publish.
+            The same colours appear on your public page. The banner picture and the line under
+            your name are on <Link to="/app/page">Your page</Link>. Nothing changes for guests until
+            you publish.
           </p>
         </>
       )}

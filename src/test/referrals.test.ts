@@ -179,6 +179,12 @@ describe("bring a friend", () => {
   });
 
   it("stops rewarding a referrer past their monthly limit", () => {
+    // Start mid-month, so moving past the stamp wait never crosses into a new month (the limit resets).
+    const today = new Date();
+    updateDemo((current) => ({
+      ...current,
+      now: Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 10, 8),
+    }));
     const state = demoRepo.read();
     const ownerMemberships = state.memberships.filter(
       (m) => m.restaurantId === OWNER.restaurantId,

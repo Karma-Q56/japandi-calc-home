@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { FilePicker } from "@/components/patron/FilePicker";
+import { blobToDataUrl, bannerUploadProblem, shrinkBanner } from "@/lib/banner-photo";
 import { createSeed } from "@/data/seed";
 import type { PageTemplate, Theme } from "@/data/types";
 import { LOGO_STAMP_GRIDS, buildLogoStamp, validateLogoFile } from "@/lib/logo-stamp";
@@ -125,6 +127,7 @@ export function ThemeEditor({
   template,
   onTemplateChange,
   live = false,
+  cardOnly = false,
 }: {
   theme: Theme;
   onChange: (theme: Theme) => void;
@@ -133,6 +136,8 @@ export function ThemeEditor({
   onTemplateChange?: (template: PageTemplate) => void;
   /** A real restaurant: no sample looks, photo background, cover photo or old logo upload, and only the card preview. */
   live?: boolean;
+  /** The owner's card design screen: page things (banner picture, line under the name) live on Your page. */
+  cardOnly?: boolean;
 }) {
   const [view, setView] = useState<"card" | "page">("card");
   const [grid, setGrid] = useState<number>(theme.logoStamp?.grid ?? LOGO_STAMP_GRIDS[0]);
@@ -178,37 +183,18 @@ export function ThemeEditor({
 
   const uploadCover = async (file?: File) => {
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) {
-      setCoverError("Choose a JPG, PNG or WebP image no larger than 2 MB.");
+    const wrong = bannerUploadProblem(file);
+    if (wrong) {
+      setCoverError(wrong);
       return;
     }
     setCoverError("");
     setCoverBusy(true);
     try {
-      const image = await createImageBitmap(file);
-      const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(image.width * scale));
-      canvas.height = Math.max(1, Math.round(image.height * scale));
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Image processing is not available in this browser.");
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      image.close();
-      const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Could not resize this image.")), "image/webp", 0.82),
-      );
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === "string") set("coverPhoto", reader.result);
-        setCoverBusy(false);
-      };
-      reader.onerror = () => {
-        setCoverError("Could not read this image.");
-        setCoverBusy(false);
-      };
-      reader.readAsDataURL(blob);
+      set("coverPhoto", await blobToDataUrl(await shrinkBanner(file)));
     } catch (error) {
       setCoverError(error instanceof Error ? error.message : "Could not process this image.");
+    } finally {
       setCoverBusy(false);
     }
   };
@@ -362,23 +348,40 @@ export function ThemeEditor({
           </label>
         </section>
 
+        {!live && (
         <section className="te-group">
-          <h3>Logo stamp</h3>
+          <h3>Your logo</h3>
+          <p className="te-help">Shows at the top of your card, on your page and on your QR signs.</p>
+          <FilePicker
+            label={theme.logo ? "Choose a new logo" : "Choose your logo"}
+            hint="PNG, JPG or SVG, up to 300 KB"
+            accept="image/png,image/jpeg,image/svg+xml"
+            {...(theme.logo ? { preview: <img src={theme.logo} alt="" /> } : {})}
+            onFiles={(files) => uploadLogo(files[0])}
+          />
+          {theme.logo && (
+            <button type="button" className="builder-secondary is-danger" onClick={removeLogo}>
+              Remove logo
+            </button>
+          )}
+        </section>
+        )}
+
+        <section className="te-group">
+          <h3>Logo as stamps</h3>
           <p className="te-help">
-            Upload your logo and we pixelate it into the stamp grid, in your palette. It appears
-            on every card and on your public page.
+            Upload your logo and we turn it into little stamp pictures in your colours. Guests see
+            them fill up on their card.
           </p>
-          <label className="builder-field">
-            Logo file · PNG, JPG or SVG · up to 300 KB
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/svg+xml"
-              onChange={(event) => {
-                const file = event.target.files?.[0] ?? null;
-                if (file) void makeStampArt(file);
-              }}
-            />
-          </label>
+          <FilePicker
+            label="Choose a logo for the stamps"
+            hint="PNG, JPG or SVG, up to 300 KB"
+            accept="image/png,image/jpeg,image/svg+xml"
+            onFiles={(files) => {
+              const file = files[0];
+              if (file) void makeStampArt(file);
+            }}
+          />
           <label className="builder-field">
             Grid size
             <select
@@ -455,14 +458,18 @@ export function ThemeEditor({
           </section>
         )}
 
-        {!live && (
+        {!live && !cardOnly && (
         <section className="te-group">
           <h3>Public hero photo</h3>
           <p className="te-help">Your own venue photo only. Without one, the page uses a calm pattern in your palette.</p>
-          <label className="builder-field">
-            Cover photo · JPG, PNG or WebP · up to 2 MB
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadCover(event.target.files?.[0])} />
-          </label>
+          <FilePicker
+            label={theme.coverPhoto ? "Choose a new banner picture" : "Choose a banner picture"}
+            hint="JPG, PNG or WebP, up to 8 MB. We make it smaller for you"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={coverBusy}
+            {...(theme.coverPhoto ? { preview: <img src={theme.coverPhoto} alt="" /> } : {})}
+            onFiles={(files) => void uploadCover(files[0])}
+          />
           {coverBusy && <p className="te-help">Resizing photo…</p>}
           {coverError && <p className="theme-warning" role="alert">{coverError}</p>}
           {theme.coverPhoto && <button type="button" className="builder-secondary is-danger" onClick={removeCover}>Remove cover photo</button>}
@@ -470,8 +477,8 @@ export function ThemeEditor({
         )}
 
         <section className="te-group">
-          <h3>Words and type</h3>
-          {!live && (
+          <h3>{live || cardOnly ? "Fonts" : "Words and fonts"}</h3>
+          {!live && !cardOnly && (
           <label className="builder-field">
             Tagline
             <input
@@ -497,17 +504,6 @@ export function ThemeEditor({
               <option>Arial</option>
             </select>
           </label>
-          {!live && (
-          <label className="builder-field">
-            Stamp logo · optional · up to 300 KB
-            <input type="file" accept="image/png,image/jpeg,image/svg+xml" onChange={(event) => uploadLogo(event.target.files?.[0])} />
-            {theme.logo && (
-              <button type="button" className="builder-secondary is-danger" onClick={removeLogo}>
-                Remove logo
-              </button>
-            )}
-          </label>
-          )}
         </section>
       </div>
 

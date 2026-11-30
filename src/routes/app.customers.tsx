@@ -17,6 +17,7 @@ import type { CustomerFilter, CustomerSort } from "@/domain/customers";
 import { countLabel } from "@/lib/count-label";
 import { formatRand } from "@/lib/money";
 import { EmptyState, FormField, PageHeader, StatCard, StatGrid } from "@/components/patron/dash";
+import { GuestDrawer } from "@/components/patron/GuestDrawer";
 
 const FILTERS: CustomerFilter[] = [
   "all",
@@ -344,55 +345,43 @@ function DemoCustomers() {
       {openId && (() => {
         const guest = data.rows.find((row) => row.customerId === openId);
         if (!guest) return null;
+        const close = () => {
+          setOpenId(null);
+          setRevealed(null);
+        };
+        const day = (iso: string) =>
+          new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", dateStyle: "medium" }).format(new Date(iso));
         return (
-          <aside className="guest-drawer" role="dialog" aria-modal="false" aria-label={`${guest.name} details`}>
-            <div className="guest-drawer-head">
-              <div>
-                <strong>{guest.name}</strong>
-                <small>Member since {new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", dateStyle: "medium" }).format(new Date(guest.joinedAt))}</small>
-              </div>
-              <button className="row-action" type="button" onClick={() => { setOpenId(null); setRevealed(null); }}>Close</button>
-            </div>
-            <dl className="guest-drawer-facts">
-              <div><dt>Phone</dt><dd>{revealed === guest.customerId ? revealedPhone : guest.maskedPhone}</dd></div>
-              <div><dt>Stamps</dt><dd>{countLabel(guest.stampsCurrent, "stamp")}</dd></div>
-              <div><dt>Rewards ready</dt><dd>{guest.rewardsWaiting}</dd></div>
-              <div><dt>Last visit</dt><dd>{guest.lastVisitAt ? new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", dateStyle: "medium" }).format(new Date(guest.lastVisitAt)) : "No visits yet"}</dd></div>
-              <div><dt>SMS</dt><dd>{guest.smsOptedIn ? "Opted in" : "No consent"}</dd></div>
-            </dl>
-            <div className="guest-drawer-actions">
-              {revealed !== guest.customerId ? (
-                <button className="row-action"
-                  type="button"
-                  onClick={() => {
-                    const phone = revealPhoneFor(guest.customerId);
-                    setRevealedPhone(phone);
-                    setRevealed(guest.customerId);
-                  }}
-                >
-                  Show phone
-                </button>
-              ) : (
-                <button className="row-action" type="button" onClick={() => setRevealed(null)}>Hide phone</button>
-              )}
-              <a href={`/app/customers/${guest.customerId}`}>Open full profile</a>
-              {guest.smsOptedIn && (
-                <button className="row-action"
-                  type="button"
-                  onClick={() => {
-                    const withdrawn = api.customers.remove({
-                      membershipId: guest.membershipId,
-                      actorId: session.staffId ?? session.role,
-                      session: sessionScope,
-                    });
-                    setNotice(withdrawn.ok ? `SMS consent withdrawn for ${guest.name}.` : withdrawn.error.message);
-                  }}
-                >
-                  Withdraw consent
-                </button>
-              )}
-            </div>
-          </aside>
+          <GuestDrawer
+            name={guest.name}
+            since={day(guest.joinedAt)}
+            onClose={close}
+            stats={[
+              { value: String(guest.stampsCurrent), label: guest.stampsCurrent === 1 ? "stamp now" : "stamps now" },
+              { value: String(guest.rewardsWaiting), label: guest.rewardsWaiting === 1 ? "reward ready" : "rewards ready" },
+              { value: guest.lastVisitAt ? day(guest.lastVisitAt) : "None", label: "last visit" },
+            ]}
+            phone={revealed === guest.customerId ? (revealedPhone ?? guest.maskedPhone) : guest.maskedPhone}
+            phoneShown={revealed === guest.customerId}
+            onTogglePhone={() => {
+              if (revealed === guest.customerId) {
+                setRevealed(null);
+                return;
+              }
+              setRevealedPhone(revealPhoneFor(guest.customerId));
+              setRevealed(guest.customerId);
+            }}
+            smsOn={guest.smsOptedIn}
+            onWithdraw={() => {
+              const withdrawn = api.customers.remove({
+                membershipId: guest.membershipId,
+                actorId: session.staffId ?? session.role,
+                session: sessionScope,
+              });
+              setNotice(withdrawn.ok ? `SMS consent withdrawn for ${guest.name}.` : withdrawn.error.message);
+            }}
+            profileHref={`/app/customers/${guest.customerId}`}
+          />
         );
       })()}
     </main>
