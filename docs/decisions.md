@@ -774,3 +774,12 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - Picture uploads are large dashed boxes with an icon, so they look like something to press. Drop-down lists use the program's own look everywhere.
 - The guest pop-up on the Guests list is a proper card with the guest's numbers, how to reach them and a button to open the full profile.
 - Demo editors (Your page, Card design, Loyalty) now start from the saved demo data. Before, after a page reload they started from the sample data, so publishing could undo earlier changes.
+
+## One form layout system and faster page changes (30 November 2026)
+
+- **Why.** Karma's screenshots showed boxes of different sizes side by side, labels that pushed boxes out of line, switches mixed in with boxes, plain browser drop-down lists and a pause of about 2 seconds when changing pages.
+- **Form rules** (in `src/theme.css`, "Form layout system"): a label sits above its box and a hint below it; boxes in one row start on the same line even when a label runs onto two lines; numbers and dates get short boxes, sentences wide boxes, paragraphs the whole row; on/off switches always stack in their own list; notes take the whole row. Main buttons are as wide as their words, on the left, and full width on phones. Small row buttons are 44 pixels tall.
+- **Drop-down lists** open as a white rounded list in the program's colours in Chrome and Edge (the browser's own customisable select). Safari and Firefox still show their own list; the closed box looks the same everywhere.
+- **Your page words**: one line for the line under the name, the story across the whole row, then neighbourhood, kind of place and address in one row.
+- **Prizes on the wheel** have one header row and one card per prize. **Menu items** show the price on its own and icon buttons. **Saved lists**, **team**, **guest profile** and **billing** rows use the same readable sizes.
+- **Page changes.** Every page used to ask the server "demo or live?" two or three times before showing anything. The browser now asks once and remembers. A thin bar at the top shows while a page loads, so a click is answered straight away.

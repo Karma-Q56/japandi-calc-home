@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 import { DemoControlBar } from "../components/patron/DemoControlBar";
+import { PageChangeBar } from "../components/patron/PageChangeBar";
 
 import appCss from "../styles.css?url";
 import uiCss from "../ui.css?url";
@@ -118,6 +119,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <PageChangeBar />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <DemoControlBar />

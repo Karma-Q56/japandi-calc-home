@@ -158,19 +158,25 @@ function PageWordsEditor() {
           <section className="builder-panel">
             <h2>Words</h2>
             <div className="builder-fields">
-              <FormField label={`Line under your name · up to ${TAGLINE_LIMIT} letters`}>
+              <FormField
+                label="Line under your name"
+                hint={`Up to ${TAGLINE_LIMIT} letters. It shows under your name on your page and card.`}
+                wide
+              >
                 <input
                   value={edit.tagline}
                   maxLength={TAGLINE_LIMIT}
                   onChange={(event) => set({ tagline: event.target.value })}
                 />
               </FormField>
-              <FormField label={`Your story · up to ${ABOUT_LIMIT} letters`}>
+              <FormField
+                label="Your story"
+                hint={`Up to ${ABOUT_LIMIT} letters. Leave it empty and we use calm default words.`}
+              >
                 <textarea
                   rows={3}
                   value={edit.about}
                   maxLength={ABOUT_LIMIT}
-                  placeholder="Leave empty for our calm default wording"
                   onChange={(event) => set({ about: event.target.value })}
                 />
               </FormField>
@@ -182,7 +188,7 @@ function PageWordsEditor() {
                   setVenueType(next.venueType);
                 }}
               />
-              <FormField label="Street address · optional">
+              <FormField label="Street address" hint="Optional.">
                 <input
                   value={edit.address}
                   onChange={(event) => set({ address: event.target.value })}

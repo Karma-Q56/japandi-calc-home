@@ -98,13 +98,13 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
       </StatGrid>
 
       {billing.paymentsOn || billing.subscription ? (
-        <section>
+        <section className="builder-panel">
           <h2>Monthly payment</h2>
           <p>{monthlyPaymentLine(billing.subscription, billing.campaignsPaused)}</p>
         </section>
       ) : null}
 
-      <section>
+      <section className="builder-panel">
         <h2>What your plan includes</h2>
         <ul>
           <li>Up to {planLimit} location{planLimit === 1 ? "" : "s"}</li>
@@ -112,7 +112,7 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
         <p>{FAILED_PAYMENT_RULES}</p>
       </section>
 
-      <section>
+      <section className="builder-panel">
         <h2>Top up credit</h2>
         {billing.paymentsOn ? (
           <>
@@ -140,7 +140,7 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
       </section>
 
       {billing.paymentsOn && payOnline ? (
-        <section>
+        <section className="builder-panel">
           <h2>Monthly plan</h2>
           {billing.hasMonthlyPayment ? (
             <p>Your monthly payment is set up. To change your plan or stop it, ask Patron.</p>
@@ -165,7 +165,7 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
 
       {notice ? <p role="status">{notice}</p> : null}
 
-      <section>
+      <section className="builder-panel">
         <h2>Payment history</h2>
         {billing.payments.length === 0 ? (
           <EmptyState title="No payments yet" hint="Your payments will show here." />
@@ -181,7 +181,7 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
         )}
       </section>
 
-      <section>
+      <section className="builder-panel">
         <h2>Invoices</h2>
         {billing.invoices.length === 0 ? (
           <EmptyState title="No invoices" hint="Invoices from Patron will show here." />

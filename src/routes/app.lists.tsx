@@ -218,12 +218,13 @@ function DemoListsPage() {
           );
           return (
             <div className="outbox-meta" key={list.id}>
-              <span>
-                <strong>{list.name}</strong> · {members.length}{" "}
-                {members.length === 1 ? "guest" : "guests"} · updated {updated}
+              <span className="list-row-text">
+                <strong>{list.name}</strong>
+                <small>
+                  {members.length} {members.length === 1 ? "guest" : "guests"}, updated {updated}
+                </small>
                 {names.length > 0 && (
-                  <small className="demo-data-note">
-                    {" "}
+                  <small>
                     {names.join(", ")}
                     {members.length > names.length ? ` and ${members.length - names.length} more` : ""}
                   </small>

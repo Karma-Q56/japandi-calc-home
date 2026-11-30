@@ -117,8 +117,12 @@ function LivePageEditor({ page }: { page: OwnerPage }) {
         <div>
           <section className="builder-panel" aria-label="Words">
             <h2>Words</h2>
-            <div className="live-page-fields">
-              <FormField label={`Line under your name · up to ${TAGLINE_LIMIT} characters`}>
+            <div className="builder-fields live-page-fields">
+              <FormField
+                label="Line under your name"
+                hint={`Up to ${TAGLINE_LIMIT} letters. It shows under your name on your page and card.`}
+                wide
+              >
                 <input
                   value={tagline}
                   maxLength={TAGLINE_LIMIT}
@@ -126,8 +130,8 @@ function LivePageEditor({ page }: { page: OwnerPage }) {
                 />
               </FormField>
               <FormField
-                label={`Your story · up to ${ABOUT_LIMIT} characters`}
-                hint="Leave it empty if you would rather not add one."
+                label="Your story"
+                hint={`Up to ${ABOUT_LIMIT} letters. Leave it empty if you would rather not add one.`}
               >
                 <textarea
                   rows={3}

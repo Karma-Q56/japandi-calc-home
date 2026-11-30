@@ -18,6 +18,7 @@ import {
 } from "@/server/live";
 import type { LiveMenu } from "@/server/live-menu";
 import { formatRand } from "@/lib/money";
+import { ChevronDown, ChevronUp, Eye, EyeOff, Pencil } from "lucide-react";
 
 export const Route = createFileRoute("/app/menu")({
   beforeLoad: async () => {
@@ -322,25 +323,29 @@ function DemoMenuEditor() {
                     className={`menu-owner-row ${value.available ? "" : "is-hidden"}`}
                     key={value.id}
                   >
-                    <div>
+                    <div className="menu-row-text">
                       <strong>{value.name}</strong>
-                      <small>
-                        {value.description} · R
-                        {(value.priceCents / 100).toFixed(value.priceCents % 100 ? 2 : 0)}
-                      </small>
+                      {value.description && <small>{value.description}</small>}
                     </div>
+                    <b className="menu-row-price">
+                      R{(value.priceCents / 100).toFixed(value.priceCents % 100 ? 2 : 0)}
+                    </b>
                     <div className="menu-row-actions">
                       <button className="row-action is-icon" aria-label={`Move ${value.name} up`} onClick={() => move(value.id, -1)}>
-                        ↑
+                        <ChevronUp size={18} aria-hidden="true" />
                       </button>
                       <button className="row-action is-icon"
                         aria-label={`Move ${value.name} down`}
                         onClick={() => move(value.id, 1)}
                       >
-                        ↓
+                        <ChevronDown size={18} aria-hidden="true" />
                       </button>
-                      <button className="row-action" onClick={() => setItem(value)}>Edit</button>
+                      <button className="row-action" onClick={() => setItem(value)}>
+                        <Pencil size={15} aria-hidden="true" />
+                        Edit
+                      </button>
                       <button className="row-action" onClick={() => api.menu.hideItem(value.id, value.available)}>
+                        {value.available ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                         {value.available ? "Hide" : "Show"}
                       </button>
                     </div>
