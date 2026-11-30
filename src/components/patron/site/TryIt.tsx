@@ -1,28 +1,28 @@
 import { useState } from "react";
-import { Gift } from "lucide-react";
+import { SpinWheelSvg } from "@/components/patron/SpinWheelSvg";
+import type { SpinSegment } from "@/data/types";
 import { PlayCard } from "./PlayCard";
 
 const PRIZES = ["Free coffee", "Free cookie", "10% off", "Extra stamp", "Free topping", "R20 off"];
-const SLICE = 360 / PRIZES.length;
+const SEGMENTS: SpinSegment[] = PRIZES.map((label, index) => ({
+  id: `try-${index}`,
+  label,
+  weight: 1,
+  valueCents: 0,
+}));
 
 /** A play version of the guest card and spin wheel. Nothing is saved. */
 export function TryIt() {
-  const [turn, setTurn] = useState(0);
+  const [spinId, setSpinId] = useState(0);
   const [prize, setPrize] = useState<number | null>(null);
   const [shown, setShown] = useState(false);
+  const [spinning, setSpinning] = useState(false);
 
   const spin = () => {
-    const next = Math.floor(Math.random() * PRIZES.length);
-    // Land the middle of the chosen slice under the pointer, after four full turns.
-    const current = turn % 360;
-    const target = 360 - (next * SLICE + SLICE / 2);
-    setTurn(turn + 1440 + ((target - current + 360) % 360));
-    setPrize(next);
+    setPrize(Math.floor(Math.random() * PRIZES.length));
     setShown(false);
-    const calm =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => setShown(true), calm ? 0 : 2600);
+    setSpinning(true);
+    setSpinId((count) => count + 1);
   };
 
   return (
@@ -37,29 +37,21 @@ export function TryIt() {
             <PlayCard />
           </div>
           <div className="mk-try-panel">
-            <div className="mk-wheel-box">
-              <span className="mk-wheel-pointer" aria-hidden="true" />
-              <div
-                className="mk-wheel"
-                style={{ transform: `rotate(${turn}deg)` }}
-                aria-hidden="true"
-              >
-                {PRIZES.map((name, index) => (
-                  <span key={name} style={{ transform: `rotate(${index * SLICE + SLICE / 2}deg)` }}>
-                    <b>{name}</b>
-                  </span>
-                ))}
-              </div>
-              <span className="mk-wheel-hub" aria-hidden="true">
-                <Gift />
-              </span>
-            </div>
+            <SpinWheelSvg
+              segments={SEGMENTS}
+              winnerId={prize === null ? null : SEGMENTS[prize]!.id}
+              spinId={spinId}
+              onSettled={() => {
+                setShown(true);
+                setSpinning(false);
+              }}
+            />
             <p className="mk-try-status" aria-live="polite">
               {shown && prize !== null
                 ? `You won: ${PRIZES[prize]}.`
                 : "Some places also give you a spin."}
             </p>
-            <button type="button" className="mk-btn mk-btn-line" onClick={spin}>
+            <button type="button" className="mk-btn mk-btn-line" onClick={spin} disabled={spinning}>
               <span>Spin the wheel</span>
             </button>
           </div>

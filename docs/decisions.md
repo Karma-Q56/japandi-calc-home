@@ -737,3 +737,9 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Notice pages.** Page not found, error, offline, maintenance and expired link or session pages share one friendly card (`src/components/patron/NoticePage.tsx`). Their words are unchanged.
 - **Branches screen.** The list and the add form now sit in cards. Words unchanged, except the empty state now says the form is below.
 - **Top menu.** The website's top menu is the floating rounded bar from versions 2 and 3, in version 4 colours, at Karma's request.
+
+## Spin wheel look (30 November 2026)
+
+- **Why.** Karma's partner picked a wheel style: bright slices, a white rim with small studs, a white centre and a black pin pointer.
+- **How.** The shared wheel drawing (`src/components/patron/SpinWheelSvg.tsx`) has tomato, lilac and sunny yellow slices that never repeat side by side, a white rim with grey studs at each slice edge, a grey outer edge, a white centre and a black pin pointer at the top. Colours are in `src/lib/wheel.ts`.
+- **One wheel everywhere.** The website's play wheel now uses the same drawing as the guest card and the owner's test wheel, so they always match. On the website the prize list under the wheel is hidden; the result line says what was won.

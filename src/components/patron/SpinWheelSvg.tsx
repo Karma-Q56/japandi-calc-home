@@ -3,9 +3,13 @@ import { prefersReducedMotion } from "@/components/patron/motion";
 import type { SpinSegment } from "@/data/types";
 import { WHEEL_LINE_HEIGHT, wheelArcs, wheelLabel, type WheelArc } from "@/lib/wheel";
 
-/** Dark ink reads well on every colour in the wheel palette (all light tints). */
-const LABEL_INK = "#2b2118";
+/** Dark ink reads well on every colour in the wheel palette. */
+const LABEL_INK = "#1f0d24";
 const RADIUS = 100;
+/** The white rim and grey edge around the slices. */
+const RIM = 12;
+const EDGE = 4;
+const OUTER = RADIUS + RIM + EDGE;
 const SLOW_STOP_MS = 4200;
 /** Middle of the room a name has, between the hub and the rim. */
 const LABEL_RADIUS = 58;
@@ -81,9 +85,12 @@ export function SpinWheelSvg({
   return (
     <div className="pv-wheel">
       <div className="pv-wheel-stage">
-        <span className="pv-wheel-pointer" aria-hidden="true" />
+        <svg className="pv-wheel-pointer" viewBox="0 0 40 52" aria-hidden="true">
+          <path d="M20 51C14 40 2 31 2 19a18 18 0 0 1 36 0c0 12-12 21-18 32z" />
+          <circle cx="20" cy="19" r="6.5" />
+        </svg>
         <svg
-          viewBox={`${-RADIUS} ${-RADIUS} ${RADIUS * 2} ${RADIUS * 2}`}
+          viewBox={`${-OUTER} ${-OUTER} ${OUTER * 2} ${OUTER * 2}`}
           className="pv-wheel-svg"
           aria-hidden="true"
           style={{
@@ -91,6 +98,8 @@ export function SpinWheelSvg({
             transition: animating ? `transform ${SLOW_STOP_MS}ms cubic-bezier(0.12, 0.8, 0.2, 1)` : "none",
           }}
         >
+          <circle r={OUTER} fill="#cfc8d4" />
+          <circle r={RADIUS + RIM} fill="#ffffff" />
           {arcs.map((arc) => {
             const mid = (arc.start + arc.end) / 2;
             const spot = point(mid, LABEL_RADIUS);
@@ -106,13 +115,13 @@ export function SpinWheelSvg({
             return (
               <g key={arc.segment.id}>
                 <title>{arc.segment.label}</title>
-                <path d={arcPath(arc)} fill={arc.color} stroke="var(--card)" strokeWidth="1.5" />
+                <path d={arcPath(arc)} fill={arc.color} stroke="#ffffff" strokeWidth="1.2" />
                 <text
                   x={spot.x}
                   y={startY}
                   fill={LABEL_INK}
                   fontSize={fontSize}
-                  fontWeight="650"
+                  fontWeight="700"
                   textAnchor="middle"
                   dominantBaseline="middle"
                   transform={`rotate(${turn} ${spot.x} ${spot.y})`}
@@ -126,7 +135,20 @@ export function SpinWheelSvg({
               </g>
             );
           })}
-          <circle r="16" fill="var(--card)" stroke="var(--border)" strokeWidth="1" />
+          {arcs.length > 1 &&
+            arcs.map((arc) => {
+              const stud = point(arc.start, RADIUS + RIM / 2);
+              return (
+                <circle
+                  key={`stud-${arc.segment.id}`}
+                  cx={stud.x}
+                  cy={stud.y}
+                  r="3"
+                  fill="#8f8796"
+                />
+              );
+            })}
+          <circle r="19" fill="#ffffff" stroke="#ece4ef" strokeWidth="4" />
         </svg>
       </div>
       <div className="pv-wheel-prizes">
