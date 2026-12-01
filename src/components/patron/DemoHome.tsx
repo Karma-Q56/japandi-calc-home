@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDemoState } from "@/data/useDemoState";
 import { TrendChart } from "@/components/patron/TrendChart";
+import { StartChecklist } from "@/components/patron/StartChecklist";
 import { PageHeader, StatCard, StatGrid, EmptyState } from "@/components/patron/dash";
 import {
   attentionItems,
@@ -82,14 +83,20 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 5);
   const change = sameTimeChangeLabel;
+  // A new restaurant with no stamps yet gets a first-day welcome instead of "Welcome back".
+  const firstDay = !stamps.some((stamp) => stamp.status === "valid");
   const totalDisplay = metric === "sales" ? rand(total) : total.toLocaleString("en-ZA");
 
   return (
     <main className="demo-hub page-width home-fresh">
       <PageHeader
         eyebrow="Overview"
-        title="Welcome back."
-        intro={`Here is how ${restaurant.name} is doing today.`}
+        title={firstDay ? "Welcome to Patron." : "Welcome back."}
+        intro={
+          firstDay
+            ? `Let's get ${restaurant.name} ready for its first guest.`
+            : `Here is how ${restaurant.name} is doing today.`
+        }
         actions={
           <>
             <a className="builder-primary" href="/stamp">
@@ -97,6 +104,19 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
             </a>
           </>
         }
+      />
+      <StartChecklist
+        restaurantKey={restaurant.id}
+        slug={restaurant.slug}
+        publishHref="/app/page"
+        facts={{
+          hasMenu: state.items.some((item) => item.restaurantId === restaurantId && item.available),
+          hasStaff: state.staff.some((member) => member.restaurantId === restaurantId && member.active),
+          hasSuburb: restaurant.suburb.trim() !== "",
+          hasPicture: Boolean(restaurant.theme.logo || restaurant.theme.coverPhoto),
+          published: restaurant.status === "active",
+          hasStamp: stamps.some((stamp) => stamp.status === "valid"),
+        }}
       />
       <StatGrid>
         <StatCard

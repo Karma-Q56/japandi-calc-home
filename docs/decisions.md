@@ -783,3 +783,10 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Your page words**: one line for the line under the name, the story across the whole row, then neighbourhood, kind of place and address in one row.
 - **Prizes on the wheel** have one header row and one card per prize. **Menu items** show the price on its own and icon buttons. **Saved lists**, **team**, **guest profile** and **billing** rows use the same readable sizes.
 - **Page changes.** Every page used to ask the server "demo or live?" two or three times before showing anything. The browser now asks once and remembers. A thin bar at the top shows while a page loads, so a click is answered straight away.
+
+## Onboarding for owners and guests (1 December 2026)
+
+- **What the research says** (Nielsen Norman Group on onboarding and tutorials, ProductLed on SaaS onboarding): slideshows and tours shown at first launch are skipped and forgotten; help works better in the screen where it is needed; keep it short, easy to hide and easy to find again; build a checklist around the first real result and start it with one step already done; ask only for what is needed to start.
+- **Owners.** The home screen shows "Get your first guest stamped": seven steps that tick themselves from real data (restaurant made, menu, team, page, publish, QR sign up, first stamp). One next step is shown big with one button, a bar shows progress, and "Hide for now" shrinks it to one line that can be opened again. When everything is done it says "You are all set" once. Brand new owners see "Welcome to Patron." instead of "Welcome back". The restaurant setup form asks four things on one screen. The publish box no longer repeats the steps while the list is showing.
+- **Guests (light).** The first time a guest opens a card, a short box under the card says how it works in three lines (show the card at the till, how many stamps for which reward, choose your messages) and "Got it". After that only a small "How your card works" link stays.
+- No pop-ups, no tours, no database change. The hide choices are kept on the device.

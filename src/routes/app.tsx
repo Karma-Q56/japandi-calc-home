@@ -1,5 +1,5 @@
 import { safely } from "@/lib/server-call";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { PatronBrand } from "@/lib/patron-brand";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Outlet, useChildMatches, useLocation } from "@tanstack/react-router";
@@ -28,6 +28,9 @@ import {
 } from "@/components/patron/OwnerNav";
 import { FormField, PageHeader, StatCard, StatGrid } from "@/components/patron/dash";
 import { DemoHome } from "@/components/patron/DemoHome";
+import { StartChecklist } from "@/components/patron/StartChecklist";
+import { getStartFn } from "@/server/live-start-fns";
+import type { LiveStart } from "@/server/live-start";
 import { LivePublishCard } from "@/components/patron/LivePublishCard";
 import { BackLink } from "@/components/patron/BackLink";
 import { markOutletComponent } from "@/lib/nested";
@@ -63,16 +66,19 @@ export const Route = createFileRoute("/app")({
   },
   loader: async () => {
     const { mode } = await getDataModeFn();
-    if (mode !== "live") return { mode, live: null, needsSetup: false, published: true, banner: null };
+    if (mode !== "live") {
+      return { mode, live: null, needsSetup: false, published: true, banner: null, start: null };
+    }
     const viewer = await getViewerFn();
     const needsSetup = viewer?.role === "guest" && viewer.restaurantId === null;
-    if (needsSetup) return { mode, live: null, needsSetup, published: false, banner: null };
-    const [live, mine, banner] = await Promise.all([
+    if (needsSetup) return { mode, live: null, needsSetup, published: false, banner: null, start: null };
+    const [live, mine, banner, start] = await Promise.all([
       getOwnerOverviewFn(),
       getMyRestaurantFn(),
       getBillingBannerFn(),
+      getStartFn().catch(() => null),
     ]);
-    return { mode, live, needsSetup, published: mine?.published ?? false, banner };
+    return { mode, live, needsSetup, published: mine?.published ?? false, banner, start };
   },
   component: markOutletComponent(OwnerShell),
 });
@@ -181,7 +187,7 @@ function OwnerShell() {
           <Overview
             restaurantId={restaurant.id}
             live={live?.overview ?? null}
-            published={data.published}
+            start={data.start}
           />
         )}
       </div>
@@ -223,29 +229,6 @@ function OwnerAccount({
         </div>
       </details>
     </div>
-  );
-}
-
-function NextSteps() {
-  return (
-    <section className="builder-panel">
-      <h2>Next steps</h2>
-      <p>Your restaurant is private (draft) until you publish it. Guests cannot find it yet.</p>
-      <div className="page-actions">
-        <a className="builder-secondary" href="/app/menu">
-          Add your menu
-        </a>
-        <a className="builder-secondary" href="/app/loyalty">
-          Set your loyalty card
-        </a>
-        <a className="builder-secondary" href="/app/team">
-          Add your team and pair the till
-        </a>
-        <a className="builder-secondary" href="/app/qr">
-          Print your QR
-        </a>
-      </div>
-    </section>
   );
 }
 
@@ -324,10 +307,11 @@ function RestaurantSetup() {
       <PageHeader
         eyebrow="Get started"
         title="Set up your restaurant"
-        intro="Tell us about your restaurant. You can change everything later. It stays private until you publish it."
+        intro="Four quick answers, about a minute. You can change everything later, and nobody sees it until you publish."
       />
       <form className="builder-panel" onSubmit={create}>
-        <FormField label="Restaurant name">
+        <div className="builder-fields">
+        <FormField label="Restaurant name" wide>
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -337,7 +321,10 @@ function RestaurantSetup() {
         </FormField>
         <FormField
           label="Page address"
-          hint={status ?? "Letters, numbers and single hyphens. 3 to 40 characters."}
+          hint={
+            status ??
+            `Guests find you at /r/${effectiveSlug || "your-name"}. Letters, numbers and hyphens.`
+          }
         >
           <input
             value={effectiveSlug}
@@ -359,6 +346,7 @@ function RestaurantSetup() {
         <FormField label="City">
           <input value={city} onChange={(event) => setCity(event.target.value)} maxLength={80} />
         </FormField>
+        </div>
         {error && <p role="alert">{error}</p>}
         <p className="demo-data-note">
           This login becomes your restaurant login. To keep your own guest cards, sign up with a
@@ -397,31 +385,44 @@ function LiveUnavailable() {
 function Overview({
   restaurantId,
   live,
-  published,
+  start,
 }: {
   restaurantId: string;
   live: Overview | null;
-  published: boolean;
+  start: LiveStart | null;
 }) {
   if (live) {
     return (
-      <>
-        <LivePublishCard />
-        {published ? null : <NextSteps />}
-        <OverviewBody data={live} />
-      </>
+      <OverviewBody
+        data={live}
+        firstDay={start !== null && !start.facts.hasStamp}
+        top={
+          <>
+            {start && (
+              <StartChecklist
+                restaurantKey={start.restaurantId}
+                slug={start.slug}
+                facts={start.facts}
+                publishHref="#publish-heading"
+              />
+            )}
+            <LivePublishCard hideSteps={start !== null} />
+          </>
+        }
+      />
     );
   }
   return <DemoHome restaurantId={restaurantId} />;
 }
 
-function OverviewBody({ data }: { data: Overview }) {
+function OverviewBody({ data, top, firstDay }: { data: Overview; top: ReactNode; firstDay: boolean }) {
   const max = Math.max(1, ...data.weeklyVisits);
   return (
     <main className="demo-hub page-width home-fresh">
       <PageHeader
         eyebrow="Overview"
-        title="Your week at a glance"
+        title={firstDay ? "Welcome to Patron." : "Your week at a glance"}
+        intro={firstDay ? "Let's get your restaurant ready for its first guest." : undefined}
         actions={
           <>
             <a className="builder-primary" href="/stamp">
@@ -433,6 +434,7 @@ function OverviewBody({ data }: { data: Overview }) {
           </>
         }
       />
+      {top}
       <StatGrid>
         {data.stats.map((stat) => (
           <StatCard

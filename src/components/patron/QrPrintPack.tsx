@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { APP_URL } from "@/config/app";
 import { downloadQrPng, qrSvg } from "@/lib/qr";
 import { downloadBlob, loadLogoJpeg, qrPdf } from "@/lib/qr-pdf";
+import { markQrPrinted } from "@/lib/start-steps";
 import { joinUrl } from "@/lib/qr-links";
 import type { Restaurant } from "@/data/types";
 import { FormField } from "@/components/patron/dash";
@@ -76,6 +77,7 @@ export function QrPrintPack({
         foreground,
         background,
       );
+      markQrPrinted(restaurant.slug);
       setNotice("PNG downloaded. It uses your card colours.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not export the QR code.");
@@ -93,6 +95,7 @@ export function QrPrintPack({
         logoFailed = true;
       }
     }
+    markQrPrinted(restaurant.slug);
     downloadBlob(
       qrPdf({
         url,
@@ -133,7 +136,10 @@ export function QrPrintPack({
             Use plain QR code
           </label>
         )}
-        <button className="builder-secondary no-print" onClick={() => window.print()}>
+        <button className="builder-secondary no-print" onClick={() => {
+            markQrPrinted(restaurant.slug);
+            window.print();
+          }}>
           Print this layout
         </button>
         <button className="builder-primary no-print" onClick={() => void downloadPng()}>

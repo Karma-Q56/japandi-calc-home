@@ -49,8 +49,9 @@ The public website describes these, so they must work before anyone can read it.
 
 ## Messages and pictures (30 Nov)
 
-- Migrations 0043 (guest message choices) and 0044 (page banner picture) are written but not applied to the preview or production database. Until they are, the live guest messages box and the live banner upload will fail. Apply them with the "Update database" button after checking the preview.
+- Migrations 0043 (guest message choices) and 0044 (page banner picture) were applied to preview and production on 1 December 2026 with the Update database button, run from `claude/website-v4`, and checked afterwards.
 - Email: guests can tick or untick email, but Patron does not send email campaigns yet and there is no email consent wording. The choices are kept for later.
 - Live push campaigns reached nobody before, because nothing ever set a guest's push yes on their card. The new SMS and push switches on the guest's place page record that yes (with the words shown, in `consent_event`).
 - QR sign words are kept per device. Move them to the database if owners want them on every device.
 - The demo public page logs a "hydration" warning when the saved demo data differs from the sample (for example a new banner). The page still shows the right thing. It happened before too.
+- The owner Getting started list remembers "Hide for now", "Close" and "I already put it up" on that device only. Move them to the database if owners use several devices.
