@@ -67,32 +67,18 @@ export function normalizePhone(input: string): string | null {
 }
 
 /**
- * Validate that a phone number is a valid South African mobile number
- * South African mobile numbers start with:
- * - 082 (Vodacom)
- * - 083 (MTN)
- * - 084 (Cell C)
- * - 072 (MTN)
- * - 073 (Cell C)
- * - 074 (Vodacom)
- * - 076 (Cell C)
- * - 078 (Telkom Mobile)
- * - 079 (Vodacom)
+ * Validate that a phone number is a valid South African mobile number.
+ * Mobile numbers are +27 followed by 9 digits starting with 6x, 7x or 81 to 84
+ * (for example 060 to 069, 071 to 079 and 081 to 084 in local format). Networks hand out new
+ * ranges over time, so whole ranges are allowed instead of a list of known prefixes.
+ * 080 and 086 (toll free and share call) and 087 (internet calling) are not mobile numbers.
  */
 export function isValidSAMobile(number: string): boolean {
   const normalized = normalizePhone(number);
   if (!normalized) {
     return false;
   }
-
-  // Extract the national significant number (without +27)
-  const nationalNumber = normalized.substring(3);
-
-  // Check if it starts with a valid mobile prefix
-  const mobilePrefixes = ['82', '83', '84', '72', '73', '74', '76', '78', '79'];
-  
-  const firstTwoDigits = nationalNumber.substring(0, 2);
-  return mobilePrefixes.includes(firstTwoDigits);
+  return /^\+27(?:[67]\d|8[1-4])\d{7}$/.test(normalized);
 }
 
 /**
