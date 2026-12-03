@@ -1,3 +1,4 @@
+import { messageAllowed } from "@/config/message-topics";
 import { QUIET_HOURS } from "@/config/app";
 import { demoRepo, updateDemo } from "@/data/repo";
 import type {
@@ -73,6 +74,7 @@ export function eligibleMemberships(
   const cap = restaurant?.smsCapMember ?? 2;
   return segmentMemberships(state, restaurantId, audience).filter((membership) => {
     if (!membership.marketingSms) return false;
+    if (!messageAllowed(membership.messageChoices, audience.topic, "sms")) return false;
     const customer = state.customers.find((c) => c.id === membership.customerId);
     if (!customer || customer.deleted) return false;
     if (memberReceivedCount(state, membership, now) >= cap) return false;
@@ -88,6 +90,7 @@ export function eligiblePushMemberships(
 ): Membership[] {
   return segmentMemberships(state, restaurantId, audience).filter((membership) => {
     if (!membership.marketingPush) return false;
+    if (!messageAllowed(membership.messageChoices, audience.topic, "push")) return false;
     const customer = state.customers.find((item) => item.id === membership.customerId);
     if (!customer || customer.deleted) return false;
     return state.pushSubscriptions.some((subscription) =>
@@ -581,6 +584,9 @@ export function dispatchBatch(
     };
     if (!campaign || !restaurant || !membership || !customer) return skip("missing_target");
     if (customer.deleted) return skip("erased");
+    if (!messageAllowed(membership.messageChoices, campaign.audience.topic, message.channel === "push" ? "push" : "sms")) {
+      return skip("kind_switched_off");
+    }
     if (message.channel === "push") {
       if (!membership.marketingPush) return skip("push_consent_withdrawn");
       const subscribed = next.pushSubscriptions.some((subscription) =>

@@ -1,10 +1,16 @@
 // Launch blog posts. Plain data, browser safe, no markdown parser needed:
-// each post is a list of sections with paragraphs. Keep the wording in plain
+// each post is a list of sections with paragraphs, and optionally a table,
+// a bullet list or links. Keep the wording in plain
 // South African English with no em dashes. Dates are ISO publish dates.
 
 export interface BlogSection {
   heading: string;
   paragraphs: string[];
+  list?: string[];
+  table?: { label: string; columns: string[]; rows: string[][] };
+  links?: Array<{ label: string; href: string }>;
+  /** Paragraphs that come after the table, list or links. */
+  after?: string[];
 }
 
 export interface BlogPost {
@@ -15,10 +21,144 @@ export interface BlogPost {
   /** True only after the owner has read and approved the final copy. */
   reviewed?: boolean;
   excerpt: string;
+  /** Paragraphs before the first heading. */
+  intro?: string[];
   sections: BlogSection[];
 }
 
 export const blogPosts: BlogPost[] = [
+  // Facts about other companies were read on their own websites on 29 November 2026.
+  // Check them again before this post is marked reviewed.
+  {
+    slug: "loyalty-card-apps-compared",
+    title: "Loyalty card apps for South African restaurants, compared",
+    date: "2026-11-29",
+    readMinutes: 3,
+    excerpt:
+      "Five loyalty card choices for South African shops, side by side, with monthly prices, free trials and what each one lists.",
+    intro: [
+      "A digital loyalty card can bring guests back to your shop. Here are five choices for South African shops, side by side.",
+      "We make Patron, so we are not neutral. We took the facts about other companies from their own websites on 29 November 2026. Prices and features change, so check before you decide.",
+    ],
+    sections: [
+      {
+        heading: "Monthly prices",
+        paragraphs: [
+          "Patron costs more than the others to start, has no free plan, and has no guest limit.",
+        ],
+        table: {
+          label: "Monthly prices of five loyalty card services",
+          columns: [
+            "Service",
+            "First paid plan",
+            "Second plan",
+            "Third plan",
+            "Guest limit on first paid plan",
+            "Try before paying",
+          ],
+          rows: [
+            ["Lekka", "R249", "R499", "R999", "250", "Free plan, up to 50 customers"],
+            ["SME Loyalty", "R299", "R499", "No third plan", "No limit", "14 day trial"],
+            ["Preepoints", "R299", "R599", "R999", "250 active a month", "30 day trial"],
+            ["Rewardfinity", "R349", "R699", "No third plan", "None listed", "60 day trial"],
+            [
+              "Patron",
+              "R399",
+              "R749",
+              "R2,999, we run it for you",
+              "No limit",
+              "30 day trial on the first two plans",
+            ],
+          ],
+        },
+        after: [
+          "Plans include different things. Patron also charges R300 once for setup, and R0.45 for each SMS (some plans include free ones). Lekka and SME Loyalty list 20% off if you pay yearly.",
+        ],
+      },
+      {
+        heading: "What Lekka lists",
+        paragraphs: [],
+        list: [
+          "A free plan for up to 50 customers. Customers scan a QR code and need no app.",
+          "From R249: birthday treats, plus messages by email and inside the app.",
+          "From R499: your own branding, bring a friend, Google review requests and AI reports. Staff logins cost R25 each a month.",
+          "R999 includes 3 branches, with room for 5.",
+        ],
+      },
+      {
+        heading: "What SME Loyalty lists",
+        paragraphs: [],
+        list: [
+          "Points that guests turn into rewards.",
+          "R299 includes up to 10 messages a month to win guests back.",
+          "R499 makes those messages automatic and unlimited, with extra reports.",
+          "No setup fee. Cancel any time.",
+        ],
+      },
+      {
+        heading: "What Preepoints lists",
+        paragraphs: [],
+        list: [
+          "Cashback, or rewards after a set number of visits.",
+          "Messages on WhatsApp.",
+          "R599 adds guest levels and WhatsApp messages that send themselves.",
+          "R999 adds WhatsApp messages to many guests at once.",
+        ],
+      },
+      {
+        heading: "What Rewardfinity lists",
+        paragraphs: [],
+        list: [
+          "Points, stamps, promo codes and games, including a spin wheel.",
+          "R699 adds gift card rewards.",
+          "SMS, email and WhatsApp may need separate setup and payment.",
+        ],
+      },
+      {
+        heading: "What Patron offers",
+        paragraphs: [],
+        list: [
+          "A card made for you. Your first custom card design comes with setup.",
+          "Offers by SMS and phone alerts. SMS reaches guests even without mobile data.",
+          "Stamps your staff control. Each stamp is added at the till with a staff PIN. Add as many staff as you like at no extra cost.",
+          "Reasons to come back. Spin wheel, visit challenges, new dish challenges and bring a friend rewards, from R749.",
+          "No guest limit. Your price does not go up when more guests join.",
+          "Someone to run it. On the R2,999 plan we write your offers and you approve each one.",
+        ],
+      },
+      {
+        heading: "Which one should you pick?",
+        paragraphs: [],
+        table: {
+          label: "Which service to look at",
+          columns: ["If you want", "Look at"],
+          rows: [
+            ["To start free with a small guest list", "Lekka"],
+            ["The lowest monthly price listed here", "Lekka, at R249"],
+            ["Points, with messages that win guests back", "SME Loyalty"],
+            ["WhatsApp messages", "Preepoints"],
+            ["A long free trial and games", "Rewardfinity"],
+            ["SMS offers, a custom card, or someone to run it for you", "Patron"],
+          ],
+        },
+      },
+      {
+        heading: "Sources",
+        paragraphs: ["Checked on 29 November 2026."],
+        links: [
+          { label: "Lekka pricing", href: "https://lekkacard.co.za/vendor/pricing" },
+          { label: "Lekka loyalty card page", href: "https://lekkacard.co.za/free-loyalty-card-app" },
+          { label: "SME Loyalty", href: "https://smeloyalty.co.za/" },
+          { label: "Preepoints", href: "https://preepoints.co.za/" },
+          { label: "Rewardfinity South Africa", href: "https://rewardfinity.com/south-africa" },
+          { label: "Rewardfinity pricing", href: "https://rewardfinity.com/pricing?country=ZA" },
+        ],
+        after: [
+          "If you work for one of these companies and something here is wrong, tell us and we will fix it.",
+        ],
+      },
+    ],
+  },
   {
     slug: "why-the-card-still-works",
     title: "Why a card on the counter still works",

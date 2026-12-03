@@ -1,26 +1,24 @@
 import { siteDetails } from "@/config/site-details";
+import { commercial, sitePlans } from "@/data/pricing";
 
 export const brand = { name: 'patron', location: siteDetails.location.split(',')[0] ?? 'Johannesburg' };
 
 // Kept for older imports. The source of truth is src/config/site-details.ts.
 export const contact = { whatsappNumber: siteDetails.whatsappNumber };
 
-export const plans = [
-  { name: 'Starter', min: 299, max: 499, description: 'A little loyalty. A lot of possibility.', features: ['Your own digital stamp card', 'QR sign-up, menu & specials', 'Your regulars list & results', 'Send your own SMS specials'] },
-  { name: 'Growth', min: 999, max: 1800, description: 'You run the restaurant. We run the specials.', features: ['Everything in Starter', '4 campaigns a month, done for you', 'Bring back customers you miss', 'A monthly results report'] },
-  { name: 'Pro', min: 2500, max: 4000, description: 'Your very own extra pair of hands.', features: ['Everything in Growth', 'Weekly campaigns & birthday offers', 'Multiple rewards & staff coaching', 'Priority, hands-on support'] },
-] as const;
+// Prices shown on the website live in src/data/pricing.ts.
+export { commercial };
+export const plans = sitePlans;
 
-/** Single illustrative monthly fees used by the repeat-visit planner. */
-export const plannerPlans = [
-  { name: 'Starter', fee: 399 },
-  { name: 'Growth', fee: 1200 },
-  { name: 'Pro', fee: 3000 },
-] as const;
+/** The contact form with this plan already picked. */
+export function planLink(name: string) {
+  return `/contact?kind=owner&plan=${encodeURIComponent(name)}#visit`;
+}
+
+/** The monthly fees the repeat-visit planner offers. */
+export const plannerPlans = sitePlans.map((plan) => ({ name: plan.name, fee: plan.price }));
 
 export const plannerDefaults = { spend: 160, visits: 250, lift: 3, margin: 35, plan: 'Growth' as const };
-
-export const commercial = { setupMin: 1000, setupMax: 2000, smsEstimate: 0.35, foundingSpots: 3, discountMonths: 3 };
 
 export const WEEKS_PER_MONTH = 4.333;
 

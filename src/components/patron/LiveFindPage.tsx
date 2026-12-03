@@ -25,10 +25,10 @@ type Availability = "all" | "open" | "offers";
  * the browser never widens the list. Device location stays in the browser and
  * is not sent to the server; distance uses the chosen neighbourhood instead.
  */
-export function LiveFindPage() {
+export function LiveFindPage({ initialType }: { initialType?: FindVenueType | undefined }) {
   const [query, setQuery] = useState("");
   const [suburb, setSuburb] = useState("");
-  const [type, setType] = useState<FindVenueType | "">("");
+  const [type, setType] = useState<FindVenueType | "">(initialType ?? "");
   const [sort, setSort] = useState<Sort>("nearest");
   const [availability, setAvailability] = useState<Availability>("all");
   const [page, setPage] = useState(0);
@@ -90,7 +90,7 @@ export function LiveFindPage() {
             Find a restaurant. <span className="pk-accent">Become a regular.</span>
           </h1>
           <p className="fd-intro">
-            Search by name, neighbourhood or type. Open a place to see its loyalty card.
+            Search by name, area or type. Open a place to see its stamp card.
           </p>
         </div>
 
@@ -106,10 +106,7 @@ export function LiveFindPage() {
               />
             </span>
           </Field>
-          <SuburbPicker
-            value={suburb}
-            onChange={(value) => resetPaging(() => setSuburb(value))}
-          />
+          <SuburbPicker value={suburb} onChange={(value) => resetPaging(() => setSuburb(value))} />
         </div>
 
         <div className="fd-filter-row">
@@ -186,7 +183,11 @@ export function LiveFindPage() {
                         {venue.stampsRequired} stamps for {venue.rewardDescription}
                       </p>
                       {venue.hasMemberOffer && <Badge tone="accent">Member offer</Badge>}
-                      <Button variant="secondary" href={`/r/${venue.slug}`} className="fd-card-button">
+                      <Button
+                        variant="secondary"
+                        href={`/r/${venue.slug}`}
+                        className="fd-card-button"
+                      >
                         View restaurant
                         <ArrowRight size={16} aria-hidden="true" />
                       </Button>

@@ -157,9 +157,8 @@ function DemoCustomerProfile() {
       </section>
       <section className="builder-panel">
         <h2>Contact</h2>
-        <p>
+        <p className="contact-line">
           {phone ? <strong>{phone}</strong> : <span>{maskedPhone}</span>}
-          {" "}
           <button
             className="builder-secondary"
             onClick={() => {
@@ -179,13 +178,13 @@ function DemoCustomerProfile() {
         <p className="demo-data-note">
           Revealing a number is written to the activity log, so every look is traceable.
         </p>
+        {birthday && (
+          <p className="guest-birthday-line">
+            Birthday: <strong>{birthdayLabel(birthday)}</strong>
+            <small> (day and month only, shared by the guest)</small>
+          </p>
+        )}
       </section>
-      {birthday && (
-        <p className="guest-birthday-line">
-          Birthday: <strong>{birthdayLabel(birthday)}</strong>
-          <small> · day and month only, shared by the guest</small>
-        </p>
-      )}
       {know.ok && (
         <section className="builder-panel know-guest">
           <h2>Know your guest</h2>

@@ -25,7 +25,7 @@ type State = {
 };
 
 /** Live owner card: the checklist, Publish, Unpublish and the listing toggle. */
-export function LivePublishCard() {
+export function LivePublishCard({ hideSteps = false }: { hideSteps?: boolean } = {}) {
   const [state, setState] = useState<State | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState("");
@@ -87,7 +87,8 @@ export function LivePublishCard() {
         <p>Your restaurant is private (draft) until you publish it. Guests cannot find it yet.</p>
       )}
 
-      {!isLive && (
+      {!isLive && hideSteps && reason && <p className="demo-data-note">{reason}</p>}
+      {!isLive && !hideSteps && (
         <>
           <p className="demo-data-note">Finish these steps, then publish.</p>
           <ul>

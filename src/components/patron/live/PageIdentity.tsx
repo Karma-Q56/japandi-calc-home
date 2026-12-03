@@ -1,7 +1,7 @@
 import { PAGE_DAYS, fullWeek } from "@/lib/live-page";
 
 /**
- * The top of a live public page: logo, name, line under the name, story, address and opening hours.
+ * The top of a live public page: banner picture, logo, name, line under the name, story, address and opening hours.
  * The public page and the "Your page" preview both use it, so the owner sees what guests see.
  */
 export function PageIdentity({
@@ -12,6 +12,7 @@ export function PageIdentity({
   address,
   hours,
   logoUrl,
+  bannerUrl = null,
 }: {
   name: string;
   suburb: string | null;
@@ -20,10 +21,17 @@ export function PageIdentity({
   address: string;
   hours: Record<string, unknown> | null | undefined;
   logoUrl: string | null;
+  /** The wide photo at the top of the page, or null for none. */
+  bannerUrl?: string | null;
 }) {
   const week = fullWeek(hours);
   return (
     <>
+      {bannerUrl && (
+        <div className="page-identity-banner">
+          <img src={bannerUrl} alt="" />
+        </div>
+      )}
       <section className="guest-section page-identity" aria-label="About this restaurant">
         {logoUrl && <img className="page-identity-logo" src={logoUrl} alt={`${name} logo`} width={72} height={72} />}
         <h1>{name}</h1>

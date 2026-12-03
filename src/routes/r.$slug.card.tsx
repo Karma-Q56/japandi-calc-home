@@ -14,6 +14,7 @@ import { useDemoState } from "@/data/useDemoState";
 import { requireRole } from "@/data/session";
 import { ThemeProvider } from "@/theme";
 import { LoyaltyCard } from "@/components/patron/LoyaltyCard";
+import { GuestWelcome } from "@/components/patron/GuestWelcome";
 import { BackLink } from "@/components/patron/BackLink";
 import { GuestShell } from "@/components/patron/GuestShell";
 import { PageHeader } from "@/components/patron/dash";
@@ -189,6 +190,13 @@ function GuestCard() {
           total={restaurant.stampsRequired}
           newlyGained={stampsGained}
           footnote={rewardProgress(stampsLeft, restaurant.rewardDescription)}
+        />
+        <GuestWelcome
+          slug={restaurant.slug}
+          firstName={customer.name.trim().split(/\s+/)[0]}
+          stampsRequired={restaurant.stampsRequired}
+          reward={restaurant.rewardDescription.toLowerCase()}
+          messagesHref={`/me/restaurants/${restaurant.slug}#messages`}
         />
         <div className="card-badges">
           <span className={`tier-pill tier-${tier.tier}`}>
@@ -533,6 +541,17 @@ function LiveGuestCard({
         eyebrow="Loyalty card"
         title={card.restaurant.name}
         intro={`${card.membership.stampsCurrent} of ${card.restaurant.stampsRequired} stamps · ${rewardGuestLine({ kind: card.restaurant.rewardKind ?? "free_item", description: card.restaurant.rewardDescription, percentOff: card.restaurant.rewardPercentOff ?? null, amountOffCents: card.restaurant.rewardAmountOffCents ?? null })}`}
+      />
+      <GuestWelcome
+        slug={slug}
+        stampsRequired={card.restaurant.stampsRequired}
+        reward={rewardGuestLine({
+          kind: card.restaurant.rewardKind ?? "free_item",
+          description: card.restaurant.rewardDescription,
+          percentOff: card.restaurant.rewardPercentOff ?? null,
+          amountOffCents: card.restaurant.rewardAmountOffCents ?? null,
+        }).toLowerCase()}
+        messagesHref={`/me/restaurants/${slug}#messages`}
       />
       <section className="gx-panel">
         {available.length > 0 && (

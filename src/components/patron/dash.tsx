@@ -138,9 +138,15 @@ export function EmptyState(props: { title: string; hint?: string; action?: React
 /* -------------------------------------------------------------- form field */
 
 /** Label plus optional helper line, on the shared .builder-field styles. */
-export function FormField(props: { label: string; hint?: string; children: ReactNode }) {
+export function FormField(props: {
+  label: string;
+  hint?: string;
+  /** Take the whole row, for a sentence or more. */
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <label className="builder-field pk-field">
+    <label className={`builder-field pk-field${props.wide ? " is-wide" : ""}`}>
       {props.label}
       {props.children}
       {props.hint ? <Helper>{props.hint}</Helper> : null}

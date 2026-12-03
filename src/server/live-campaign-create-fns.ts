@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { MESSAGE_TOPICS } from "@/config/message-topics";
 
 // Live server functions for creating campaigns (D15).
 // The restaurant comes from the server session, never from the browser.
@@ -16,7 +17,7 @@ const audienceSchema = z.discriminatedUnion("type", [
 
 /** Count the guests an audience reaches, on the server. */
 export const countRecipientsFn = createServerFn({ method: "POST" })
-  .validator(z.object({ audience: audienceSchema }))
+  .validator(z.object({ audience: audienceSchema, topic: z.enum(MESSAGE_TOPICS).optional() }))
   .handler(async ({ data }) => {
     const [{ readViewer }, { countCampaignRecipients }] = await Promise.all([
       import("./auth-viewer"),
@@ -24,7 +25,7 @@ export const countRecipientsFn = createServerFn({ method: "POST" })
     ]);
     const viewer = await readViewer();
     if (!viewer) return { ok: false as const, message: "Sign in again." };
-    return countCampaignRecipients(viewer, data.audience);
+    return countCampaignRecipients(viewer, { ...data.audience, topic: data.topic ?? "promotions" });
   });
 
 /** Create a campaign and reserve its estimated cost. */
@@ -35,6 +36,7 @@ export const createCampaignFn = createServerFn({ method: "POST" })
       body: z.string().max(1000),
       code: z.string().max(20),
       audience: audienceSchema,
+      topic: z.enum(MESSAGE_TOPICS).optional(),
       scheduledAt: z.string().max(40),
       segments: z.number().int().min(0).max(100),
       channel: z.enum(["sms", "push", "both"]).optional(),
@@ -47,5 +49,6 @@ export const createCampaignFn = createServerFn({ method: "POST" })
     ]);
     const viewer = await readViewer();
     if (!viewer) return { ok: false as const, message: "Sign in again." };
-    return createLiveCampaign(viewer, data);
+    const { topic, ...rest } = data;
+    return createLiveCampaign(viewer, { ...rest, audience: { ...data.audience, topic: topic ?? "promotions" } });
   });

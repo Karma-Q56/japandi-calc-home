@@ -1,13 +1,18 @@
 import type { SpinSegment } from "@/data/types";
 
-const WHEEL_COLORS = [
-  "oklch(0.72 0.13 38)",
-  "oklch(0.8 0.1 86)",
-  "oklch(0.72 0.09 148)",
-  "oklch(0.7 0.1 244)",
-  "oklch(0.72 0.1 318)",
-  "oklch(0.82 0.08 52)",
-];
+/**
+ * Slice colours: tomato, lilac and sunny yellow, as in the partner's chosen wheel.
+ * Dark ink reads well on all three.
+ */
+const WHEEL_COLORS = ["#ff6a4d", "#e9d3fb", "#ffd84d"];
+
+/** Each slice's colour. Two slices next to each other, also last and first, never match. */
+function sliceColor(index: number, count: number): string {
+  if (count > 1 && index === count - 1 && index % WHEEL_COLORS.length === 0) {
+    return WHEEL_COLORS[1]!;
+  }
+  return WHEEL_COLORS[index % WHEEL_COLORS.length]!;
+}
 
 export interface WheelArc {
   segment: SpinSegment;
@@ -31,7 +36,7 @@ export function wheelArcs(segments: ReadonlyArray<SpinSegment>): WheelArc[] {
   return usable.map((segment, index) => {
     const start = cursor;
     cursor += (segment.weight / total) * 360;
-    return { segment, start, end: cursor, color: WHEEL_COLORS[index % WHEEL_COLORS.length]! };
+    return { segment, start, end: cursor, color: sliceColor(index, usable.length) };
   });
 }
 

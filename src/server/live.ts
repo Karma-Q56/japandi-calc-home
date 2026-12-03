@@ -72,9 +72,28 @@ function requestIpHash(): string | undefined {
   }
 }
 
-export const getDataModeFn = createServerFn({ method: "GET" }).handler(() => ({
+const dataModeServerFn = createServerFn({ method: "GET" }).handler(() => ({
   mode: getDataMode(),
 }));
+
+type DataModeAnswer = Awaited<ReturnType<typeof dataModeServerFn>>;
+let browserDataMode: Promise<DataModeAnswer> | null = null;
+
+/**
+ * Demo or live. It never changes while the app runs, so the browser asks the server once and
+ * remembers the answer. Before, every page change asked again (two or three trips to the server),
+ * which made switching pages on the hosted copy feel like the click had not worked.
+ */
+export function getDataModeFn(): Promise<DataModeAnswer> {
+  if (typeof window === "undefined") return dataModeServerFn();
+  if (!browserDataMode) {
+    browserDataMode = dataModeServerFn().catch((error: unknown) => {
+      browserDataMode = null;
+      throw error;
+    });
+  }
+  return browserDataMode;
+}
 
 export const getPublicPageFn = createServerFn({ method: "GET" })
   .validator(z.object({ slug: slugSchema }))

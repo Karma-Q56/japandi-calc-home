@@ -104,30 +104,35 @@ function LiveMyCardsPage({ data }: { data: LiveCardsData | null }) {
       {cards.length ? (
         <div className="gx-cards">
           {cards.map((card) => (
-            <a
-              key={card.membershipId}
-              className="restaurant-card"
-              href={`/r/${card.restaurantSlug}/card`}
-            >
-              <span className="restaurant-thumb" aria-hidden>
-                {card.restaurantName.slice(0, 1)}
-              </span>
-              <span className="restaurant-card-body">
-                <strong>{card.restaurantName}</strong>
-                <small>
-                  {card.stampsCurrent} of {card.stampsRequired} stamps for {card.rewardDescription}
-                </small>
-                {card.rewardsReady > 0 && (
-                  <span className="gx-badge">
-                    {card.rewardsReady === 1
-                      ? "1 reward ready"
-                      : `${card.rewardsReady} rewards ready`}
-                  </span>
-                )}
-                <small>{lastVisitLabel(card.lastVisitAt)}</small>
-              </span>
-              <b aria-hidden>›</b>
-            </a>
+            <div className="gx-card-item" key={card.membershipId}>
+              <a className="restaurant-card" href={`/r/${card.restaurantSlug}/card`}>
+                <span className="restaurant-thumb" aria-hidden>
+                  {card.restaurantName.slice(0, 1)}
+                </span>
+                <span className="restaurant-card-body">
+                  <strong>{card.restaurantName}</strong>
+                  <small>
+                    {card.stampsCurrent} of {card.stampsRequired} stamps for{" "}
+                    {card.rewardDescription}
+                  </small>
+                  {card.rewardsReady > 0 && (
+                    <span className="gx-badge">
+                      {card.rewardsReady === 1
+                        ? "1 reward ready"
+                        : `${card.rewardsReady} rewards ready`}
+                    </span>
+                  )}
+                  <small>{lastVisitLabel(card.lastVisitAt)}</small>
+                </span>
+                <b aria-hidden>›</b>
+              </a>
+              <a
+                className="gx-card-messages"
+                href={`/me/restaurants/${card.restaurantSlug}#messages`}
+              >
+                Choose messages from {card.restaurantName}
+              </a>
+            </div>
           ))}
         </div>
       ) : (

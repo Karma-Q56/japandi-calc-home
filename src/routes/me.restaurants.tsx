@@ -12,9 +12,13 @@ import { getDataModeFn } from "@/server/live";
 const RestaurantsWithChildren = withChildren(RestaurantsPage);
 
 export const Route = createFileRoute("/me/restaurants")({
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
     const { mode } = await getDataModeFn();
-    if (mode === "live") throw redirect({ to: "/me" });
+    if (mode === "live") {
+      // Live has no list here (the cards are on /me), but a place's own page below it is real.
+      if (location.pathname.replace(/\/+$/, "") === "/me/restaurants") throw redirect({ to: "/me" });
+      return;
+    }
     if (
       !requireRole("guest")(demoRepo.read().session) ||
       (typeof window !== "undefined" && !demoRepo.read().session.customerId)

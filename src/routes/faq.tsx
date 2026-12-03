@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
+import { Closing, Cta, FaqList, PageHero, SectionHead } from "@/components/patron/site/ui";
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ: questions from diners and restaurants | Patron" },
+      { title: "Questions and answers | Patron" },
       {
         name: "description",
         content:
-          "Answers about loyalty cards, stamps, rewards, spins, SMS consent, pricing and how Patron works for independent restaurants.",
+          "Simple answers about stamp cards, rewards, spins, offers and prices, for guests and restaurant owners.",
       },
     ],
   }),
@@ -19,98 +19,93 @@ export const Route = createFileRoute("/faq")({
 const dinerFaqs: Array<[string, string]> = [
   [
     "Do I need to download an app?",
-    "No. The card opens in your phone's browser from a QR scan, or from a link the restaurant shares. No password, no app store.",
+    "No. The card opens in your phone's web browser. Scan the code or use the link from the restaurant.",
   ],
   [
-    "How do I collect stamps?",
-    "Show your card at the till after a qualifying purchase. Staff scan the code or type your member number. You cannot stamp your own card.",
+    "How do I join?",
+    "Make one free Patron account with your name and phone number. Then join each place with a tap.",
+  ],
+  [
+    "How do I get stamps?",
+    "Show your card at the till after you buy. The staff add the stamp. You cannot stamp your own card.",
   ],
   [
     "How do rewards work?",
-    "Each restaurant sets its own stamp target and reward. When the card is full, the reward is waiting in your card. Show it to staff to redeem.",
+    "Each place picks how many stamps you need and what you get. When your card is full, show it to the staff.",
   ],
   [
-    "Do I have to receive SMS offers?",
-    "No. Consent is per restaurant and can be switched off under Me → Messages without affecting your card, stamps or rewards.",
+    "Do I have to get offers?",
+    "No. You choose for each place. You can switch it off under Me, then Messages. Your card still works.",
   ],
   [
     "What are spins and challenges?",
-    "Some restaurants award a spin for a visit or a milestone, and set visit challenges for bonus stamps. Spins are earned by visiting, never bought.",
+    "Some places give you a spin on a prize wheel, or extra stamps for visiting more. You never pay to spin.",
   ],
 ];
 
 const ownerFaqs: Array<[string, string]> = [
   [
     "Who can stamp a card?",
-    "Only staff at your restaurant, signed in at your till with their own PIN. Cross-venue guest lists stay hidden.",
+    "Only your staff, using your till and their own PIN. Other restaurants cannot see your guests.",
   ],
   [
-    "What does SMS cost?",
-    "Credits are prepaid and separate from your plan, estimated at R0.35 per message. The composer shows the recipient count and cost before you send.",
+    "How much is Patron?",
+    "Plans are R399, R749 and R2,999 a month. Setup is R300 once. Starter and Growth are free for the first 30 days. There is no long contract.",
   ],
   [
-    "Do you message everyone on my list?",
-    "Only guests who agreed to hear from your restaurant. Every message identifies you and includes an opt-out line.",
+    "What does it cost to send messages?",
+    "Phone alerts and email are free. An SMS is R0.45. Growth includes 200 free SMS a month and Done for you includes 600. You see the cost before you send.",
+  ],
+  [
+    "Does everyone on my list get messages?",
+    "No. Only guests who said yes. Each message shows your name and how to stop.",
   ],
   [
     "Can I use my own colours and logo?",
-    "Yes. The card and page use your palette, your logo and your reward wording, with a sensible fallback if you have no photos yet.",
+    "Yes. We make your card design at setup. After that you can change it yourself for free, or ask us for a new design for R250.",
   ],
   [
-    "What does being a founding partner mean?",
-    "Our first three restaurants get a reduced setup fee and a discounted monthly plan for three months, in exchange for honest feedback and, only if they are happy, an approved testimonial.",
+    "What is a founding place?",
+    "Our first three restaurants pay R150 to set up, and a lower monthly price for three months. They tell us what works. We only share their story if they are happy.",
   ],
 ];
-
-function FaqGroup({ title, items }: { title: string; items: Array<[string, string]> }) {
-  return (
-    <section className="section page-width">
-      <div className="center-heading">
-        <span className="eyebrow">
-          <span className="eyebrow-line" /> FAQ
-        </span>
-        <h2 className="section-heading">{title}</h2>
-      </div>
-      <div className="faq-list">
-        {items.map(([question, answer]) => (
-          <details key={question}>
-            <summary>{question}</summary>
-            <p>{answer}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 function Faq() {
   return (
     <MarketingShell>
-      <section className="marketing-page-hero page-width">
-        <span className="eyebrow">
-          <span className="eyebrow-line" /> FAQ
-        </span>
-        <h1>
-          Good questions. <span className="editorial">Straight answers.</span>
-        </h1>
-        <p>
-          The things diners and restaurant owners ask us most. If yours is not here, message us and
-          we will answer it plainly.
-        </p>
-      </section>
+      <PageHero
+        tone="mint"
+        title="Ask away. We keep it simple."
+        text="The things people ask us. If yours is not here, send us a message."
+        actions={
+          <>
+            <Cta href="#guests">I eat out</Cta>
+            <Cta href="#restaurants" tone="line">
+              I run a place
+            </Cta>
+          </>
+        }
+      />
 
-      <FaqGroup title="For diners" items={dinerFaqs} />
-      <FaqGroup title="For restaurants" items={ownerFaqs} />
-
-      <section className="diners-cta page-width">
-        <div>
-          <h2>Still wondering?</h2>
-          <p>Book a short visit and we will walk you through it on your counter.</p>
+      <section className="mk-section" id="guests">
+        <div className="mk-wrap mk-faq-grid">
+          <SectionHead title="For guests" />
+          <FaqList items={dinerFaqs} />
         </div>
-        <a className="builder-primary" href="/contact">
-          Talk to us <ArrowRight size={16} />
-        </a>
       </section>
+
+      <section className="mk-section" id="restaurants">
+        <div className="mk-wrap mk-faq-grid">
+          <SectionHead title="For restaurants" />
+          <FaqList items={ownerFaqs} />
+        </div>
+      </section>
+
+      <Closing
+        title="Still unsure?"
+        text="Book a short visit. We will show you at your counter."
+        actions={<Cta href="/contact">Talk to us</Cta>}
+      />
     </MarketingShell>
   );
 }

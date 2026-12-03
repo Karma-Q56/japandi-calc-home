@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, Loader2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { whatsappLink } from "@/lib/patron";
+import { plans, whatsappLink } from "@/lib/patron";
 import { api } from "@/api";
 import { getDataModeFn, submitLeadFn } from "@/server/live";
 import type { LeadKind } from "@/data/types";
@@ -13,9 +13,9 @@ const MAX_MESSAGE = 1000;
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const KINDS: { value: LeadKind; label: string; hint: string }[] = [
-  { value: "owner", label: "I own or manage a place", hint: "Ask about Patron for your restaurant." },
-  { value: "diner", label: "I eat out", hint: "Ask for a favourite place to join Patron." },
-  { value: "other", label: "Something else", hint: "Suppliers, partners or a general question." },
+  { value: "owner", label: "I own or manage a place", hint: "Ask about Patron for your place." },
+  { value: "diner", label: "I eat out", hint: "Ask us to add a place you love." },
+  { value: "other", label: "Something else", hint: "Any other question." },
 ];
 
 /** The restaurant path: five short steps, so nobody faces one long form. */
@@ -38,10 +38,17 @@ const OWNER_REQUIRED: Array<Array<{ name: string; label: string }>> = [
 export function LeadForm({
   initialKind = "owner",
   initialQuietDay,
+  initialPlan,
+  asTitle,
 }: {
   initialKind?: LeadKind;
   initialQuietDay?: string | undefined;
+  /** Set when someone came from a plan button. */
+  initialPlan?: string | undefined;
+  /** The form is the whole page, so its heading is the page title. */
+  asTitle?: boolean;
 }) {
+  const Title = asTitle ? "h1" : "h2";
   const storedQuietDay = useQuietDay();
   const quietDay = initialQuietDay ?? storedQuietDay;
   const [status, setStatus] = useState<Status>("idle");
@@ -188,14 +195,15 @@ export function LeadForm({
             <span className="eyebrow-line" />
             {kind === "diner" ? "Ask for a place" : "Talk to us"}
           </div>
-          <h2 className="section-heading">
-            Let’s make you a
-            <br />
-            <span className="editorial">neighbourhood favourite.</span>
-          </h2>
+          <Title className="section-heading">
+            {kind === "diner" ? "Which place do you love?" : "Let’s fill your tables."}
+          </Title>
           <p>
             {kind === "diner"
-              ? "Tell us which place deserves a loyalty card. We count every ask and talk to the places guests mention most."                  : "Tell us a little about your place and your regulars. We’ll talk through the card, the list and your quiet days, then you decide."}
+              ? "Tell us which place should have a stamp card. We count every ask."
+              : kind === "owner"
+                ? "Five short steps. A real person replies within one working day. You do not have to sign anything."
+                : "Send us a note. A real person replies within one working day."}
           </p>
         </div>
         <div className="lead-card">
@@ -208,7 +216,7 @@ export function LeadForm({
                   Your reference is <strong>{reference}</strong>. Keep it if you need to follow up.
                 </p>
               ) : (
-                <p>We have your enquiry.</p>
+                <p>We got your message.</p>
               )}
               <p>
                 {kind === "diner"
@@ -314,10 +322,14 @@ export function LeadForm({
                   <div className="lead-step" hidden={step !== 2}>
                     <label>
                       Which plan interests you?
-                      <select name="plan_interest" defaultValue="Not sure yet">
-                        <option>Starter</option>
-                        <option>Growth</option>
-                        <option>Pro</option>
+                      <select
+                        key={initialPlan}
+                        name="plan_interest"
+                        defaultValue={initialPlan ?? "Not sure yet"}
+                      >
+                        {plans.map((plan) => (
+                          <option key={plan.name}>{plan.name}</option>
+                        ))}
                         <option>Not sure yet</option>
                       </select>
                     </label>
@@ -532,7 +544,7 @@ export function LeadForm({
                     </>
                   ) : (
                     <>
-                      {kind === "diner" ? "Send my ask" : "Send my note"} <ArrowUpRight />
+                      {kind === "diner" ? "Send my ask" : "Send my message"} <ArrowUpRight />
                     </>
                   )}
                 </Button>

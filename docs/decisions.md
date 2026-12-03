@@ -679,3 +679,123 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Demo billing uses fixed examples.** `DemoBilling.tsx` shows fixed values from `planBilling`; demo plan `managed` maps to Growth, `partner` to Pro, and anything else to Starter.
 - **Operator buttons need a reason.** "Mark monthly payment missed" and "Mark monthly payment received" both need a reason of at least 3 characters, and both go through `operator_set_subscription_state`.
 - **Monthly notice format is unverified.** Whether a monthly notice reuses the same `m_payment_id`, and what the `token` looks like, must be checked in the PayFast sandbox before launch.
+
+## Public website redesign (29 November 2026)
+- **Asked for by the founder.** A new look for the main public pages only. Admin, owner, staff and guest dashboards keep the old look.
+- **Own style sheet.** Website styles live in `src/marketing.css`. Every rule uses `.mk` (set by `MarketingShell`) or an `mk-` class name. Dashboard styles are not changed.
+- **Very simple words.** Page copy, plan descriptions and help answers were rewritten. Prices, consent wording and legal pages are unchanged.
+- **Examples are labelled.** Sample names, cards and numbers on the website say they are examples.
+- **Repeated sections removed.** The business page lost its menu and screens block, and the home page links to Find a place instead of showing a demo venue list.
+- **Ask for a place.** On the live site `/suggest` goes to the contact form, because only the demo can save that page.
+
+## Looking at the site on Vercel (29 November 2026)
+- **Why it showed nothing.** The app is built for Cloudflare. Vercel built it without errors but had no page to serve.
+- **View-only copy.** When `VERCEL` is set at build time, the app is built with Nitro (`nitro` 3.0.261103-rc, a release candidate). Cloudflare builds are unchanged.
+- **Sample data only.** On Vercel the app always runs in demo mode and removes the database address, because the address Vercel holds belongs to the database owner and would skip row security. Forms there save nothing.
+- **Not a live host.** To use Vercel as the live host later, this lock and the database login must be changed on purpose first.
+
+## Website prices and comparison post (29 November 2026)
+- **New prices on the website.** Starter R399, Growth R749, Done for you R2,999 a month, setup R300 once, SMS R0.45, new card design R250. First three restaurants: R150 setup, then R299, R559 and R2,249 for three months.
+- **30 day free trial.** Starter and Growth only. Setup is still charged and free SMS start with the first paid month.
+- **One price list.** Website wording and numbers live in `src/data/pricing.ts`. `src/config/plans.ts` keeps only the app's billing amounts, which are unchanged.
+- **Ahead of the app.** The founder chose to describe features that are not built yet, because nothing is published. They are listed in `docs/later.md`.
+- **Comparison post.** Facts about other companies come from their own websites, read on 29 November 2026. It keeps the draft banner until the founder approves it.
+- **Phone price table.** All three plans fit side by side on a phone, so nothing has to be swiped.
+
+
+## Website version 4: calm and easy to read (29 November 2026)
+- **Own branch.** `claude/website-v4`, built on top of `claude/fix-regressions`. Only the public website changed. Admin, guest, staff and owner screens look as before.
+- **Easy to read.** One typeface made for reading (Atkinson Hyperlegible Next), large text on every public page, one accent colour and thin lines.
+- **Calm.** Nothing moves on its own. The scrolling word band and scroll effects of version 2 are not used. The spin wheel only turns when pressed.
+- **Everything is listed.** The restaurant page groups every feature and labels the plan it starts on. The list lives in `src/data/pricing.ts` next to the plans.
+
+## Website version 4, second pass: warm and friendly (29 November 2026)
+
+- **Why.** The founder found the first version 4 too clean, dull and made for companies. He wants clean, but warm, welcoming and appealing to guests, not only to owners. This replaces the one colour and thin lines choice above. The first pass is commit 07f8f6f.
+- **Guests first.** The home page speaks to guests and gives owners their own button and section.
+- **One thing to remember.** A stamp card on the first screen that visitors can tap. Its stamps are food drawings.
+- **Own artwork.** The food drawings are made in code (`src/components/patron/site/art.tsx`). No outside pictures or new packages.
+- **Look.** Sunny yellow, tomato red, plum, with soft pink, green and lilac. Bricolage Grotesque for headlines, Atkinson Hyperlegible Next for reading. Round buttons, ticket shapes and a shop awning edge.
+- **Still calm.** Nothing moves on its own. A stamp lands only when someone presses the button. Reduced motion turns movement off.
+- **Find.** `/find?type=cafe` (also bakery, restaurant, takeaway) opens Find with that kind already picked.
+- **Examples are labelled.** The treat tickets and the play card say they are examples.
+
+## Website version 4, third pass: partner feedback (29 November 2026)
+
+- **Phones look real.** The phone pictures now have a metal edge, side buttons, a camera cutout, a status bar and screens laid out like real apps (camera scanning the sign, the guest app, a text message, the till, the offer screen).
+- **Richer drawings.** The food drawings have shading, shine and thin soft outlines instead of thick flat outlines, so they look less like clip art. Still our own drawings in code.
+- **List icons.** Icons sit on small glossy tiles in the site colours. Plain ticks sit on white tiles.
+- **Footer and form from version 2.** The big "patron." word, rounded footer, and the Talk to us form as a white card on a coloured panel came back from version 2, in version 4 colours.
+- **Login is narrow.** Log in, sign up and password pages use one card at most 540px wide.
+- **Dashboard test.** Only the owner home screen (`/app`) uses the new look (`src/owner-home.css`, class `ox-fresh`). Every other owner screen is unchanged until the founders decide.
+
+## One theme for the whole program (30 November 2026)
+
+- **Why.** Karma asked that everything an owner or guest can see looks like part of the same program as the website, live and demo.
+- **How.** `src/theme.css` is loaded last and sets the website's colours, fonts and shadows for every app screen: owner dashboard, guest card pages, the staff till and Patron's own console. Every owner screen now uses the plum side menu and white cards from `src/owner-home.css` (class `ox-fresh`).
+- **Restaurants keep their own colours.** A place's card and public page colours from the theme editor are not changed.
+- **Notice pages.** Page not found, error, offline, maintenance and expired link or session pages share one friendly card (`src/components/patron/NoticePage.tsx`). Their words are unchanged.
+- **Branches screen.** The list and the add form now sit in cards. Words unchanged, except the empty state now says the form is below.
+- **Top menu.** The website's top menu is the floating rounded bar from versions 2 and 3, in version 4 colours, at Karma's request.
+
+## Spin wheel look (30 November 2026)
+
+- **Why.** Karma's partner picked a wheel style: bright slices, a white rim with small studs, a white centre and a black pin pointer.
+- **How.** The shared wheel drawing (`src/components/patron/SpinWheelSvg.tsx`) has tomato, lilac and sunny yellow slices that never repeat side by side, a white rim with grey studs at each slice edge, a grey outer edge, a white centre and a black pin pointer at the top. Colours are in `src/lib/wheel.ts`.
+- **One wheel everywhere.** The website's play wheel now uses the same drawing as the guest card and the owner's test wheel, so they always match. On the website the prize list under the wheel is hidden; the result line says what was won.
+
+## Guests choose their messages per place, kind and channel (30 November 2026)
+
+- **Why.** Karma asked that guests do not have to switch off all SMS or all push. A guest can say no to specials by SMS but yes by email, or yes to challenges by push.
+- **How.** Each restaurant a guest joined has a "Your messages" box on its page in the guest area (`/me/restaurants/<place>#messages`). SMS and push can be switched on or off for that place. Under that, each kind of message (Specials, Offers, Challenges, Rewards, News) has a tick for SMS, push and email. Everything is ticked until the guest unticks it.
+- **Stored.** Only the "no" answers are kept (`message_choice`, migration 0043). Owners pick the kind when they write a campaign. Old campaigns count as Offers.
+- **Sending.** Who a campaign reaches (`campaign_audience_ids`) and the text sent when a push fails (`queue_sms_fallback`) now skip guests who said no to that kind on that channel. A STOP or a withdrawn SMS yes still stops every SMS.
+- **Settings page.** The guest settings page now lists each place with a link to its messages box.
+
+## Your page and card design are split (30 November 2026)
+
+- **Your page** has everything guests see on the public page: the banner picture, the line under the name, the story, the area, the address and the opening hours. Live owners save a banner picture straight away (migration 0044, `restaurant_banner`, served at `/r/<place>/banner`). In the demo it is part of the draft and goes live on Publish.
+- **Card design** has only the card: colours, stamps, the logo, the logo as stamps and fonts. Patron's own console still has everything in one place.
+- **Banner size.** The browser shrinks the photo to at most 1600 pixels and saves WebP (or JPEG where WebP is not available), at most 1 MB. The server checks the file type by its first bytes.
+
+## QR sign words (30 November 2026)
+
+- Owners can change the big line, the small line and the bottom note on their QR signs. Empty boxes use our words. The words are kept on that device (not in the database yet) and go on the preview, the print and the PDF.
+- Live owners now get the same printable signs as the demo, under the join link.
+
+## Public page menu on phones (30 November 2026)
+
+- Each part of the menu (for example Coffee, From the oven) sits in its own white box. On a phone, guests pick one part at a time from a row of buttons that stays at the top while they scroll, so the page does not become one long list. On a computer every part shows.
+
+## Owner forms (30 November 2026)
+
+- Opening hours: one tidy row per day with an Open switch and the two times side by side. The "Closed that day" button is gone; switch it off instead.
+- Loyalty fold-outs have a clear arrow. Labels, hints and on/off switches use larger text. Yes-or-no questions sit in a soft box.
+- Picture uploads are large dashed boxes with an icon, so they look like something to press. Drop-down lists use the program's own look everywhere.
+- The guest pop-up on the Guests list is a proper card with the guest's numbers, how to reach them and a button to open the full profile.
+- Demo editors (Your page, Card design, Loyalty) now start from the saved demo data. Before, after a page reload they started from the sample data, so publishing could undo earlier changes.
+
+## One form layout system and faster page changes (30 November 2026)
+
+- **Why.** Karma's screenshots showed boxes of different sizes side by side, labels that pushed boxes out of line, switches mixed in with boxes, plain browser drop-down lists and a pause of about 2 seconds when changing pages.
+- **Form rules** (in `src/theme.css`, "Form layout system"): a label sits above its box and a hint below it; boxes in one row start on the same line even when a label runs onto two lines; numbers and dates get short boxes, sentences wide boxes, paragraphs the whole row; on/off switches always stack in their own list; notes take the whole row. Main buttons are as wide as their words, on the left, and full width on phones. Small row buttons are 44 pixels tall.
+- **Drop-down lists** open as a white rounded list in the program's colours in Chrome and Edge (the browser's own customisable select). Safari and Firefox still show their own list; the closed box looks the same everywhere.
+- **Your page words**: one line for the line under the name, the story across the whole row, then neighbourhood, kind of place and address in one row.
+- **Prizes on the wheel** have one header row and one card per prize. **Menu items** show the price on its own and icon buttons. **Saved lists**, **team**, **guest profile** and **billing** rows use the same readable sizes.
+- **Page changes.** Every page used to ask the server "demo or live?" two or three times before showing anything. The browser now asks once and remembers. A thin bar at the top shows while a page loads, so a click is answered straight away.
+
+## Onboarding for owners and guests (1 December 2026)
+
+- **What the research says** (Nielsen Norman Group on onboarding and tutorials, ProductLed on SaaS onboarding): slideshows and tours shown at first launch are skipped and forgotten; help works better in the screen where it is needed; keep it short, easy to hide and easy to find again; build a checklist around the first real result and start it with one step already done; ask only for what is needed to start.
+- **Owners.** The home screen shows "Get your first guest stamped": seven steps that tick themselves from real data (restaurant made, menu, team, page, publish, QR sign up, first stamp). One next step is shown big with one button, a bar shows progress, and "Hide for now" shrinks it to one line that can be opened again. When everything is done it says "You are all set" once. Brand new owners see "Welcome to Patron." instead of "Welcome back". The restaurant setup form asks four things on one screen. The publish box no longer repeats the steps while the list is showing.
+- **Guests (light).** The first time a guest opens a card, a short box under the card says how it works in three lines (show the card at the till, how many stamps for which reward, choose your messages) and "Got it". After that only a small "How your card works" link stays.
+- No pop-ups, no tours, no database change. The hide choices are kept on the device.
+
+## Deploying the live app from GitHub (3 December 2026)
+
+- Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.
+- It runs from main only, builds with the production settings (`CLOUDFLARE_ENV=production`) and deploys the Worker `patron-production`.
+- The first run makes the secrets nobody needs to see (login secret, PIN pepper, scan secret, cron and webhook secrets) and gives the restricted `app_user` a new random database password. They live only in Cloudflare. Later runs keep them, because changing the PIN pepper would break every staff PIN.
+- Keys from outside services (push, PayFast, BulkSMS, email, Google) are copied from GitHub secrets on every run, when they are set.
+- Until there is a domain the app runs on the free workers.dev address. Running the button with the new address in the box switches it over.
+- The plain settings `DATA_MODE=live` and `APP_ENV=production` are in `wrangler.jsonc`.

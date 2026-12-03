@@ -1,4 +1,5 @@
 import { safely } from "@/lib/server-call";
+import { FilePicker } from "@/components/patron/FilePicker";
 import { useState } from "react";
 import { ConfirmDialog, FormField, Helper } from "@/components/patron/dash";
 import { updateLoyaltySettingsFn } from "@/server/live";
@@ -82,14 +83,13 @@ function LogoPanel({ initialVersion }: { initialVersion: number | null }) {
           />
         </div>
       )}
-      <FormField label={version === null ? "Choose a logo" : "Choose a new logo to replace it"}>
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/svg+xml"
-          disabled={logoBusy}
-          onChange={(event) => upload(event.target.files?.[0])}
-        />
-      </FormField>
+      <FilePicker
+        label={version === null ? "Choose a logo" : "Choose a new logo to replace it"}
+        hint="PNG, JPG or SVG, up to 300 KB"
+        accept="image/png,image/jpeg,image/svg+xml"
+        disabled={logoBusy}
+        onFiles={(files) => upload(files[0])}
+      />
       {logoNotice && (
         <p className="builder-hint" role="status">
           {logoNotice}

@@ -153,67 +153,20 @@ export function BranchesView({
         title="Your branches"
         intro="One main branch is always on. Your plan sets how many branches can be on at once."
       />
-      <p>
-        {activeCount} of {maxBranches} branches on in your plan ({demoPlan}).
-      </p>
-      <form onSubmit={save} aria-label={editingId ? "Edit branch" : "Add a branch"}>
-        <FormField label="Branch name">
-          <input
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            maxLength={200}
-          />
-        </FormField>
-        <FormField label="Street address">
-          <input
-            value={form.address}
-            onChange={(e) => setForm({ ...form, address: e.target.value })}
-            maxLength={400}
-          />
-        </FormField>
-        <FormField label="Suburb">
-          <input
-            value={form.suburb}
-            onChange={(e) => setForm({ ...form, suburb: e.target.value })}
-            maxLength={200}
-          />
-        </FormField>
-        <FormField label="City">
-          <input
-            value={form.city}
-            onChange={(e) => setForm({ ...form, city: e.target.value })}
-            maxLength={200}
-          />
-        </FormField>
-        <button className="builder-primary" type="submit" disabled={busy || (!editingId && atLimit)}>
-          {editingId ? "Save branch" : "Add branch"}
-        </button>
-        {editingId ? (
-          <button className="row-action"
-            type="button"
-            onClick={() => {
-              setEditingId(null);
-              setForm(EMPTY_FORM);
-            }}
-          >
-            Cancel
-          </button>
-        ) : null}
-      </form>
-      {!editingId && atLimit ? (
-        <p role="note">
-          Your plan includes {maxBranches} branch{maxBranches === 1 ? "" : "es"}. Turn one off first, or ask Patron to change your plan.
+      <section className="builder-panel">
+        <h2>All branches</h2>
+        <p className="demo-data-note">
+          {activeCount} of {maxBranches} branches on in your plan ({demoPlan}).
         </p>
-      ) : null}
-      {message ? <p role="status">{message}</p> : null}
       {rows.length === 0 ? (
         <EmptyState
           title="No branches yet"
-          hint="Add your first branch above. It becomes the main branch."
+          hint="Add your first branch below. It becomes the main branch."
         />
       ) : (
-        <table>
-          <caption>Your branches</caption>
+        <div className="branch-table-wrap">
+        <table className="branch-table">
+          <caption className="sr-only">Your branches</caption>
           <thead>
             <tr>
               <th scope="col">Branch</th>
@@ -261,7 +214,64 @@ export function BranchesView({
             ))}
           </tbody>
         </table>
+        </div>
       )}
+      </section>
+      <section className="builder-panel">
+        <h2>{editingId ? "Edit branch" : "Add a branch"}</h2>
+      <form className="branch-form" onSubmit={save} aria-label={editingId ? "Edit branch" : "Add a branch"}>
+        <FormField label="Branch name">
+          <input
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            maxLength={200}
+          />
+        </FormField>
+        <FormField label="Street address">
+          <input
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+            maxLength={400}
+          />
+        </FormField>
+        <FormField label="Suburb">
+          <input
+            value={form.suburb}
+            onChange={(e) => setForm({ ...form, suburb: e.target.value })}
+            maxLength={200}
+          />
+        </FormField>
+        <FormField label="City">
+          <input
+            value={form.city}
+            onChange={(e) => setForm({ ...form, city: e.target.value })}
+            maxLength={200}
+          />
+        </FormField>
+        <div className="branch-form-actions">
+        <button className="builder-primary" type="submit" disabled={busy || (!editingId && atLimit)}>
+          {editingId ? "Save branch" : "Add branch"}
+        </button>
+        {editingId ? (
+          <button className="row-action"
+            type="button"
+            onClick={() => {
+              setEditingId(null);
+              setForm(EMPTY_FORM);
+            }}
+          >
+            Cancel
+          </button>
+        ) : null}
+        </div>
+      </form>
+      {!editingId && atLimit ? (
+        <p role="note">
+          Your plan includes {maxBranches} branch{maxBranches === 1 ? "" : "es"}. Turn one off first, or ask Patron to change your plan.
+        </p>
+      ) : null}
+      {message ? <p role="status">{message}</p> : null}
+      </section>
     </main>
   );
 }

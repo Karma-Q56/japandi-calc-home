@@ -19,7 +19,7 @@ import { oddsInWords, weightWarning } from "@/lib/wheel";
 import { MISS_YOU_COOLDOWN_DAYS, MISS_YOU_MAX_AFTER_DAYS, MISS_YOU_MIN_AFTER_DAYS } from "@/domain/presets";
 import { WEEKDAYS } from "@/domain/tools";
 import type { SpinConfig, SpinMode, SpinSegment } from "@/data/types";
-import { useDemoState } from "@/data/useDemoState";
+import { useDemoReady, useDemoState } from "@/data/useDemoState";
 import { getDataModeFn, getLoyaltySettingsFn } from "@/server/live";
 import { getGuestTiersFn, getLoyaltyToolsFn } from "@/server/live-tools-fns";
 import { getOwnerPageFn } from "@/server/live-page-fns";
@@ -75,6 +75,7 @@ function blankSegment(): SpinSegment {
 
 function Loyalty() {
   const data = Route.useLoaderData();
+  const ready = useDemoReady();
   if (data.mode === "live") {
     return (
       <LiveLoyalty
@@ -86,7 +87,7 @@ function Loyalty() {
       />
     );
   }
-  return <DemoLoyalty />;
+  return <DemoLoyalty key={ready ? "stored" : "first"} />;
 }
 
 function DemoLoyalty() {
@@ -942,16 +943,27 @@ function DemoLoyalty() {
           )}
           <div className="spin-segments">
             <h3>Prizes on the wheel</h3>
+            <div className="spin-segment-head" aria-hidden="true">
+              <span>Prize</span>
+              <span>Chance</span>
+              <span>Worth (R)</span>
+              <span>Bonus stamps</span>
+              <span>Most a day</span>
+              <span />
+            </div>
             {spin.segments.map((segment) => (
               <div className="spin-segment-row" key={segment.id}>
-                <input
-                  value={segment.label}
-                  placeholder="Prize"
-                  aria-label="Prize label"
-                  onChange={(event) => setSegment(segment.id, { label: event.target.value })}
-                />
                 <label>
-                  Chance
+                  <span className="spin-col-name">Prize</span>
+                  <input
+                    value={segment.label}
+                    placeholder="Prize"
+                    aria-label="Prize label"
+                    onChange={(event) => setSegment(segment.id, { label: event.target.value })}
+                  />
+                </label>
+                <label>
+                  <span className="spin-col-name">Chance</span>
                   <input
                     type="number"
                     min={0}
@@ -963,7 +975,7 @@ function DemoLoyalty() {
                   <small className="spin-odds">{oddsInWords(segment.weight, spin.segments)}</small>
                 </label>
                 <label>
-                  Value R
+                  <span className="spin-col-name">Worth (R)</span>
                   <input
                     type="number"
                     min={0}
@@ -977,7 +989,7 @@ function DemoLoyalty() {
                   />
                 </label>
                 <label>
-                  Bonus stamps
+                  <span className="spin-col-name">Bonus stamps</span>
                   <input
                     type="number"
                     min={0}
@@ -993,7 +1005,7 @@ function DemoLoyalty() {
                   />
                 </label>
                 <label>
-                  Most per day
+                  <span className="spin-col-name">Most a day</span>
                   <input
                     type="number"
                     min={0}

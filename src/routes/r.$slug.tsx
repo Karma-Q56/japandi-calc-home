@@ -10,9 +10,9 @@ import { ThemeProvider } from "@/theme";
 import { withChildren } from "@/lib/nested";
 import type { VenueSection } from "@/components/patron/PublicTemplates";
 import { VenuePage } from "@/components/patron/VenuePage";
-import { formatRand } from "@/lib/money";
 import { BackLink } from "@/components/patron/BackLink";
 import { PageIdentity } from "@/components/patron/live/PageIdentity";
+import { VenueMenu } from "@/components/patron/VenueMenu";
 import { DEFAULT_THEME } from "@/lib/live-page";
 import type { Theme } from "@/data/types";
 
@@ -148,6 +148,9 @@ function LivePublicPage({ page, slug }: { page: PublicPage; slug: string }) {
         address={page.address ?? ""}
         hours={page.hours}
         logoUrl={typeof theme.logo === "string" && theme.logo.startsWith("/r/") ? theme.logo : null}
+        bannerUrl={
+          typeof theme.coverPhoto === "string" && theme.coverPhoto.startsWith("/r/") ? theme.coverPhoto : null
+        }
       />
       <section className="guest-section">
         <h2>
@@ -171,21 +174,18 @@ function LivePublicPage({ page, slug }: { page: PublicPage; slug: string }) {
           </ul>
         </section>
       ) : null}
-      {[...sections.values()].map((group) => (
-        <section className="guest-section" key={group.name}>
-          <h2>{group.name}</h2>
-          <ul>
-            {group.items.map((item) => (
-              <li key={item.id}>
-                {item.name}
-                {item.priceCents != null && item.priceCents > 0
-                  ? ` · ${formatRand(item.priceCents)}`
-                  : ""}
-              </li>
-            ))}
-          </ul>
+      {sections.size > 0 && (
+        <section className="guest-section" aria-label="Menu">
+          <h2>Menu</h2>
+          <VenueMenu
+            sections={[...sections.entries()].map(([id, group]) => ({
+              id,
+              name: group.name,
+              items: group.items,
+            }))}
+          />
         </section>
-      ))}
+      )}
       {page.specials.length > 0 && (
         <section className="guest-section">
           <h2>Specials</h2>

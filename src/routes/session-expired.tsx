@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { NoticePage } from "@/components/patron/NoticePage";
+import { CoffeeArt } from "@/components/patron/site/art";
 
 export const Route = createFileRoute("/session-expired")({
   component: SessionExpired,
@@ -6,16 +8,10 @@ export const Route = createFileRoute("/session-expired")({
 
 function SessionExpired() {
   return (
-    <main className="demo-hub page-width">
-      <p className="eyebrow">
-        <span className="eyebrow-line" />
-        System
-      </p>
-      <h1>This demo session expired.</h1>
-      <p className="demo-intro">Pick your demo person again from the hub to continue.</p>
-      <p>
-        <a href="/">Back to Patron</a>
-      </p>
-    </main>
+    <NoticePage
+      title="This demo session expired."
+      text="Pick your demo person again from the hub to continue."
+      art={<CoffeeArt />}
+    />
   );
 }

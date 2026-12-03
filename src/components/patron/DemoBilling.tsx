@@ -34,20 +34,20 @@ export function DemoBilling() {
         <StatCard label="Locations used" value={`1 of ${limits.maxLocations}`} />
       </StatGrid>
 
-      <section>
+      <section className="builder-panel">
         <h2>Monthly payment</h2>
         <p>{`Active. Next payment due ${nextDue}.`}</p>
         <p>{FAILED_PAYMENT_RULES}</p>
       </section>
 
-      <section>
+      <section className="builder-panel">
         <h2>Top up credit</h2>
         <Link to="/app/credit" className="builder-primary">
           Top up credit
         </Link>
       </section>
 
-      <section>
+      <section className="builder-panel">
         <h2>Invoices</h2>
         <EmptyState title="No invoices" hint="Invoices appear here when Patron sends you one." />
       </section>

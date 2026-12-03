@@ -1,128 +1,206 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Check } from "lucide-react";
+import { Check, Mail, MessageSquare, Smartphone } from "lucide-react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
 import { QuietDay } from "@/components/patron/QuietDay";
 import { Planner } from "@/components/patron/Planner";
+import { Cta, FaqList, PageHero, PriceCards, SectionHead } from "@/components/patron/site/ui";
+import {
+  channels,
+  compareRows,
+  designChoices,
+  designNote,
+  messageRules,
+  moreBranches,
+  priceQuestions,
+  setupIncludes,
+  type CompareCell,
+} from "@/data/pricing";
 import { commercial, plans, rand } from "@/lib/patron";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing: plans for your kind of place | Patron" },
+      { title: "Prices: pick a plan for your place | Patron" },
       {
         name: "description",
         content:
-          "Month-to-month plans for independent restaurants: Starter, Growth and Pro, with a once-off setup and prepaid SMS credits.",
+          "Starter R399, Growth R749 and Done for you R2,999 a month, with R300 once for setup. 30 days free on Starter and Growth.",
       },
     ],
   }),
   component: Pricing,
 });
 
+const channelIcons = [Smartphone, Mail, MessageSquare] as const;
+
+function Cell({ value }: { value: CompareCell }) {
+  if (value === true) {
+    return (
+      <>
+        <Check aria-hidden="true" /> <span className="sr-only">Yes</span>
+      </>
+    );
+  }
+  if (value === false) return <span className="mk-no">No</span>;
+  return <>{value}</>;
+}
+
 function Pricing() {
   return (
     <MarketingShell>
-      <section className="marketing-page-hero page-width">
-        <span className="eyebrow">
-          <span className="eyebrow-line" /> Pricing · Proposed
-        </span>
-        <h1>
-          Plans for your kind of <span className="editorial">place.</span>
-        </h1>
-        <p>
-          Month to month, no long contracts. Start with the card and the list, or hand the campaigns
-          to us. Every plan includes your page, your QR pack and staff training.
-        </p>
+      <PageHero
+        tone="mint"
+        title="Pick how much help you want."
+        text="Try Starter or Growth free for 30 days. Then pay by the month, with no long contract. Your guests pay nothing."
+        actions={
+          <>
+            <Cta href="#plans">See the plans</Cta>
+            <Cta href="/contact" tone="line">
+              Talk to us
+            </Cta>
+          </>
+        }
+      />
+
+      <section className="mk-section" id="plans">
+        <div className="mk-wrap">
+          <PriceCards headingLevel="h2" />
+        </div>
       </section>
 
-      <section className="section page-width">
-        <div className="pricing-grid">
-          {plans.map((plan, index) => (
-            <article className={`price-card ${index === 1 ? "featured" : ""}`} key={plan.name}>
-              {index === 1 && <span className="price-tag">An extra pair of hands</span>}
-              <h2>{plan.name}</h2>
-              <p className="price-description">{plan.description}</p>
-              <div className="price-amount">
-                {rand(plan.min)} to {rand(plan.max)}
-              </div>
-              <span className="price-period">per month · proposed pricing</span>
-              <ul>
-                {plan.features.map((feature) => (
-                  <li key={feature}>
-                    <Check />
-                    {feature}
+      <section className="mk-section" id="compare">
+        <div className="mk-wrap">
+          <SectionHead title="Compare the plans." />
+          <div className="mk-table-wrap" role="region" aria-label="Compare the plans" tabIndex={0}>
+            <table className="mk-table">
+              <thead>
+                <tr>
+                  <th scope="col">What you get</th>
+                  {plans.map((plan) => (
+                    <th scope="col" key={plan.name}>
+                      {plan.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {compareRows.map(([label, ...values]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    {values.map((value, index) => (
+                      <td key={`${label}-${index}`}>
+                        <Cell value={value} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mk-small">{moreBranches}</p>
+        </div>
+      </section>
+
+      <section className="mk-section mk-band" id="setup">
+        <div className="mk-wrap">
+          <div className="mk-duo">
+            <article>
+              <h2>Setup: {rand(commercial.setup)} once.</h2>
+              <ul className="mk-ticks">
+                {setupIncludes.map((item) => (
+                  <li key={item}>
+                    <Check aria-hidden="true" />
+                    {item}
                   </li>
                 ))}
               </ul>
             </article>
-          ))}
-        </div>
-        <div className="pricing-table-wrap">
-          <h2 className="pricing-table-heading">What each plan includes</h2>
-          <table className="pricing-table">
-            <thead>
-              <tr>
-                <th scope="col">Feature</th>
-                {plans.map((plan) => (
-                  <th scope="col" key={plan.name}>
-                    {plan.name}
-                  </th>
+            <article>
+              <h2>Changing your card design.</h2>
+              <p>Your first custom design is free with setup. After that you have two choices:</p>
+              <dl className="mk-choices">
+                {designChoices.map(([title, text]) => (
+                  <div key={title}>
+                    <dt>{title}</dt>
+                    <dd>{text}</dd>
+                  </div>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["Digital stamp card, QR and page", true, true, true],
-                ["Guest list and results", true, true, true],
-                ["SMS offers you send yourself", true, true, true],
-                ["Campaigns done for you", "Not included", "4 a month", "Weekly"],
-                ["Birthday offers", "Not included", "Not included", true],
-                ["Monthly results report", "Not included", true, true],
-                ["Support", "Email", "Email and WhatsApp", "Priority, hands-on"],
-                ["Staff training", true, true, true],
-              ].map(([label, ...values]) => (
-                <tr key={String(label)}>
-                  <th scope="row">{label}</th>
-                  {values.map((value, index) => (
-                    <td key={`${String(label)}-${index}`}>
-                      {value === true ? (
-                        <>
-                          <Check aria-hidden="true" /> <span className="sr-only">Included</span>
-                        </>
-                      ) : (
-                        String(value)
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+              </dl>
+              <p>{designNote}</p>
+            </article>
+          </div>
         </div>
-        <div className="pricing-notes">
-          <p>
-            Once-off setup: {rand(commercial.setupMin)} to {rand(commercial.setupMax)}. Includes
-            your page, QR cards, staff training and your first campaign.
-          </p>
-          <p>
-            SMS credits are prepaid and separate, estimated at R{commercial.smsEstimate.toFixed(2)}{" "}
-            per message. You see the cost before sending, so there are no surprise SMS bills.
-          </p>
-          <p>
-            Founding partners, our first {commercial.foundingSpots} restaurants, receive a reduced
-            setup fee and a discounted monthly plan for {commercial.discountMonths} months.
-          </p>
+      </section>
+
+      <section className="mk-section" id="messages">
+        <div className="mk-wrap">
+          <SectionHead title="How messages work." text="Three ways to reach your guests." />
+          <div className="mk-cards">
+            {channels.map((channel, index) => {
+              const Icon = channelIcons[index]!;
+              return (
+                <article className="mk-box" key={channel.name}>
+                  <Icon aria-hidden="true" />
+                  <h3>
+                    {channel.name}: {channel.price}
+                  </h3>
+                  <p>{channel.note}</p>
+                </article>
+              );
+            })}
+          </div>
+          <ul className="mk-ticks mk-rules">
+            {messageRules.map((rule) => (
+              <li key={rule}>
+                <Check aria-hidden="true" />
+                {rule}
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="page-cta-row">
-          <a className="builder-primary" href="/contact">
-            Talk to us <ArrowRight size={16} />
-          </a>
-          <a className="text-link" href="/how-it-works">
-            How it works
-          </a>
-          <a className="text-link" href="/blog">
-            Notes on loyalty
-          </a>
+      </section>
+
+      <section className="mk-section mk-band" id="founding">
+        <div className="mk-wrap">
+          <SectionHead
+            title={`Our first ${commercial.foundingSpots} restaurants.`}
+            text={`Setup for ${rand(commercial.foundingSetup)}. Then these prices for your first ${commercial.discountMonths} months.`}
+          />
+          <dl className="mk-founding">
+            {plans.map((plan, index) => (
+              <div key={plan.name}>
+                <dt>{plan.name}</dt>
+                <dd>
+                  <strong>{rand(commercial.foundingMonthly[index]!)}</strong> a month
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mk-actions">
+            <Cta href="/contact">Ask for a place</Cta>
+          </div>
+        </div>
+      </section>
+
+      <section className="mk-section" id="questions">
+        <div className="mk-wrap mk-faq-grid">
+          <SectionHead title="About paying." />
+          <FaqList items={priceQuestions} />
+        </div>
+      </section>
+
+      <section className="mk-section mk-band">
+        <div className="mk-wrap">
+          <SectionHead
+            title="Not sure which plan?"
+            text="Play with the numbers below, or ask us. We will give you a straight answer."
+          />
+          <div className="mk-actions">
+            <Cta href="/contact">Ask us</Cta>
+            <Cta href="/blog/loyalty-card-apps-compared" tone="line">
+              Compare us with others
+            </Cta>
+          </div>
         </div>
       </section>
 

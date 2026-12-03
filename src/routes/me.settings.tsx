@@ -7,10 +7,8 @@ import { requireRole } from "@/data/session";
 import { getDataModeFn } from "@/server/live";
 import { birthdayOf, MONTH_NAMES } from "@/lib/birthday";
 import { maskPhone } from "@/lib/phone";
-import { Switch } from "@/components/patron/Switch";
 import { GuestShell } from "@/components/patron/GuestShell";
 import { ConfirmDialog, FormField, PageHeader } from "@/components/patron/dash";
-import { enableBrowserPush, disableBrowserPush, showLocalPushTest } from "@/lib/web-push-client";
 import { PushOptIn } from "@/components/patron/PushOptIn";
 import { signOut } from "@/lib/sign-out";
 
@@ -34,7 +32,6 @@ function GuestSettings() {
   const [birthdayDay, setBirthdayDay] = useState("");
   const [birthdayMonth, setBirthdayMonth] = useState("");
   const [notice, setNotice] = useState("");
-  const [pushBusy, setPushBusy] = useState<string | null>(null);
   // Fill the form once the demo session/customer is available after hydration.
   useEffect(() => {
     if (!customer) return;
@@ -151,66 +148,34 @@ function GuestSettings() {
         <section className="builder-panel" id="messages">
           <h2>Messages</h2>
           <p className="gx-note">
-            Each restaurant you&apos;ve joined has its own SMS and push switches. Your loyalty cards
-            work either way.
+            Each place you&apos;ve joined has its own messages. Open a place to choose what you get
+            by SMS, push or email. Your loyalty cards work either way.
           </p>
           {memberships.length === 0 && (
             <p className="demo-data-note">Join a restaurant to manage its messages here.</p>
           )}
-          {memberships.map((membership) => {
-            const restaurant = state.restaurants.find(
-              (item) => item.id === membership.restaurantId,
-            )!;
-            return (
-              <div className="msg-row" role="group" aria-label={restaurant.name} key={membership.id}>
-                <div className="msg-row-name">{restaurant.name}</div>
-                <div className="msg-row-switches">
-                  <Switch
-                    label="SMS"
-                    hint="Offers by text"
-                    checked={membership.marketingSms}
-                    onChange={(next) => {
-                      const result = api.member.setConsent(membership.id, next);
-                      setNotice(result.ok ? "Preference saved." : result.error.message);
-                    }}
-                  />
-                  <Switch
-                    label="Push"
-                    hint={membership.marketingPush ? "On for this device" : "Offers in the browser"}
-                    checked={membership.marketingPush}
-                    disabled={pushBusy === membership.id}
-                    onChange={async (enabled) => {
-                      setPushBusy(membership.id);
-                      try {
-                        if (enabled) {
-                          const subscription = await enableBrowserPush(import.meta.env["VITE_VAPID_PUBLIC_KEY"] ?? "");
-                          demoRepo.update((current) => ({
-                            ...current,
-                            memberships: current.memberships.map((item) => item.id === membership.id ? { ...item, marketingPush: true } : item),
-                            pushSubscriptions: [...current.pushSubscriptions.filter((item) => item.endpoint !== subscription.endpoint), { id: `push-${crypto.randomUUID()}`, customerId, membershipId: membership.id, restaurantId: restaurant.id, endpoint: subscription.endpoint, p256dh: subscription.keys.p256dh, auth: subscription.keys.auth, createdAt: new Date(current.now).toISOString() }],
-                          }));
-                          setNotice("Push enabled on this device.");
-                        } else {
-                          const endpoint = await disableBrowserPush();
-                          demoRepo.update((current) => ({
-                            ...current,
-                            memberships: current.memberships.map((item) => item.id === membership.id ? { ...item, marketingPush: false } : item),
-                            pushSubscriptions: current.pushSubscriptions.filter((item) => item.endpoint !== endpoint),
-                          }));
-                          setNotice("Push disabled on this device.");
-                        }
-                      } catch (error) {
-                        setNotice(error instanceof Error ? error.message : "Could not update push preference.");
-                      } finally {
-                        setPushBusy(null);
-                      }
-                    }}
-                  />
-                  {membership.marketingPush && <button type="button" className="builder-secondary push-test-button" onClick={() => void showLocalPushTest().then(() => setNotice("Test notification shown on this device.")).catch((error: unknown) => setNotice(error instanceof Error ? error.message : "Could not show test notification."))}>Send me a test notification</button>}
-                </div>
-              </div>
-            );
-          })}
+          <ul className="msg-place-list">
+            {memberships.map((membership) => {
+              const restaurant = state.restaurants.find(
+                (item) => item.id === membership.restaurantId,
+              )!;
+              const channels = [
+                membership.marketingSms ? "SMS on" : "SMS off",
+                membership.marketingPush ? "push on" : "push off",
+              ].join(", ");
+              return (
+                <li key={membership.id}>
+                  <a href={`/me/restaurants/${restaurant.slug}#messages`}>
+                    <span>
+                      <strong>{restaurant.name}</strong>
+                      <small>{channels}</small>
+                    </span>
+                    <span className="msg-place-go">Choose messages</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
           {state.consents
             .filter((item) => memberships.some((membership) => membership.id === item.membershipId))
             .sort((a, b) => b.createdAt.localeCompare(a.createdAt))

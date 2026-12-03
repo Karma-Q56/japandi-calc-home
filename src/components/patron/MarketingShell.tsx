@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
-import { ArrowUpRight, Heart, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { PatronBrand } from "@/lib/patron-brand";
 import { APP_NAME } from "@/config/app";
 import { HelpBubble } from "@/components/patron/HelpBubble";
@@ -15,7 +14,7 @@ const businessLinks: Array<{ href: string; label: string }> = [
   { href: "/faq", label: "FAQ" },
 ];
 
-const businessPaths = ["/for-business", "/how-it-works", "/case-studies", "/faq", "/pricing", "/contact"];
+const businessPaths = ["/for-business", "/how-it-works", "/case-studies", "/faq", "/pricing"];
 
 function useCurrentPath() {
   return useRouterState({
@@ -23,14 +22,18 @@ function useCurrentPath() {
   });
 }
 
+const mainLinks: Array<{ href: string; label: string }> = [
+  { href: "/for-diners", label: "For diners" },
+  { href: "/for-business", label: "For businesses" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/find", label: "Find a restaurant" },
+  { href: "/login", label: "Log in" },
+];
+
 /** The one marketing header. Every marketing page renders this, and only this. */
 export function SiteHeader() {
   const path = useCurrentPath();
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const onBusiness = businessPaths.includes(path);
-  const onDiners = path === "/for-diners";
-  const onLogin = path === "/login";
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -41,66 +44,59 @@ export function SiteHeader() {
   }, []);
 
   const closeNav = () => setMenuOpen(false);
+  const isCurrent = (href: string) =>
+    href === "/for-business" ? businessPaths.includes(path) && path !== "/pricing" : path === href;
 
   return (
-    <header className="site-header">
-      <div className="page-width header-inner">
+    <header className="mk-header">
+      <div className="mk-header-bar">
         <PatronBrand />
-        <nav className="nav-links" aria-label="Main navigation">
-          <a href="/for-diners" aria-current={onDiners ? "page" : undefined}>
-            For diners
-          </a>
-          <a href="/for-business" aria-current={onBusiness ? "page" : undefined}>
-            For businesses
-          </a>
-          <a href="/pricing" aria-current={path === "/pricing" ? "page" : undefined}>
-            Pricing
-          </a>
-          <a href="/find" aria-current={path === "/find" ? "page" : undefined}>
-            Find a restaurant
-          </a>
-          <a href="/login" aria-current={onLogin ? "page" : undefined}>
-            Log in
-          </a>
+        <nav className="mk-nav" aria-label="Main navigation">
+          {mainLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              aria-current={isCurrent(link.href) ? "page" : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
-        <Button variant="patron" className="header-book" asChild>
-          <a href="/contact" aria-current={path === "/contact" ? "page" : undefined}>
-            Talk to us <ArrowUpRight />
-          </a>
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="mobile-menu-toggle"
+        <a
+          className="mk-btn mk-btn-solid mk-header-cta"
+          href="/contact"
+          aria-current={path === "/contact" ? "page" : undefined}
+        >
+          <span>Talk to us</span>
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+        <button
+          type="button"
+          className="mk-menu-toggle"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          {menuOpen ? <X /> : <Menu />}
-        </Button>
+          {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+          <span>{menuOpen ? "Close" : "Menu"}</span>
+        </button>
       </div>
       {menuOpen && (
-        <nav className="mobile-nav" aria-label="Mobile navigation">
-          <a href="/for-diners" onClick={closeNav} aria-current={onDiners ? "page" : undefined}>
-            For diners
-          </a>
-          <a href="/for-business" onClick={closeNav} aria-current={onBusiness ? "page" : undefined}>
-            For businesses
-          </a>
-          <a href="/pricing" onClick={closeNav} aria-current={path === "/pricing" ? "page" : undefined}>
-            Pricing
-          </a>
-          <a href="/find" onClick={closeNav} aria-current={path === "/find" ? "page" : undefined}>
-            Find a restaurant
-          </a>
-          <a href="/login" onClick={closeNav} aria-current={onLogin ? "page" : undefined}>
-            Log in
-          </a>
-          <Button variant="patron" asChild>
-            <a href="/contact" onClick={closeNav}>
-              Talk to us <ArrowUpRight />
+        <nav className="mk-mobile-nav" aria-label="Mobile navigation">
+          {mainLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={closeNav}
+              aria-current={isCurrent(link.href) ? "page" : undefined}
+            >
+              {link.label}
             </a>
-          </Button>
+          ))}
+          <a className="mk-btn mk-btn-solid" href="/contact" onClick={closeNav}>
+            <span>Talk to us</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
         </nav>
       )}
     </header>
@@ -110,70 +106,48 @@ export function SiteHeader() {
 /** The one marketing footer, with the same links as the header. */
 export function SiteFooter() {
   const path = useCurrentPath();
+  const link = (href: string, label: string) => (
+    <a href={href} aria-current={path === href ? "page" : undefined}>
+      {label}
+    </a>
+  );
   return (
-    <footer className="site-footer">
-      <div className="page-width">
-        <div className="footer-top">
-          <div className="footer-brand">
-            <PatronBrand />
-            <p>A little loyalty goes a long way.</p>
-          </div>
-          <div className="footer-columns">
+    <footer className="mk-footer">
+      <div className="mk-wrap">
+        <div className="mk-footer-top">
+          <p className="mk-footer-line">Good food. Familiar faces.</p>
+          <div className="mk-footer-columns">
             <nav aria-label="Footer: for diners">
               <h2>For diners</h2>
-              <a href="/for-diners" aria-current={path === "/for-diners" ? "page" : undefined}>
-                What you get
-              </a>
-              <a href="/find" aria-current={path === "/find" ? "page" : undefined}>
-                Find a restaurant
-              </a>
-              <a href="/suggest" aria-current={path === "/suggest" ? "page" : undefined}>
-                Ask for a place
-              </a>
-              <a href="/feedback" aria-current={path === "/feedback" ? "page" : undefined}>
-                Send feedback
-              </a>
-              <a href="/login" aria-current={path === "/login" ? "page" : undefined}>
-                Log in
-              </a>
+              {link("/for-diners", "What you get")}
+              {link("/find", "Find a restaurant")}
+              {link("/suggest", "Ask for a place")}
+              {link("/login", "Log in")}
             </nav>
             <nav aria-label="Footer: for businesses">
               <h2>For businesses</h2>
-              {businessLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  aria-current={path === link.href ? "page" : undefined}
-                >
-                  {link.label}
-                </a>
+              {businessLinks.map((item) => (
+                <span key={item.href}>{link(item.href, item.label)}</span>
               ))}
-              <a href="/blog" aria-current={path === "/blog" ? "page" : undefined}>
-                Notes
-              </a>
+              {link("/pricing", "Pricing")}
+              {link("/blog", "Notes")}
+            </nav>
+            <nav aria-label="Footer: help">
+              <h2>Help</h2>
+              {link("/contact", "Talk to us")}
+              {link("/feedback", "Send feedback")}
+              {link("/privacy", "Privacy")}
+              {link("/terms", "Terms")}
             </nav>
           </div>
         </div>
-        <div className="footer-bottom">
-          <span>© 2026 {APP_NAME}. For the places that make a neighbourhood.</span>
-          <span className="footer-legal">
-            <a href="/privacy" aria-current={path === "/privacy" ? "page" : undefined}>
-              Privacy
-            </a>
-            <a href="/terms" aria-current={path === "/terms" ? "page" : undefined}>
-              Terms
-            </a>
-            <a href="/feedback" aria-current={path === "/feedback" ? "page" : undefined}>
-              Send feedback
-            </a>
-            <a href="/find" aria-current={path === "/find" ? "page" : undefined}>
-              Find a restaurant
-            </a>
-          </span>
-          <span>
-            Made with a little <Heart /> in South Africa.
-          </span>
+        <div className="mk-footer-word" aria-hidden="true">
+          {APP_NAME.toLowerCase()}.
         </div>
+        <p className="mk-footer-bottom">
+          <span>© 2026 {APP_NAME}</span>
+          <span>Made in South Africa</span>
+        </p>
       </div>
     </footer>
   );
@@ -181,7 +155,8 @@ export function SiteFooter() {
 
 /**
  * Marketing page frame: the shared header, the page body, and the shared footer.
- * `afterMain` renders between the two (the home page keeps its marquee there).
+ * The "mk" class keeps the website look away from the app screens.
+ * `afterMain` renders between the page body and the footer.
  */
 export function MarketingShell({
   children,
@@ -193,11 +168,11 @@ export function MarketingShell({
   back?: { to: string; label?: string };
 }) {
   return (
-    <>
+    <div className="mk">
       <SiteHeader />
       <main>
         {back && (
-          <div className="marketing-back page-width">
+          <div className="marketing-back mk-wrap">
             <BackLink to={back.to} {...(back.label ? { label: back.label } : {})} />
           </div>
         )}
@@ -206,6 +181,6 @@ export function MarketingShell({
       {afterMain}
       <SiteFooter />
       <HelpBubble />
-    </>
+    </div>
   );
 }

@@ -10,30 +10,29 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 import { DemoControlBar } from "../components/patron/DemoControlBar";
+import { PageChangeBar } from "../components/patron/PageChangeBar";
 
 import appCss from "../styles.css?url";
 import uiCss from "../ui.css?url";
 import kitCss from "../components/patron/kit/kit.css?url";
+import marketingCss from "../marketing.css?url";
+import ownerHomeCss from "../owner-home.css?url";
+import themeCss from "../theme.css?url";
+import { NoticePage } from "@/components/patron/NoticePage";
+import { BowlArt, CroissantArt } from "@/components/patron/site/art";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
+    <NoticePage
+      title="Page not found"
+      text="The page you're looking for doesn't exist or has been moved."
+      art={<CroissantArt />}
+      actions={
+        <Link to="/" className="builder-primary">
+          Go home
+        </Link>
+      }
+    />
   );
 }
 
@@ -42,33 +41,28 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+    <NoticePage
+      title="This page didn't load"
+      text="Something went wrong on our end. You can try refreshing or head back home."
+      art={<BowlArt />}
+      actions={
+        <>
           <button
+            type="button"
+            className="builder-primary"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
+          <a className="builder-secondary" href="/">
             Go home
           </a>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
 
@@ -91,6 +85,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "stylesheet", href: uiCss },
       { rel: "stylesheet", href: kitCss },
+      { rel: "stylesheet", href: marketingCss },
+      { rel: "stylesheet", href: ownerHomeCss },
+      { rel: "stylesheet", href: themeCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -122,6 +119,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <PageChangeBar />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <DemoControlBar />

@@ -1,0 +1,2633 @@
+/*
+ * One theme for every screen people see: owner, guest, till and Patron's own console.
+ * It uses the website's colours and fonts (marketing.css): warm paper, plum ink,
+ * tomato for the main action, sunny yellow for what is open or picked, soft pink,
+ * green and lilac for groups. Loaded last, so these tokens are the last word.
+ *
+ * A restaurant's own card and page colours (the theme editor) are not changed here:
+ * guests see each place in its own colours.
+ */
+
+:root {
+  --theme-paper: #fffaf3;
+  --theme-paper-deep: #fff1dc;
+  --theme-ink: #33143a;
+  --theme-soft: #594362;
+  --theme-line: #ecddcd;
+  --theme-tomato: #c8391b;
+  --theme-tomato-deep: #9e2a11;
+  --theme-sun: #ffc53d;
+  --theme-tint: #ffeec8;
+  --theme-blush: #ffe3da;
+  --theme-mint: #e2f3e2;
+  --theme-lilac: #efe5f6;
+  --theme-font-body: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --theme-font-head: "Bricolage Grotesque Variable", "Bricolage Grotesque", sans-serif;
+  --theme-shadow: 0 1px 2px rgb(51 20 58 / 0.06), 0 14px 32px -18px rgb(51 20 58 / 0.28);
+  --theme-shadow-lift: 0 2px 4px rgb(51 20 58 / 0.06), 0 22px 44px -20px rgb(51 20 58 / 0.36);
+
+  /* styles.css and ui.css names */
+  --font-sans: var(--theme-font-body);
+  --font-display: var(--theme-font-head);
+  --radius: 0.75rem;
+  --background: var(--theme-paper);
+  --foreground: var(--theme-ink);
+  --card: #ffffff;
+  --primary: var(--theme-tomato);
+  --primary-foreground: #ffffff;
+  --secondary: var(--theme-paper-deep);
+  --muted: #fbf1e6;
+  --muted-foreground: var(--theme-soft);
+  --accent: var(--theme-tint);
+  --border: var(--theme-line);
+  --sage: var(--theme-mint);
+  --sage-foreground: #1f5a34;
+  --destructive: #b42318;
+  --ink-soft: var(--theme-soft);
+  --line: var(--theme-line);
+  --paper-2: var(--theme-paper-deep);
+  --shadow-paper: var(--theme-shadow);
+  --shadow-lift: var(--theme-shadow);
+  --shadow-phone: 0 22px 40px -16px rgb(51 20 58 / 0.35);
+  --image-wash: linear-gradient(90deg, rgb(255 250 243 / 0.7), transparent 70%);
+  --mobile-wash: linear-gradient(
+    180deg,
+    rgb(255 250 243 / 0.95),
+    rgb(255 250 243 / 0.78) 48%,
+    transparent 80%
+  );
+
+  /* kit.css names */
+  --pk-cream: var(--theme-paper);
+  --pk-cream-deep: var(--theme-paper-deep);
+  --pk-card: #ffffff;
+  --pk-border: var(--theme-line);
+  --pk-accent: var(--theme-tomato);
+  --pk-accent-soft: var(--theme-tint);
+  --pk-accent-ink: #ffffff;
+  --pk-ink: var(--theme-ink);
+  --pk-ink-soft: var(--theme-soft);
+  --pk-green: var(--theme-mint);
+  --pk-green-ink: #1f5a34;
+  --pk-amber: #fff1cc;
+  --pk-amber-ink: #6b4300;
+  --pk-danger: #b42318;
+  --pk-danger-soft: #fde4e1;
+  --pk-font-body: var(--theme-font-body);
+  --pk-font-heading: var(--theme-font-head);
+  --pk-font-accent: var(--theme-font-head);
+  --pk-radius-sm: 0.75rem;
+  --pk-radius-md: 1rem;
+  --pk-radius-lg: 1.25rem;
+  --pk-radius-xl: 1.5rem;
+  --pk-shadow-sm: var(--theme-shadow);
+  --pk-shadow-lg: var(--theme-shadow-lift);
+}
+
+body {
+  background: var(--theme-paper);
+  color: var(--theme-ink);
+  font-family: var(--theme-font-body);
+}
+
+/* The accent words in headings use the heading font, not an italic serif. */
+.pk-accent {
+  color: var(--theme-tomato);
+  font-family: var(--theme-font-head);
+  font-style: normal;
+  font-weight: 800;
+}
+
+/* Headings everywhere in the app */
+.ox-main h1,
+.gx h1,
+.opsx h1,
+.guest-page h1,
+.demo-hub h1 {
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.ox-main h2,
+.gx h2,
+.opsx h2,
+.guest-page h2,
+.demo-hub h2 {
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* Small labels above headings become a quiet rounded tag. */
+:is(.ox-main, .gx, .opsx, .guest-page, .demo-hub) .eyebrow {
+  display: inline-flex;
+  width: fit-content;
+  padding: 5px 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  color: var(--theme-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:is(.ox-main, .gx, .opsx, .guest-page, .demo-hub) .eyebrow-line {
+  display: none;
+}
+
+/* Buttons: tomato pill for the main action, plum outline for the rest. */
+:root .builder-primary,
+:root .pk-button--primary {
+  border: 0;
+  border-radius: 24px;
+  background-color: #b8331a;
+  background-image: linear-gradient(180deg, var(--theme-tomato), #a93017);
+  color: #ffffff;
+  font-family: var(--theme-font-body);
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 8px 18px -10px rgb(158 42 17 / 0.75);
+}
+
+:root .builder-primary:hover:not(:disabled),
+:root .pk-button--primary:hover:not(:disabled) {
+  background-color: var(--theme-tomato-deep);
+  background-image: linear-gradient(180deg, #b8331a, #8f2610);
+}
+
+:root .builder-secondary,
+:root .pk-button--secondary {
+  border: 2px solid var(--theme-ink);
+  border-radius: 24px;
+  background: #ffffff;
+  color: var(--theme-ink);
+  font-family: var(--theme-font-body);
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+:root .builder-secondary:hover:not(:disabled),
+:root .pk-button--secondary:hover:not(:disabled) {
+  background: var(--theme-tint);
+}
+
+:root .builder-secondary.is-danger,
+:root .row-action.is-danger {
+  border-color: var(--pk-danger);
+  color: var(--pk-danger);
+}
+
+/* Cards and panels: white, soft plum shadow, no hard border. */
+:root .builder-panel,
+:root .guest-panel,
+:root .pk-card {
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: var(--theme-shadow);
+}
+
+/* Inputs */
+:root
+  :is(.ox-main, .gx, .opsx, .guest-page, .demo-hub)
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+    select,
+    textarea
+  ) {
+  border-color: #cdb9c8;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: var(--theme-ink);
+  font-family: var(--theme-font-body);
+}
+
+:root :is(.ox-main, .gx, .opsx, .guest-page, .demo-hub) :is(input, select, textarea):focus-visible {
+  border-color: var(--theme-ink);
+  outline: 3px solid rgb(255 197 61 / 0.7);
+  outline-offset: 1px;
+}
+
+/* Chips and tabs: plum when picked. */
+:root .pill-button[aria-pressed="true"],
+:root .home-pills button[aria-pressed="true"] {
+  border-color: var(--theme-ink);
+  background: var(--theme-ink);
+  color: #ffffff;
+}
+
+/* Tables */
+:root .restaurant-table th {
+  color: var(--theme-soft);
+  font-family: var(--theme-font-body);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:root .restaurant-table-wrap {
+  border: 0;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: var(--theme-shadow);
+}
+
+/* Charts */
+:root .trend-line {
+  stroke: var(--theme-tomato);
+  stroke-width: 3;
+}
+
+:root .trend-dot {
+  fill: #ffffff;
+  stroke: var(--theme-tomato);
+  stroke-width: 2.5;
+}
+
+:root .trend-axis {
+  font-family: var(--theme-font-body);
+  font-size: 12px;
+}
+
+:root .week-chart i {
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, #f0694a, var(--theme-tomato));
+}
+
+:root .week-chart i.home-peak {
+  background: linear-gradient(180deg, #ffd96e, #f0a91c);
+}
+
+/* Focus rings */
+:is(.ox, .gx, .opsx, .guest-page) :is(a, button):focus-visible {
+  outline: 3px solid var(--theme-tomato);
+  outline-offset: 2px;
+}
+
+/* Tabs along the top of a section: plum when open, like the chips. */
+.section-tabs .section-tab.is-active {
+  border-color: var(--theme-ink);
+  background: var(--theme-ink);
+  color: #ffffff;
+}
+
+.section-tabs .section-tab:hover {
+  border-color: var(--theme-ink);
+}
+
+/* Rule boxes on the loyalty screens */
+:root .preset-rule {
+  border: 0;
+  border-radius: 18px;
+  background: var(--theme-paper);
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+}
+
+/* ---------- Notice pages: not found, offline, expired links ---------- */
+
+.notice-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(circle at 15% 10%, rgb(255 197 61 / 0.35), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgb(255 222 211 / 0.8), transparent 45%), var(--theme-paper);
+}
+
+.notice-card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(460px, 100%);
+  padding: 32px 28px 30px;
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow: var(--theme-shadow-lift);
+  text-align: center;
+}
+
+.notice-card .notice-brand {
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.notice-card .notice-brand .wordmark-dot,
+.notice-card .notice-brand .brand-stamp {
+  color: var(--theme-tomato);
+}
+
+.notice-art {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  margin-top: 6px;
+  padding: 14px;
+  border-radius: 50%;
+  background: var(--theme-tint);
+}
+
+.notice-card h1 {
+  margin: 4px 0 0;
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-size: clamp(1.8rem, 6vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.notice-card p {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--theme-soft);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.notice-actions .builder-primary,
+.notice-actions .builder-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: 24px;
+  text-decoration: none;
+}
+
+/* ---------- Branches ---------- */
+
+.branch-table-wrap {
+  overflow-x: auto;
+}
+
+.branch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+
+.branch-table th {
+  padding: 10px 12px;
+  color: var(--theme-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.branch-table td {
+  padding: 14px 12px;
+  border-top: 1px dashed var(--theme-line);
+  vertical-align: top;
+}
+
+.branch-table td:first-child {
+  font-weight: 700;
+}
+
+.branch-table td:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.branch-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+
+.branch-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .branch-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .branch-table thead {
+    display: none;
+  }
+
+  .branch-table tr,
+  .branch-table td {
+    display: block;
+  }
+
+  .branch-table td {
+    padding: 4px 0;
+    border: 0;
+  }
+
+  .branch-table tr {
+    padding: 14px 0;
+    border-top: 1px dashed var(--theme-line);
+  }
+}
+
+:root .reports-range-button.is-active {
+  border-color: var(--theme-ink);
+  background: var(--theme-ink);
+  color: #ffffff;
+}
+
+/* Cards that sit straight inside the owner frame (live "Your page" and "Next steps")
+   line up with the page below them. */
+.ox-main > .builder-panel {
+  box-sizing: border-box;
+  width: calc(min(1040px, 100%) - 2 * clamp(16px, 4vw, 40px));
+  margin: 24px auto 0;
+}
+
+/* Number tiles on guest and console screens, the same as the owner screens. */
+:is(.gx, .opsx, .guest-page) .stat-card {
+  padding: 18px 18px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff1cc;
+  box-shadow: inset 0 0 0 1px rgb(51 20 58 / 0.04);
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card:nth-child(4n + 2) {
+  background: #ffe3da;
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card:nth-child(4n + 3) {
+  background: #e2f3e2;
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card:nth-child(4n + 4) {
+  background: #efe5f6;
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card strong {
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card span {
+  display: block;
+  margin-top: 8px;
+  color: var(--theme-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+:is(.gx, .opsx, .guest-page) .stat-card small {
+  color: var(--theme-soft);
+  font-size: 0.85rem;
+}
+
+/* ---------- Spin wheel: tomato, lilac and yellow slices, white rim, black pointer ---------- */
+
+:root .pv-wheel-stage {
+  width: min(92%, 280px);
+  margin-top: 16px;
+}
+
+:root .pv-wheel-svg {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 12px 16px rgb(51 20 58 / 0.22));
+}
+
+:root .pv-wheel-pointer {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  z-index: 2;
+  width: 34px;
+  height: 44px;
+  border: 0;
+  fill: #1f0d24;
+  filter: drop-shadow(0 3px 3px rgb(31 13 36 / 0.35));
+  transform: translateX(-50%);
+}
+
+:root .pv-wheel-pointer circle {
+  fill: #ffffff;
+}
+
+/* ---------- Guest messages: per place, per kind, per channel ---------- */
+
+.msg-settings {
+  display: grid;
+  gap: 16px;
+}
+
+.msg-channels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.msg-channels .switch,
+.msg-email-note {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--theme-paper);
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+}
+
+.msg-email-note strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.msg-email-note small {
+  display: block;
+  color: var(--theme-soft);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.msg-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.msg-grid-head,
+.msg-grid-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 92px);
+  align-items: center;
+  gap: 10px;
+}
+
+.msg-grid-head {
+  padding: 0 14px;
+  color: var(--theme-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.msg-grid-head span:not(:first-child) {
+  text-align: center;
+}
+
+.msg-grid-row {
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+}
+
+.msg-topic strong {
+  display: block;
+  font-size: 1.05rem;
+}
+
+.msg-topic small {
+  display: block;
+  color: var(--theme-soft);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.msg-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 2px solid var(--theme-line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--theme-soft);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+.msg-chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.msg-chip-box {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  color: transparent;
+}
+
+.msg-chip.is-on {
+  border-color: var(--theme-ink);
+  background: var(--theme-sun);
+  color: var(--theme-ink);
+}
+
+.msg-chip.is-on .msg-chip-box {
+  border-color: var(--theme-ink);
+  background: var(--theme-ink);
+  color: #ffffff;
+}
+
+.msg-chip:hover:not(.is-muted) {
+  border-color: var(--theme-ink);
+}
+
+.msg-chip:active:not(.is-muted) {
+  transform: scale(0.96);
+}
+
+.msg-chip:has(input:focus-visible) {
+  outline: 3px solid var(--theme-tomato);
+  outline-offset: 2px;
+}
+
+.msg-chip.is-muted {
+  border-style: dashed;
+  background: var(--theme-paper);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.msg-chip.is-muted input {
+  cursor: not-allowed;
+}
+
+.msg-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--theme-mint);
+  font-weight: 600;
+}
+
+.msg-muted-note {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .msg-grid-head {
+    display: none;
+  }
+
+  .msg-grid-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .msg-grid-row .msg-topic {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Settings: one row per place, leading into its messages */
+.msg-place-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.msg-place-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+  color: var(--theme-ink);
+  text-decoration: none;
+  transition:
+    box-shadow 0.15s,
+    transform 0.1s;
+}
+
+.msg-place-list a:hover {
+  box-shadow: inset 0 0 0 2px var(--theme-ink);
+}
+
+.msg-place-list a:active {
+  transform: scale(0.99);
+}
+
+.msg-place-list strong,
+.msg-place-list small {
+  display: block;
+}
+
+.msg-place-list small {
+  color: var(--theme-soft);
+  font-size: 0.9rem;
+}
+
+.msg-place-go {
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--theme-ink);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* Live cards list: the messages link under each card */
+.gx-card-item {
+  display: grid;
+  gap: 6px;
+}
+
+.gx-card-messages {
+  justify-self: start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--theme-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gx-card-messages:hover {
+  background: var(--theme-tint);
+}
+
+/* ---------- Patron logo on the dashboards ---------- */
+
+:root .gx-brand-wordmark,
+:root .ox-patron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--theme-ink);
+  font-family: var(--theme-font-head);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+:root .gx-brand-wordmark .brand-stamp,
+:root .ox-patron .brand-stamp {
+  width: 30px;
+  height: 30px;
+  color: var(--theme-tomato);
+}
+
+:root .gx-brand-wordmark .wordmark-dot,
+:root .ox-patron .wordmark-dot {
+  color: var(--theme-tomato);
+}
+
+/* In the plum side menu the logo is light. */
+:root .ox-side .ox-patron {
+  margin: 2px 0 18px;
+  padding: 0 6px 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  color: #ffffff;
+}
+
+:root .ox-side .ox-patron .brand-stamp,
+:root .ox-side .ox-patron .wordmark-dot {
+  color: var(--theme-sun);
+}
+
+:root .ox-top {
+  justify-content: space-between;
+}
+
+:root .ox-top .ox-patron {
+  font-size: 1.25rem;
+}
+
+:root .ox-top .ox-patron .brand-stamp {
+  width: 26px;
+  height: 26px;
+}
+
+:root .opsx-brand {
+  font-family: var(--theme-font-head);
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Guest header: logo left, name and sign out right ---------- */
+
+:root .gx-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 16px 20px 10px;
+  font-family: var(--theme-font-body);
+}
+
+:root .gx-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+:root .gx-venue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 14px;
+  border-left: 1.5px solid var(--theme-line);
+}
+
+:root .gx-identity-copy strong {
+  display: block;
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:root .gx-identity-copy small {
+  display: block;
+  color: var(--theme-soft);
+  font-size: 0.85rem;
+}
+
+:root .gx-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+:root .gx-title {
+  max-width: 180px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+  color: var(--theme-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.gx-signout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--theme-ink);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--theme-ink);
+  font: 700 0.95rem var(--theme-font-body);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.1s;
+}
+
+.gx-signout:hover {
+  background: var(--theme-tint);
+}
+
+.gx-signout:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 560px) {
+  :root .gx-top {
+    padding: 12px 14px 6px;
+  }
+
+  :root .gx-brand-wordmark {
+    font-size: 1.2rem;
+  }
+
+  :root .gx-brand-wordmark .brand-stamp {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* On a phone the venue name says enough; the logo keeps only its stamp. */
+  :root .gx-identity:has(.gx-venue) .gx-brand-wordmark > span {
+    display: none;
+  }
+
+  :root .gx-title {
+    display: none;
+  }
+
+  .gx-signout {
+    min-height: 38px;
+    padding: 0 12px;
+  }
+}
+
+/* ---------- Guest pages on a computer: wider, places two per row ---------- */
+
+@media (min-width: 960px) {
+  :root .gx {
+    grid-template-columns: 230px minmax(0, 1fr);
+    max-width: 1180px;
+  }
+
+  :root .gx-top {
+    padding: 22px 0 14px;
+  }
+
+  :root .gx-body {
+    width: 100%;
+    max-width: 880px;
+    margin-inline: 0;
+  }
+
+  :root .gx .restaurant-list .fd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) and (max-width: 959px) {
+  :root .gx-body {
+    max-width: 720px;
+  }
+
+  :root .gx .restaurant-list .fd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Picture uploads: a box that clearly says "press me" ---------- */
+
+.file-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 88px;
+  margin: 6px 0 12px;
+  padding: 16px 18px;
+  border: 2px dashed #c9a9bd;
+  border-radius: 20px;
+  background: var(--theme-paper);
+  color: var(--theme-ink);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.1s;
+}
+
+.file-picker input[type="file"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-picker:hover,
+.file-picker.is-over {
+  border-color: var(--theme-ink);
+  background: var(--theme-tint);
+}
+
+.file-picker:active {
+  transform: scale(0.99);
+}
+
+.file-picker:has(input:focus-visible) {
+  outline: 3px solid var(--theme-tomato);
+  outline-offset: 2px;
+}
+
+.file-picker.is-disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.file-picker-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #f0694a, var(--theme-tomato));
+  color: #ffffff;
+  box-shadow: 0 6px 12px -6px rgb(158 42 17 / 0.6);
+}
+
+.file-picker-preview {
+  flex: none;
+  width: 64px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+}
+
+.file-picker-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.file-picker-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.file-picker-copy label {
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.file-picker-copy small {
+  color: var(--theme-soft);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* ---------- Dropdowns: the same look everywhere, not the plain browser box ---------- */
+
+:root select:not([multiple]):not([size]) {
+  appearance: none;
+  min-height: 46px;
+  padding: 10px 44px 10px 14px;
+  border: 1.5px solid #cdb9c8;
+  border-radius: 12px;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2333143a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+  background-size: 18px;
+  color: var(--theme-ink);
+  font: 600 1rem var(--theme-font-body);
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+:root select:not([multiple]):not([size]):hover:not(:disabled) {
+  border-color: var(--theme-ink);
+}
+
+:root select:not([multiple]):not([size]):focus-visible {
+  border-color: var(--theme-ink);
+  outline: 3px solid rgb(255 197 61 / 0.75);
+  outline-offset: 1px;
+}
+
+:root select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* The venue picker in the plum side menu */
+:root .ox-side select:not([multiple]):not([size]) {
+  border-color: transparent;
+  background-color: #4a2052;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffc53d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color: #ffffff;
+}
+
+:root .ox-side select option {
+  background: #ffffff;
+  color: var(--theme-ink);
+}
+
+/* ---------- Buttons that respond: lift on hover, press down on tap ---------- */
+
+:root :is(.builder-primary, .builder-secondary, .pk-button, .row-action, .pill-button, .home-pills button) {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.1s;
+}
+
+:root :is(.builder-primary, .pk-button--primary):hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 12px 22px -10px rgb(158 42 17 / 0.85);
+  transform: translateY(-1px);
+}
+
+:root :is(.builder-secondary, .pk-button--secondary, .row-action, .pill-button):hover:not(:disabled) {
+  box-shadow: 0 6px 14px -10px rgb(51 20 58 / 0.6);
+  transform: translateY(-1px);
+}
+
+:root
+  :is(.builder-primary, .builder-secondary, .pk-button, .row-action, .pill-button, .home-pills button):active:not(
+    :disabled
+  ) {
+  box-shadow: none;
+  transform: translateY(1px) scale(0.98);
+}
+
+:root :is(.builder-primary, .builder-secondary, .pk-button, .row-action):disabled {
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root :is(.builder-primary, .builder-secondary, .pk-button, .row-action, .pill-button, .file-picker, .msg-chip, .gx-signout) {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* ---------- Easy to read: sizes and spacing for form parts in every dashboard ---------- */
+
+:root :is(.ox-main, .gx, .opsx) .builder-field {
+  display: grid;
+  gap: 6px;
+  color: var(--theme-ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+:root :is(.ox-main, .gx, .opsx) .builder-field small,
+:root :is(.ox-main, .gx, .opsx) .builder-hint,
+:root :is(.ox-main, .gx, .opsx) .te-help {
+  color: var(--theme-soft);
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+:root :is(.ox-main, .gx, .opsx) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea) {
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+:root :is(.ox-main, .gx, .opsx) textarea {
+  line-height: 1.5;
+}
+
+/* ---------- Guest pop-up on the guest list ---------- */
+
+.guest-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(51 20 58 / 0.42);
+  backdrop-filter: blur(2px);
+}
+
+:root .guest-drawer {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+  max-height: calc(100vh - 24px);
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: min(440px, calc(100% - 24px));
+  padding: 22px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 28px;
+  background: var(--theme-paper);
+  box-shadow: 0 30px 60px -20px rgb(51 20 58 / 0.5);
+}
+
+:root .guest-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.guest-drawer-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #ffd6c9, #f4a48e);
+  color: #5a1d0d;
+  font: 800 1.2rem var(--theme-font-head);
+}
+
+.guest-drawer-title {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.guest-drawer-title h2 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--theme-ink);
+  font: 800 1.6rem/1.1 var(--theme-font-head);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guest-drawer-title small {
+  color: var(--theme-soft);
+  font-size: 0.95rem;
+}
+
+.guest-drawer-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--theme-ink);
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.1s;
+}
+
+.guest-drawer-close:hover {
+  background: var(--theme-tint);
+}
+
+.guest-drawer-close:active {
+  transform: scale(0.94);
+}
+
+.guest-drawer-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.guest-drawer-stats span {
+  display: grid;
+  gap: 4px;
+  padding: 14px 12px;
+  border-radius: 18px;
+  background: #fff1cc;
+}
+
+.guest-drawer-stats span:nth-child(2) {
+  background: #ffe3da;
+}
+
+.guest-drawer-stats span:nth-child(3) {
+  background: #e2f3e2;
+}
+
+.guest-drawer-stats strong {
+  color: var(--theme-ink);
+  font: 800 1.35rem/1.1 var(--theme-font-head);
+}
+
+.guest-drawer-stats small {
+  color: var(--theme-soft);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.guest-drawer-section {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: var(--theme-shadow);
+}
+
+.guest-drawer-section h3 {
+  margin: 0;
+  color: var(--theme-ink);
+  font: 800 1.1rem var(--theme-font-head);
+}
+
+.guest-drawer-line {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--theme-line);
+}
+
+.guest-drawer-line > svg {
+  color: var(--theme-tomato);
+}
+
+.guest-drawer-line small {
+  display: block;
+  color: var(--theme-soft);
+  font-size: 0.85rem;
+}
+
+.guest-drawer-line strong {
+  display: block;
+  color: var(--theme-ink);
+  font-size: 1.05rem;
+}
+
+.guest-drawer-line strong.is-good {
+  color: #1f5a34;
+}
+
+.guest-drawer-line strong.is-off {
+  color: var(--theme-soft);
+}
+
+.guest-drawer-line .builder-secondary {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.9rem;
+}
+
+.guest-drawer-foot {
+  margin-top: 4px;
+}
+
+.guest-drawer-foot .builder-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  :root .guest-drawer {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 88vh;
+    border-radius: 28px 28px 0 0;
+  }
+
+  .guest-drawer-stats strong {
+    font-size: 1.15rem;
+  }
+}
+
+/* ---------- Opening hours ---------- */
+
+:root .hours-row {
+  display: grid;
+  grid-template-columns: 120px 130px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 16px;
+  margin: 0 0 8px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--theme-paper);
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+}
+
+:root .hours-row.is-closed {
+  background: #f6efe8;
+}
+
+.hours-day {
+  font-size: 1.05rem;
+}
+
+.hours-time {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.hours-time span {
+  color: var(--theme-soft);
+}
+
+.hours-row.is-closed .hours-time {
+  opacity: 0.45;
+}
+
+/* The rows follow the width of their own box, so they also fit beside a preview. */
+:root .builder-panel:has(.hours-row),
+:root .hours-editor {
+  container-type: inline-size;
+}
+
+@container (max-width: 640px) {
+  :root .hours-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .hours-time {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .hours-time input {
+    max-width: none;
+  }
+}
+
+/* ---------- Owner forms: calmer, aligned, easier to follow ---------- */
+
+:root .ox-main .builder-panel {
+  padding: 26px 28px;
+}
+
+:root .ox-main .builder-panel > h2:first-child,
+:root .ox-main .builder-panel > h2 {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+}
+
+:root .ox-main .builder-panel + .builder-panel {
+  margin-top: 20px;
+}
+
+/* Fields side by side line up at the top, and each label has the same size. */
+:root .ox-main .builder-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: start;
+  gap: 18px 20px;
+}
+
+:root :is(.ox-main, .gx, .opsx) :is(.builder-field, .pk-field) {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* On and off switches: readable words */
+:root .switch {
+  gap: 12px;
+  min-height: 44px;
+}
+
+:root .switch-text {
+  color: var(--theme-ink);
+  font: 700 1rem var(--theme-font-body);
+}
+
+:root .switch-text small {
+  color: var(--theme-soft);
+  font: 400 0.9rem/1.4 var(--theme-font-body);
+}
+
+/* Fold-out rule boxes (loyalty): a clear row with an arrow that turns */
+:root .ox-main details.preset-rule {
+  margin: 0 0 10px;
+  padding: 0;
+  overflow: hidden;
+}
+
+:root .ox-main details.preset-rule > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  color: var(--theme-ink);
+  font: 800 1.1rem var(--theme-font-head);
+  list-style: none;
+  cursor: pointer;
+}
+
+:root .ox-main details.preset-rule > summary::-webkit-details-marker {
+  display: none;
+}
+
+:root .ox-main details.preset-rule > summary::after {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-right: 2.5px solid var(--theme-ink);
+  border-bottom: 2.5px solid var(--theme-ink);
+  content: "";
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+:root .ox-main details.preset-rule[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+:root .ox-main details.preset-rule > summary:hover {
+  background: var(--theme-tint);
+}
+
+:root .ox-main details.preset-rule > :not(summary) {
+  margin-inline: 18px;
+}
+
+:root .ox-main details.preset-rule[open] {
+  padding-bottom: 18px;
+  background: #ffffff;
+}
+
+/* Lists of points inside forms */
+:root .ox-main .builder-panel ul {
+  padding-left: 1.2em;
+  line-height: 1.6;
+}
+
+/* Inline yes-or-no question after pressing a red or money button */
+:root .confirm-inline,
+:root .pk-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fde4e1;
+  color: var(--theme-ink);
+  font-weight: 600;
+}
+
+:root .ox-main details.preset-rule > p,
+:root .ox-main details.preset-rule > .builder-hint {
+  margin-top: 2px;
+  margin-bottom: 14px;
+  color: var(--theme-soft);
+  font-size: 0.95rem;
+}
+
+/* ---------- Banner picture on Your page ---------- */
+
+:root .banner-picker .file-picker-preview {
+  width: 160px;
+  height: 70px;
+}
+
+:root .banner-picker > .builder-secondary,
+:root .banner-picker > .dash-confirm {
+  display: inline-flex;
+  justify-self: start;
+  width: auto;
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  :root .banner-picker .file-picker-preview {
+    width: 96px;
+    height: 48px;
+  }
+}
+
+.page-identity-banner {
+  overflow: hidden;
+  margin: 0 0 16px;
+  border-radius: 22px;
+  aspect-ratio: 16 / 7;
+  background: var(--theme-tint);
+}
+
+.page-identity-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Words on the QR signs ---------- */
+
+:root .qr-words {
+  margin: 18px 0;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+}
+
+:root .qr-words h2 {
+  margin: 0 0 4px;
+  font-size: 1.3rem;
+}
+
+:root .qr-words .builder-fields {
+  margin: 14px 0;
+}
+
+/* ---------- Public page menu: one box per part, one part at a time on a phone ---------- */
+
+.vn-menu-book {
+  display: grid;
+  gap: 14px;
+}
+
+:root .vn-menu-section {
+  margin: 0;
+  padding: 16px 20px 6px;
+  border: 1px solid var(--pk-border);
+  border-radius: var(--pk-radius-lg);
+  background: var(--pk-card);
+}
+
+:root .vn-menu-heading {
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--pk-ink);
+}
+
+:root .vn-menu-heading h2 {
+  font-size: 1.3rem;
+}
+
+:root .vn-menu-heading span {
+  font-size: 0.85rem;
+}
+
+:root .vn-menu-section li {
+  padding: 14px 0;
+}
+
+:root .vn-menu-section li:last-child {
+  border-bottom: 0;
+}
+
+:root .vn-menu-section li strong {
+  font-size: 1rem;
+}
+
+:root .vn-menu-section li small {
+  font-size: 0.88rem;
+}
+
+:root .vn-menu-section li > b {
+  font-size: 1rem;
+}
+
+.vn-menu-tabs {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .vn-menu-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+    margin: 0 -16px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    background: color-mix(in oklab, var(--venue-paper, var(--pk-cream)) 94%, transparent);
+    backdrop-filter: blur(8px);
+    scrollbar-width: none;
+  }
+
+  .vn-menu-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vn-menu-tabs button {
+    flex: none;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1.5px solid var(--pk-border);
+    border-radius: var(--pk-radius-pill);
+    background: var(--pk-card);
+    color: var(--pk-ink);
+    font: 700 0.95rem var(--pk-font-body);
+    cursor: pointer;
+  }
+
+  .vn-menu-tabs button[aria-pressed="true"] {
+    border-color: var(--pk-ink);
+    background: var(--pk-ink);
+    color: var(--pk-card);
+  }
+
+  .vn-menu-book .vn-menu-section:not(.is-current) {
+    display: none;
+  }
+}
+
+:root .qr-words .builder-fields.builder-fields {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 680px;
+}
+
+/* Card design groups: clear headings */
+:root .ox-main .te-group h3 {
+  margin: 0 0 10px;
+  color: var(--theme-ink);
+  font: 800 1.15rem var(--theme-font-head);
+}
+
+:root .ox-main .te-help {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Yes-or-no question after pressing a button that removes, sends or publishes */
+:root .dash-confirm {
+  gap: 10px 12px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 20px;
+  background: var(--theme-tint);
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+  color: var(--theme-ink);
+  animation: dash-confirm-in 0.16s ease-out;
+}
+
+:root .dash-confirm > span {
+  flex: 1 1 220px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+@keyframes dash-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .dash-confirm {
+    animation: none;
+  }
+}
+
+/* ---------- A bar at the top while the next page loads ---------- */
+
+.page-change-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 3px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, #ffc93c, #e0472b);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.page-change-bar.is-loading {
+  opacity: 1;
+  animation: page-change-grow 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes page-change-grow {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-change-bar.is-loading {
+    animation: none;
+    transform: scaleX(0.6);
+  }
+}
+
+/* =====================================================================
+   Form layout system (owner, guest and Patron screens)
+   One set of rules so every form reads the same way:
+   1. A label sits above its box, a hint sits below it, always.
+   2. Boxes in one row start at the same line and have the same height.
+   3. A box is as wide as what goes in it: numbers and dates are short,
+      a sentence is wide, a paragraph takes the whole row.
+   4. On/off switches never share a row with boxes. They stack in a list.
+   5. Notes and longer explanations take the whole row, under what they explain.
+   ===================================================================== */
+
+:root :is(.ox-main, .opsx, .gx, .demo-hub) .builder-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  align-items: start;
+  gap: 18px 20px;
+  margin: 14px 0 18px;
+}
+
+/* Things that always take a whole row */
+:root :is(.ox-main, .opsx, .gx, .demo-hub) .builder-fields > :is(
+    .switch,
+    .builder-hint,
+    .pk-helper,
+    .te-help,
+    p,
+    .builder-fields,
+    .page-actions,
+    .field-error,
+    .is-wide,
+    fieldset,
+    :is(.builder-field, .pk-field):has(textarea),
+    :is(.builder-field, .pk-field):has(select[multiple])
+  ) {
+  grid-column: 1 / -1;
+}
+
+:root :is(.ox-main, .opsx, .gx, .demo-hub) .builder-fields > .builder-fields {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--theme-tint-soft, #fff8ec);
+}
+
+/* A field: label, box, hint */
+:root :is(.ox-main, .opsx, .gx, .demo-hub) :is(.builder-field, .pk-field) {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--theme-ink);
+  font: 700 1rem/1.3 var(--theme-font-body);
+}
+
+:root :is(.ox-main, .opsx, .gx, .demo-hub) :is(.builder-field, .pk-field) > :is(.builder-hint, .pk-helper, small) {
+  margin: 0;
+  color: var(--theme-soft);
+  font: 450 0.9rem/1.45 var(--theme-font-body);
+}
+
+/* Short boxes for short answers */
+:root :is(.ox-main, .opsx, .gx, .demo-hub) :is(.builder-field, .pk-field) :is(input[type="number"], input[type="time"]) {
+  max-width: 200px;
+}
+
+:root :is(.ox-main, .opsx, .gx, .demo-hub) :is(.builder-field, .pk-field) input[type="date"] {
+  max-width: 240px;
+}
+
+:root :is(.ox-main, .opsx, .gx, .demo-hub) :is(.builder-field, .pk-field) select:not([multiple]) {
+  max-width: 420px;
+}
+
+/* A hint under a whole panel or section */
+:root :is(.ox-main, .opsx) .builder-panel > :is(.builder-hint, .pk-helper) {
+  display: block;
+  max-width: 72ch;
+  margin: 4px 0 14px;
+  color: var(--theme-soft);
+  font: 450 0.95rem/1.55 var(--theme-font-body);
+}
+
+/* Section titles inside a panel */
+:root :is(.ox-main, .opsx) .builder-panel h3 {
+  margin: 26px 0 10px;
+  color: var(--theme-ink);
+  font: 800 1.15rem var(--theme-font-head);
+}
+
+/* Switches stack in a tidy list with a line between them */
+:root :is(.ox-main, .opsx) :is(.spin-mode-options, .switch-list) {
+  display: grid;
+  gap: 0;
+  margin: 8px 0 18px;
+}
+
+:root :is(.ox-main, .opsx) :is(.spin-mode-options, .switch-list) > .switch {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--theme-line);
+}
+
+:root :is(.ox-main, .opsx) :is(.spin-mode-options, .switch-list) > .switch:last-child {
+  border-bottom: 0;
+}
+
+:root :is(.ox-main, .opsx) .switch {
+  align-items: flex-start;
+}
+
+:root :is(.ox-main, .opsx) .switch-track {
+  flex: none;
+  margin-top: 2px;
+}
+
+:root :is(.ox-main, .opsx) .switch-text {
+  display: grid;
+  gap: 2px;
+}
+
+/* ---------- Prizes on the wheel: one header, one tidy row per prize ---------- */
+
+:root .spin-segments {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 22px;
+}
+
+:root .spin-segment-head,
+:root .spin-segment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) repeat(4, minmax(0, 1fr)) 108px;
+  gap: 12px;
+  align-items: start;
+}
+
+:root .spin-segment-head {
+  padding: 0 16px;
+  color: var(--theme-soft);
+  font: 700 0.9rem var(--theme-font-body);
+}
+
+:root .spin-segment-row {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fffaf2;
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+}
+
+:root .spin-segment-row label {
+  display: grid;
+  gap: 6px;
+  color: var(--theme-ink);
+  font: 700 0.9rem var(--theme-font-body);
+}
+
+:root .spin-segment-row .spin-col-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root .spin-segment-row input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1.5px solid #cdb9c8;
+  border-radius: 12px;
+  background: #ffffff;
+  font: 600 1rem var(--theme-font-body);
+}
+
+:root .spin-segment-row .spin-odds {
+  color: var(--theme-soft);
+  font: 500 0.85rem var(--theme-font-body);
+}
+
+:root .spin-segment-row > :is(button, .dash-confirm) {
+  min-height: 46px;
+}
+
+@media (max-width: 900px) {
+  :root .spin-segment-head {
+    display: none;
+  }
+
+  :root .spin-segment-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root .spin-segment-row > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  :root .spin-segment-row .spin-col-name {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  :root .spin-segment-row > :is(button, .dash-confirm) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* ---------- Drop-down lists drawn in the program's style (Chrome and Edge) ---------- */
+
+@supports (appearance: base-select) {
+  :root select:not([multiple]):not([size]),
+  :root select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+
+  :root select:not([multiple]):not([size])::picker-icon {
+    display: none;
+  }
+
+  :root select:not([multiple]):not([size])::picker(select) {
+    min-width: anchor-size(width);
+    max-height: min(60vh, 380px);
+    margin-top: 6px;
+    padding: 6px;
+    border: 1.5px solid var(--theme-line);
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 18px 44px rgb(51 20 58 / 0.18);
+    overflow: auto;
+  }
+
+  :root select:not([multiple]):not([size]) option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: var(--theme-ink);
+    font: 600 1rem var(--theme-font-body);
+    cursor: pointer;
+  }
+
+  :root select:not([multiple]):not([size]) option:is(:hover, :focus-visible) {
+    background: var(--theme-tint);
+    outline: none;
+  }
+
+  :root select:not([multiple]):not([size]) option:checked {
+    background: var(--theme-ink);
+    color: #ffffff;
+  }
+
+  :root select:not([multiple]):not([size]) option::checkmark {
+    display: none;
+  }
+
+  :root select:not([multiple]):not([size]) option:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Boxes side by side line up even when one label runs onto two lines: each field shares the
+   row lines of its neighbours (label row, box row, hint row). Only for plain fields with one box
+   and at most one hint; anything else keeps its own layout. */
+:root :is(.ox-main, .opsx, .gx, .demo-hub)
+  .builder-fields
+  > :is(.builder-field, .pk-field):not(.is-wide):not(:has(> :nth-child(3))):not(:has(> input[type="checkbox"], > input[type="radio"], textarea)) {
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 8px;
+}
+
+:root :is(.ox-main, .opsx) .spin-segments > .builder-secondary {
+  justify-self: start;
+  width: auto;
+}
+
+:root :is(.ox-main, .opsx) .switch:not(:has(.switch-text small)) {
+  align-items: center;
+}
+
+:root :is(.ox-main, .opsx) .switch:not(:has(.switch-text small)) .switch-track {
+  margin-top: 0;
+}
+
+/* ---------- Rows in owner lists (menu items, versions, team, branches) ---------- */
+
+:root :is(.ox-main, .opsx) .menu-owner-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+:root :is(.ox-main, .opsx) .menu-owner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px var(--theme-line);
+}
+
+:root :is(.ox-main, .opsx) .menu-owner-row > div:first-child,
+:root :is(.ox-main, .opsx) .menu-owner-row > .menu-row-text {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 3px;
+  min-width: 0;
+}
+
+:root :is(.ox-main, .opsx) .menu-owner-row strong {
+  color: var(--theme-ink);
+  font: 700 1rem/1.35 var(--theme-font-body);
+}
+
+:root :is(.ox-main, .opsx) .menu-owner-row small {
+  color: var(--theme-soft);
+  font: 450 0.9rem/1.45 var(--theme-font-body);
+}
+
+:root :is(.ox-main, .opsx) .menu-owner-row.is-hidden {
+  opacity: 0.6;
+}
+
+.menu-row-price {
+  color: var(--theme-ink);
+  font: 800 1.05rem var(--theme-font-body);
+}
+
+:root :is(.ox-main, .opsx) .menu-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Small buttons inside rows: one size, readable */
+:root :is(.ox-main, .opsx, .gx) .row-action {
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid #cdb9c8;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--theme-ink);
+  font: 700 0.9rem var(--theme-font-body);
+  cursor: pointer;
+}
+
+:root :is(.ox-main, .opsx, .gx) .row-action.is-icon {
+  width: 44px;
+  padding: 0;
+}
+
+/* Add section: box and button on one line */
+:root .menu-add-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 8px 0 18px;
+}
+
+:root .menu-add-section > .builder-field {
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+
+:root .menu-add-section > button {
+  min-height: 46px;
+}
+
+/* ---------- Main buttons: as wide as their words, on the left; full width on phones ---------- */
+
+:root :is(.ox-main, .opsx) :is(.builder-panel, .cmp-card, .builder-fields, .te-group, .page-actions) > :is(.builder-primary, .builder-secondary) {
+  justify-self: start;
+  width: auto;
+  min-width: 160px;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  :root :is(.ox-main, .opsx) :is(.builder-panel, .cmp-card, .page-actions) > .builder-primary {
+    width: 100%;
+  }
+}
+
+/* ---------- Readable small print on owner screens ---------- */
+
+:root :is(.ox-main, .opsx) small {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+:root :is(.ox-main, .opsx) :is(td, th) {
+  font-size: 0.95rem;
+}
+
+/* ---------- Lists inside owner panels: readable rows ---------- */
+
+:root :is(.ox-main, .opsx) :is(.guest-list-item, .visit-row, .outbox-meta, .consent-history-row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--theme-line);
+  color: var(--theme-ink);
+  font: 500 0.95rem/1.45 var(--theme-font-body);
+}
+
+:root :is(.ox-main, .opsx) :is(.guest-list-item, .visit-row, .outbox-meta, .consent-history-row):last-child {
+  border-bottom: 0;
+}
+
+:root :is(.ox-main, .opsx) .guest-list-item > span:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+:root :is(.ox-main, .opsx) :is(.guest-list-item, .visit-row, .outbox-meta) strong {
+  font-size: 1rem;
+}
+
+:root :is(.ox-main, .opsx) .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+:root :is(.ox-main, .opsx) .row-actions > :is(.builder-field, .pk-field) {
+  min-width: 200px;
+}
+
+/* One box on its own in a panel stays a sensible width */
+:root :is(.ox-main, .opsx) :is(.builder-panel, .guest-panel) > :is(.builder-field, .pk-field):not(:has(textarea)) {
+  max-width: 560px;
+}
+
+:root :is(.ox-main, .opsx) .guest-panel > :is(.builder-primary, .builder-secondary) {
+  justify-self: start;
+  width: auto;
+  min-width: 160px;
+}
+
+/* Action buttons under a page title sit together on the left */
+:root .ox-main .demo-control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 6px 0 18px;
+}
+
+:root .ox-main .demo-control-actions > :is(button, a, .dash-confirm) {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.contact-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.05rem;
+}
+
+.guest-birthday-line {
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--theme-line);
+}
+
+:root :is(.ox-main, .opsx) .list-row-text {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 3px;
+}
+
+:root :is(.ox-main, .opsx) .outbox-meta > span:first-child:not(.row-actions) {
+  display: grid;
+  gap: 3px;
+}
+
+:root :is(.ox-main, .opsx) .row-actions > :is(.builder-secondary, .builder-primary, .dash-confirm > button) {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 980px) {
+  :root .live-page-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+/* ---------- Owner: Getting started ---------- */
+
+.start-card {
+  display: grid;
+  gap: 18px;
+  margin: 0 0 24px;
+  padding: 26px 28px;
+  border-radius: 26px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #ffd84d, 0 18px 40px rgb(51 20 58 / 0.08);
+}
+
+.start-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.start-head h2 {
+  margin: 0 0 4px;
+  color: var(--theme-ink);
+  font: 800 1.5rem/1.2 var(--theme-font-head);
+}
+
+.start-head p {
+  margin: 0;
+  color: var(--theme-soft);
+  font-size: 1rem;
+}
+
+.start-progress {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f3e9df;
+}
+
+.start-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffc93c, #e0472b);
+  transition: width 0.4s ease;
+}
+
+.start-next {
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: #fff4d6;
+}
+
+.start-next small {
+  color: #8a3b14;
+  font: 800 0.85rem var(--theme-font-body);
+}
+
+.start-next h3 {
+  margin: 4px 0 6px;
+  color: var(--theme-ink);
+  font: 800 1.3rem var(--theme-font-head);
+}
+
+.start-next p {
+  max-width: 60ch;
+  margin: 0 0 16px;
+  color: var(--theme-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.start-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.start-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--theme-ink);
+  font: 600 0.98rem var(--theme-font-body);
+}
+
+.start-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #d9c8d3;
+  border-radius: 50%;
+  color: var(--theme-soft);
+  font: 800 0.85rem var(--theme-font-body);
+}
+
+.start-list li.is-done .start-mark {
+  border-color: #2f8f5b;
+  background: #2f8f5b;
+  color: #ffffff;
+}
+
+.start-list li.is-done .start-step-title {
+  color: var(--theme-soft);
+  text-decoration: line-through;
+  text-decoration-color: rgb(89 67 98 / 0.4);
+}
+
+.start-list li.is-next .start-mark {
+  border-color: #e0472b;
+  color: #e0472b;
+}
+
+.start-list li.is-next .start-step-title {
+  font-weight: 800;
+}
+
+.start-list a.start-step-title {
+  display: inline;
+  text-decoration: underline;
+  text-decoration-color: rgb(89 67 98 / 0.35);
+  text-underline-offset: 4px;
+  color: var(--theme-ink);
+  text-decoration: none;
+}
+
+.start-list a.start-step-title:hover {
+  text-decoration: underline;
+}
+
+.start-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 0 20px;
+  padding: 12px 16px 12px 20px;
+  border-radius: 18px;
+  background: #fff4d6;
+  color: var(--theme-ink);
+  font-size: 1rem;
+}
+
+.start-card.is-done {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  box-shadow: inset 0 0 0 2px #9fd8b5;
+}
+
+.start-card.is-done h2 {
+  margin: 0 0 4px;
+  font: 800 1.3rem var(--theme-font-head);
+}
+
+.start-card.is-done p {
+  margin: 0;
+  color: var(--theme-soft);
+}
+
+.start-done-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #dff3e7;
+  color: #2f8f5b;
+}
+
+@media (max-width: 640px) {
+  .start-card {
+    padding: 20px 18px;
+  }
+
+  .start-next .builder-primary {
+    width: 100%;
+  }
+
+  .start-card.is-done {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Guest: light welcome on the card ---------- */
+
+.gw-card {
+  margin: 16px 0;
+  padding: 20px 20px 18px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px #ffd84d;
+}
+
+.gw-card h2 {
+  margin: 0 0 12px;
+  color: var(--theme-ink, #33143a);
+  font: 800 1.15rem/1.3 var(--theme-font-head);
+}
+
+.gw-card ul {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.gw-card li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--theme-ink, #33143a);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.gw-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #fff4d6;
+  color: #c8391b;
+}
+
+.gw-card a {
+  color: #a93017;
+  font-weight: 700;
+}
+
+.gw-card .gw-got-it {
+  width: 100%;
+}
+
+.gw-recall {
+  margin: 10px 0 0;
+  text-align: right;
+}
+
+.gw-recall .gw-recall-button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--theme-soft, #594362);
+  font: 700 0.92rem var(--theme-font-body);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.start-list a.start-step-title svg {
+  margin-left: 2px;
+  vertical-align: -3px;
+}
+
+/* The publish box on the live home takes the full width like the rest */
+:root .ox.ox-fresh .home-fresh > :is(.builder-panel:has(#publish-heading), .start-card, .start-bar) {
+  grid-column: 1 / -1;
+  width: auto;
+  max-width: none;
+}

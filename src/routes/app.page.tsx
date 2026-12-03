@@ -6,12 +6,14 @@ import { api } from "@/api";
 import { demoRepo } from "@/data/repo";
 import { requireRole } from "@/data/session";
 import type { PageEdit, PageVersion } from "@/data/types";
-import { useDemoState } from "@/data/useDemoState";
+import { useDemoReady, useDemoState } from "@/data/useDemoState";
 import { PAGE_DAYS, TAGLINE_LIMIT, ABOUT_LIMIT } from "@/domain/page";
 import { ConfirmDialog, FormField, PageHeader } from "@/components/patron/dash";
 import { PhoneFrame, PreviewOnly, PublishSteps } from "@/components/patron/preview";
 import { PublicTemplate, type VenueSection } from "@/components/patron/PublicTemplates";
 import { TimeEditor } from "@/components/patron/TimeEditor";
+import { BannerPicker } from "@/components/patron/BannerPicker";
+import { blobToDataUrl } from "@/lib/banner-photo";
 import { LivePage } from "@/components/patron/live/LivePage";
 import { getDataModeFn } from "@/server/live";
 import { getOwnerPageFn } from "@/server/live-page-fns";
@@ -35,8 +37,9 @@ export const Route = createFileRoute("/app/page")({
 
 function YourPage() {
   const data = Route.useLoaderData();
+  const ready = useDemoReady();
   if (data.mode === "live") return <LivePage page={data.page} />;
-  return <PageWordsEditor />;
+  return <PageWordsEditor key={ready ? "stored" : "first"} />;
 }
 
 function PageWordsEditor() {
@@ -52,6 +55,9 @@ function PageWordsEditor() {
   const [published, setPublished] = useState(false);
   const [restoredAt, setRestoredAt] = useState("");
   const versions = api.page.versions(restaurant.id);
+  // The banner picture is part of the draft: guests see a new one only after Publish.
+  const [banner, setBanner] = useState<string | null>(restaurant.theme.coverPhoto ?? null);
+  const bannerChanged = banner !== (restaurant.theme.coverPhoto ?? null);
 
   const set = (patch: Partial<PageEdit>) => setEdit((current) => ({ ...current, ...patch }));
 
@@ -59,7 +65,12 @@ function PageWordsEditor() {
   const shown = problems[0] ?? "";
 
   /** Preview exactly what a guest would see with these words. */
-  const previewRestaurant = api.page.apply(restaurant, edit);
+  const applied = api.page.apply(restaurant, edit);
+  const { coverPhoto: _oldBanner, ...themeWithoutBanner } = applied.theme;
+  const previewRestaurant = {
+    ...applied,
+    theme: banner ? { ...themeWithoutBanner, coverPhoto: banner } : themeWithoutBanner,
+  };
   const previewSections: VenueSection[] = restaurant.menuSectionIds.map((sectionId) => ({
     id: sectionId,
     name: state.sections.find((item) => item.id === sectionId)?.name ?? "Menu",
@@ -75,8 +86,12 @@ function PageWordsEditor() {
       setNotice(result.error.message);
       return;
     }
+    // Read the theme again: publishing the words just changed the line under the name.
+    const latest = demoRepo.read().restaurants.find((item) => item.id === restaurant.id)?.theme ?? restaurant.theme;
+    const { coverPhoto: _published, ...latestWithoutBanner } = latest;
     const typed = api.restaurant.update(restaurant.id, {
       venueType: venueType as NonNullable<typeof restaurant.venueType>,
+      theme: banner ? { ...latestWithoutBanner, coverPhoto: banner } : latestWithoutBanner,
     });
     if (!typed.ok) {
       setNotice(typed.error.message);
@@ -106,7 +121,7 @@ function PageWordsEditor() {
       <PageHeader
         eyebrow={`Public page · ${restaurant.name}`}
         title="Public page"
-        intro="The words and opening hours on your public page. You see every change before it goes live, and the last versions are kept so you can undo by hand."
+        intro="Everything guests see on your page: the banner picture, words and opening hours. You see every change before it goes live, and the last versions are kept so you can undo by hand."
       />
       <PublishSteps step={step} labels={["Edit", "Preview", "Publish"]} />
       {restoredAt && step === 1 && (
@@ -126,21 +141,42 @@ function PageWordsEditor() {
           <p className="builder-hint">
             Colours, stamps and logo live on the <Link to="/app/design">card design</Link> page.
           </p>
+          <BannerPicker
+            current={banner}
+            onPicked={async (picture) => {
+              setBanner(await blobToDataUrl(picture));
+              setPublished(false);
+              return null;
+            }}
+            onRemove={() => {
+              setBanner(null);
+              setPublished(false);
+            }}
+            removeQuestion="Take the banner picture off your page? Guests see the change after you publish."
+            note={bannerChanged ? "Changed. Preview and publish to show guests." : undefined}
+          />
           <section className="builder-panel">
             <h2>Words</h2>
             <div className="builder-fields">
-              <FormField label={`Tagline · up to ${TAGLINE_LIMIT} letters`}>
+              <FormField
+                label="Line under your name"
+                hint={`Up to ${TAGLINE_LIMIT} letters. It shows under your name on your page and card.`}
+                wide
+              >
                 <input
                   value={edit.tagline}
                   maxLength={TAGLINE_LIMIT}
                   onChange={(event) => set({ tagline: event.target.value })}
                 />
               </FormField>
-              <FormField label={`Your story · up to ${ABOUT_LIMIT} letters`}>
-                <input
+              <FormField
+                label="Your story"
+                hint={`Up to ${ABOUT_LIMIT} letters. Leave it empty and we use calm default words.`}
+              >
+                <textarea
+                  rows={3}
                   value={edit.about}
                   maxLength={ABOUT_LIMIT}
-                  placeholder="Leave empty for our calm default wording"
                   onChange={(event) => set({ about: event.target.value })}
                 />
               </FormField>
@@ -152,7 +188,7 @@ function PageWordsEditor() {
                   setVenueType(next.venueType);
                 }}
               />
-              <FormField label="Street address · optional">
+              <FormField label="Street address" hint="Optional.">
                 <input
                   value={edit.address}
                   onChange={(event) => set({ address: event.target.value })}
@@ -259,7 +295,7 @@ function PageWordsEditor() {
           <div className="page-actions">
             <ConfirmDialog
               label="Publish my page"
-              question="Publish this page? Guests see the new words and hours straight away."
+              question="Publish this page? Guests see the new picture, words and hours straight away."
               confirmLabel="Yes, publish"
               buttonClass="builder-primary"
               onConfirm={publish}

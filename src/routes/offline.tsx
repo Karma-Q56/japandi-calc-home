@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { NoticePage } from "@/components/patron/NoticePage";
+import { SignArt } from "@/components/patron/site/art";
 
 export const Route = createFileRoute("/offline")({
   component: Offline,
@@ -6,16 +8,10 @@ export const Route = createFileRoute("/offline")({
 
 function Offline() {
   return (
-    <main className="demo-hub page-width">
-      <p className="eyebrow">
-        <span className="eyebrow-line" />
-        System
-      </p>
-      <h1>You’re offline.</h1>
-      <p className="demo-intro">The till keeps working offline; stamps sync when you reconnect.</p>
-      <p>
-        <a href="/">Back to Patron</a>
-      </p>
-    </main>
+    <NoticePage
+      title="You’re offline."
+      text="The till keeps working offline; stamps sync when you reconnect."
+      art={<SignArt />}
+    />
   );
 }

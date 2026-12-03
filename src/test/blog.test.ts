@@ -8,24 +8,32 @@ describe("blog data", () => {
     for (const post of blogPosts) {
       expect(post.sections.length).toBeGreaterThan(0);
       for (const section of post.sections) {
-        expect(section.paragraphs.length).toBeGreaterThan(0);
+        const pieces =
+          section.paragraphs.length + (section.list?.length ?? 0) + (section.table?.rows.length ?? 0);
+        expect(pieces).toBeGreaterThan(0);
         expect(section.heading.length).toBeGreaterThan(0);
+        for (const row of section.table?.rows ?? []) {
+          expect(row).toHaveLength(section.table!.columns.length);
+        }
       }
     }
   });
 
-  it("avoids long dashes in titles and paragraphs", () => {
+  it("avoids long dashes anywhere in a post", () => {
     // Guarded with escapes so this test file itself never carries one.
     const dash = /[\u2014\u2013]/;
     for (const post of blogPosts) {
-      expect(post.title).not.toMatch(dash);
-      expect(post.excerpt).not.toMatch(dash);
-      for (const section of post.sections) {
-        for (const paragraph of section.paragraphs) {
-          expect(paragraph).not.toMatch(dash);
-        }
-      }
+      expect(JSON.stringify(post)).not.toMatch(dash);
     }
+  });
+
+  it("shows the comparison with the same prices as the price list", async () => {
+    const { plans, rand } = await import("@/lib/patron");
+    const table = findBlogPost("loyalty-card-apps-compared")?.sections[0]?.table;
+    const ours = table?.rows.find((row) => row[0] === "Patron");
+    expect(ours?.[1]).toBe(rand(plans[0]!.price));
+    expect(ours?.[2]).toBe(rand(plans[1]!.price));
+    expect(ours?.[3]).toContain(rand(plans[2]!.price));
   });
 
   it("finds a post by slug and misses unknown ones", () => {

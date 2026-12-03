@@ -1,3 +1,4 @@
+import type { MessageTopic } from "@/config/message-topics";
 import { sql } from "drizzle-orm";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
@@ -32,7 +33,10 @@ const canManage = (viewer: Viewer | null): viewer is Viewer & { restaurantId: st
   (viewer.role === "owner" || viewer.role === "manager") &&
   typeof viewer.restaurantId === "string";
 
-export type CampaignAudience =
+/** Who gets it. `topic` is the kind of message, so each guest's choices apply. */
+export type CampaignAudience = LiveAudienceRule & { topic?: MessageTopic };
+
+type LiveAudienceRule =
   | { type: "everyone" }
   | { type: "new"; days: number }
   | { type: "lapsed30"; days: number }

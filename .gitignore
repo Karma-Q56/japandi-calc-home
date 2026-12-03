@@ -46,3 +46,4 @@ test-results/
 *.handoff.md
 .shot-report.json
 tsconfig.tsbuildinfo
+.vercel

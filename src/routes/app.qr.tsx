@@ -11,6 +11,8 @@ import { QrPrintPack } from "@/components/patron/QrPrintPack";
 import { PageHeader } from "@/components/patron/dash";
 import { getDataModeFn, getMyRestaurantFn, getViewerFn } from "@/server/live";
 import { getLogoFn } from "@/server/live-logo-fns";
+import { getQrSignFn } from "@/server/live-qr-sign-fns";
+import type { QrSignRestaurant } from "@/server/live-qr-sign";
 
 export const Route = createFileRoute("/app/qr")({
   beforeLoad: async () => {
@@ -25,8 +27,12 @@ export const Route = createFileRoute("/app/qr")({
   loader: async () => {
     const { mode } = await getDataModeFn();
     if (mode !== "live") return { mode, restaurant: null };
-    const [restaurant, logo] = await Promise.all([getMyRestaurantFn(), getLogoFn()]);
-    return { mode, restaurant, logoVersion: logo?.version ?? null };
+    const [restaurant, logo, sign] = await Promise.all([
+      getMyRestaurantFn(),
+      getLogoFn(),
+      getQrSignFn(),
+    ]);
+    return { mode, restaurant, logoVersion: logo?.version ?? null, sign };
   },
   ssr: false,
   component: QrOwner,
@@ -34,7 +40,15 @@ export const Route = createFileRoute("/app/qr")({
 
 function QrOwner() {
   const data = Route.useLoaderData();
-  if (data.mode === "live") return <LiveQr restaurant={data.restaurant} logoVersion={data.logoVersion} />;
+  if (data.mode === "live") {
+    return (
+      <LiveQr
+        restaurant={data.restaurant}
+        logoVersion={data.logoVersion}
+        sign={data.sign ?? null}
+      />
+    );
+  }
   return <DemoQr />;
 }
 
@@ -59,9 +73,11 @@ function DemoQr() {
 function LiveQr({
   restaurant,
   logoVersion,
+  sign,
 }: {
   restaurant: { slug: string; published: boolean } | null;
   logoVersion: number | null;
+  sign: QrSignRestaurant | null;
 }) {
   const [origin, setOrigin] = useState(APP_URL);
   const [copied, setCopied] = useState(false);
@@ -140,6 +156,22 @@ function LiveQr({
           </div>
         </div>
       </section>
+      {sign && <LiveSigns sign={sign} logoVersion={logoVersion} />}
     </main>
+  );
+}
+
+/** The printable signs, with the owner's own words. */
+function LiveSigns({ sign, logoVersion }: { sign: QrSignRestaurant; logoVersion: number | null }) {
+  const { logo: _logo, ...themeWithoutLogo } = sign.theme;
+  return (
+    <QrPrintPack
+      restaurant={{
+        ...sign,
+        // The public logo address only works once the page is published.
+        theme: sign.published ? sign.theme : themeWithoutLogo,
+      }}
+      logoVersion={sign.published ? logoVersion : null}
+    />
   );
 }

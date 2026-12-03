@@ -2,8 +2,24 @@ import { useEffect, useMemo, useState } from "react";
 import { APP_URL } from "@/config/app";
 import { downloadQrPng, qrSvg } from "@/lib/qr";
 import { downloadBlob, loadLogoJpeg, qrPdf } from "@/lib/qr-pdf";
+import { markQrPrinted } from "@/lib/start-steps";
 import { joinUrl } from "@/lib/qr-links";
 import type { Restaurant } from "@/data/types";
+import { FormField } from "@/components/patron/dash";
+import {
+  QR_WORD_LIMITS,
+  defaultQrWords,
+  readQrWords,
+  saveQrWords,
+  wordsToPrint,
+  type QrWords,
+} from "@/lib/qr-words";
+
+/** What the signs need from a restaurant, in the demo and live. */
+export type QrSignSource = Pick<
+  Restaurant,
+  "slug" | "name" | "theme" | "rewardDescription" | "stampsRequired"
+>;
 
 const LAYOUTS = [
   { id: "table-tent", label: "Table tent", source: "table-tent", hint: "A5, folded. Sits beside the salt." },
@@ -18,13 +34,24 @@ export function QrPrintPack({
   restaurant,
   logoVersion = null,
 }: {
-  restaurant: Restaurant;
+  restaurant: QrSignSource;
   /** Live logo version. When set, the QR shows the logo unless the plain switch is on. */
   logoVersion?: number | null;
 }) {
   const [layoutId, setLayoutId] = useState<LayoutId>("table-tent");
   const [plain, setPlain] = useState(false);
   const [notice, setNotice] = useState("");
+  const ourWords = defaultQrWords(restaurant);
+  const [own, setOwn] = useState<Partial<QrWords>>({});
+  // Read the owner's words after the first render, so the server and browser markup match.
+  useEffect(() => setOwn(readQrWords(restaurant.slug) ?? {}), [restaurant.slug]);
+  const words = wordsToPrint(own, ourWords);
+  const setWord = (field: keyof QrWords, value: string) => {
+    const next = { ...ourWords, ...own, [field]: value.slice(0, QR_WORD_LIMITS[field]) };
+    setOwn(next);
+    saveQrWords(restaurant.slug, next);
+  };
+  const ownWords = Object.values(own).some((value) => typeof value === "string" && value.trim() !== "");
   const logo =
     logoVersion !== null && !plain
       ? { href: `/r/${restaurant.slug}/logo?v=${logoVersion}` }
@@ -50,6 +77,7 @@ export function QrPrintPack({
         foreground,
         background,
       );
+      markQrPrinted(restaurant.slug);
       setNotice("PNG downloaded. It uses your card colours.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not export the QR code.");
@@ -67,12 +95,15 @@ export function QrPrintPack({
         logoFailed = true;
       }
     }
+    markQrPrinted(restaurant.slug);
     downloadBlob(
       qrPdf({
         url,
         restaurantName: restaurant.name,
         reward: restaurant.rewardDescription,
         label: layout.label,
+        heading: words.heading,
+        line: words.line,
         foreground,
         background,
         logo: logoJpeg,
@@ -105,7 +136,10 @@ export function QrPrintPack({
             Use plain QR code
           </label>
         )}
-        <button className="builder-secondary no-print" onClick={() => window.print()}>
+        <button className="builder-secondary no-print" onClick={() => {
+            markQrPrinted(restaurant.slug);
+            window.print();
+          }}>
           Print this layout
         </button>
         <button className="builder-primary no-print" onClick={() => void downloadPng()}>
@@ -115,6 +149,48 @@ export function QrPrintPack({
           Download PDF
         </button>
       </div>
+      <section className="qr-words no-print" aria-labelledby="qr-words-title">
+        <h2 id="qr-words-title">Words on your sign</h2>
+        <p className="te-help">
+          Write it your way. Leave a box empty to use our words. Your words are kept on this device.
+        </p>
+        <div className="builder-fields">
+          <FormField label={`Big line · up to ${QR_WORD_LIMITS.heading} letters`}>
+            <input
+              value={own.heading ?? ourWords.heading}
+              maxLength={QR_WORD_LIMITS.heading}
+              onChange={(event) => setWord("heading", event.target.value)}
+            />
+          </FormField>
+          <FormField label={`Small line · up to ${QR_WORD_LIMITS.line} letters`}>
+            <input
+              value={own.line ?? ourWords.line}
+              maxLength={QR_WORD_LIMITS.line}
+              onChange={(event) => setWord("line", event.target.value)}
+            />
+          </FormField>
+          <FormField label={`Bottom note · up to ${QR_WORD_LIMITS.small} letters`}>
+            <input
+              value={own.small ?? ourWords.small}
+              maxLength={QR_WORD_LIMITS.small}
+              onChange={(event) => setWord("small", event.target.value)}
+            />
+          </FormField>
+        </div>
+        {ownWords && (
+          <button
+            type="button"
+            className="builder-secondary"
+            onClick={() => {
+              setOwn({});
+              saveQrWords(restaurant.slug, null);
+            }}
+          >
+            Use our words again
+          </button>
+        )}
+      </section>
+
       <p className="demo-data-note no-print">
         {layout.hint} The preview uses your card colours and logo. Every code points to{" "}
         <code>/r/{restaurant.slug}/join</code> with a tag for this layout.
@@ -141,14 +217,9 @@ export function QrPrintPack({
           <span className="eyebrow" style={{ color: foreground }}>
             {restaurant.name}
           </span>
-          <h2 style={{ color: foreground }}>Join our regulars.</h2>
-          <p style={{ color: foreground }}>
-            Scan to collect stamps and enjoy {restaurant.rewardDescription.toLowerCase()}.
-          </p>
-          <strong>{layout.label}</strong>
-          <small>
-            {restaurant.stampsRequired} stamps · no app needed
-          </small>
+          <h2 style={{ color: foreground }}>{words.heading}</h2>
+          <p style={{ color: foreground }}>{words.line}</p>
+          <small>{words.small}</small>
         </div>
       </article>
 

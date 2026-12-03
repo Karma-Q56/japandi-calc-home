@@ -1,3 +1,4 @@
+import { messageAllowed } from "@/config/message-topics";
 import { demoRepo, updateDemo } from "@/data/repo";
 import type { CampaignAudience, Membership, SavedList } from "@/data/types";
 import { birthdayOf, johannesburgMonthDay } from "@/lib/birthday";
@@ -121,6 +122,7 @@ export function recipientCount(
   const state = demoRepo.read();
   return segmentMemberships(state, restaurantId, audience).filter((membership) => {
     if (!membership.marketingSms) return false;
+    if (!messageAllowed(membership.messageChoices, audience.topic, "sms")) return false;
     const customer = state.customers.find((item) => item.id === membership.customerId);
     return !!customer && !customer.deleted;
   }).length;

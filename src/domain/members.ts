@@ -1,3 +1,4 @@
+import { CHOICE_CHANNELS, isMessageTopic, withChoice, type ChoiceChannel, type MessageTopic } from "@/config/message-topics";
 import { SMS } from "@/config/app";
 import { getConsentWording } from "@/config/consent";
 import { clock } from "@/lib/clock";
@@ -232,6 +233,29 @@ export function hashPhone(phoneE164: string): string {
 export function setMarketingConsent(membershipId: string, enabled: boolean) {
   return changeConsent(membershipId, enabled ? "granted" : "withdrawn", "card_settings");
 }
+/** A guest says yes or no to one kind of message on one channel, for one restaurant. */
+export function setMessageChoice(
+  membershipId: string,
+  topic: MessageTopic,
+  channel: ChoiceChannel,
+  allowed: boolean,
+) {
+  const state = demoRepo.read();
+  const membership = state.memberships.find((item) => item.id === membershipId);
+  if (!membership) return failure("NOT_FOUND", "Membership not found.");
+  if (!isMessageTopic(topic) || !CHOICE_CHANNELS.includes(channel)) {
+    return failure("INVALID", "Pick a kind of message and a channel.");
+  }
+  const messageChoices = withChoice(membership.messageChoices, topic, channel, allowed);
+  updateDemo((current) => ({
+    ...current,
+    memberships: current.memberships.map((item) =>
+      item.id === membershipId ? { ...item, messageChoices } : item,
+    ),
+  }));
+  return success({ messageChoices });
+}
+
 export function withdrawMarketingConsent(membershipId: string, source = "sms_link") {
   return changeConsent(membershipId, "withdrawn", source);
 }

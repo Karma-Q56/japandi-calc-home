@@ -36,6 +36,8 @@ const ACTIVITY_WORDING: Record<string, string> = {
   spin_changed: "You changed your spin wheel",
   logo_updated: "You changed your logo",
   logo_removed: "You removed your logo",
+  banner_updated: "You changed the banner picture on your page",
+  banner_removed: "You removed the banner picture from your page",
   credit_added: "Patron added credit to your account",
   low_credit_alert: "Your credit is running low. Top up so your campaigns can send",
   campaign_approved: "Patron approved a campaign",

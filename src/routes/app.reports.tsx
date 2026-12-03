@@ -199,7 +199,7 @@ function ReportsBody({
 
       <section className="builder-panel">
         <h2>Visits over time</h2>
-        <p className="demo-data-note">Your period in terracotta, the period before in grey.</p>
+        <p className="demo-data-note">Your period in red, the period before in grey.</p>
         <div className="reports-chart" role="img" aria-label="Line chart of visits compared with the period before">
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={series} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>

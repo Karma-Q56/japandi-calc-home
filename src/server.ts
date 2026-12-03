@@ -4,6 +4,9 @@ import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { cronRouteFor } from "./lib/cron-schedule";
+import { makeViewOnly } from "./lib/view-only";
+
+if (import.meta.env.PATRON_VIEW_ONLY) makeViewOnly(process.env);
 
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
   if (response.status < 500) return response;
