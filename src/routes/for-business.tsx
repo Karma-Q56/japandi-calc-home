@@ -61,9 +61,9 @@ function ForBusiness() {
         text="A stamp card your guests keep on their phone. A guest list that is yours. Messages that bring them back."
         actions={
           <>
-            <Cta href="#visit">Talk to us</Cta>
-            <Cta href="#pricing" tone="line">
-              See prices
+            <Cta href="/signup?as=owner">Start free</Cta>
+            <Cta href="#visit" tone="line">
+              Talk to us
             </Cta>
           </>
         }
@@ -145,15 +145,12 @@ function ForBusiness() {
 
       <LeadForm />
 
-      <a
-        className="wa-float"
-        href={wa}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Message us on WhatsApp"
-      >
-        <MessageCircle />
-      </a>
+      <div className="wa-inline mk-wrap">
+        <a className="mk-btn mk-btn-line" href={wa} target="_blank" rel="noopener noreferrer">
+          <MessageCircle aria-hidden="true" />
+          <span>Message us on WhatsApp</span>
+        </a>
+      </div>
     </MarketingShell>
   );
 }

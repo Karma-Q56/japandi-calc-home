@@ -799,3 +799,9 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - Keys from outside services (push, PayFast, BulkSMS, email, Google) are copied from GitHub secrets on every run, when they are set.
 - Until there is a domain the app runs on the free workers.dev address. Running the button with the new address in the box switches it over.
 - The plain settings `DATA_MODE=live` and `APP_ENV=production` are in `wrangler.jsonc`.
+
+## Owners sign themselves up, and nothing floats over content (3 December 2026)
+
+- The sign-up page has two choices: "I collect stamps" (guests, with a mobile number) and "I own a restaurant" (`/signup?as=owner`: name, email and password only, then "Set up your restaurant" and Getting started). The Starter and Growth buttons on the pricing page and "Start free" on the business page lead there. Done for you still starts with Talk to us.
+- Buttons always have space before and after the text, fields and lists around them. A check that measures every screen (demo, guest, owner, till, console, website, phone and computer) found the spots that touched; they are fixed. Tabs that sit side by side on purpose are left as they are.
+- The Help button no longer floats over forms and text on the website: it sits at the end of each page (the footer also has a Help column). The WhatsApp button on the business page is a normal button under the form.
