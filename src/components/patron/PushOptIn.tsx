@@ -2,14 +2,13 @@ import { useEffect, useState } from "react";
 import { enableBrowserPush, disableBrowserPush } from "@/lib/web-push-client";
 import { getPushStateFn, subscribePushFn, unsubscribePushFn } from "@/server/live-push-fns";
 import { Helper } from "@/components/patron/dash";
+import { livePushPublicKey } from "@/lib/push-public-key";
 
 /**
  * Device level opt in for web push (D17). Separate from the per restaurant
  * demo switches on the settings page. Plain words for restaurant owners.
  */
 type Phase = "checking" | "off" | "on" | "unsupported" | "needs-home-screen";
-
-const PUBLIC_KEY: string = import.meta.env["VITE_VAPID_PUBLIC_KEY"] ?? "";
 
 /** iPhone and iPad Safari only allow web push from a Home Screen app. */
 function isIosOutsideHomeScreen(): boolean {
@@ -57,7 +56,7 @@ export function PushOptIn() {
     setBusy(true);
     setMessage(null);
     try {
-      const subscription = await enableBrowserPush(PUBLIC_KEY);
+      const subscription = await enableBrowserPush(await livePushPublicKey());
       const result = await subscribePushFn({ data: subscription });
       if (result.ok) {
         setPhase("on");

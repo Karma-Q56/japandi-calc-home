@@ -53,3 +53,13 @@ export const getPushStateFn = createServerFn({ method: "POST" })
     if (!viewer) return { subscribed: false };
     return getPushState(viewer, data.endpoint);
   });
+
+/**
+ * The public push key, read from the server at run time. The key is public by design
+ * (every browser that turns on notifications receives it), so no sign in is needed.
+ * This lets the deploy create the keys without rebuilding the app.
+ */
+export const getPushPublicKeyFn = createServerFn({ method: "GET" }).handler(async () => {
+  const key = process.env["VAPID_PUBLIC_KEY"]?.trim();
+  return { key: key && key.length > 0 ? key : null };
+});

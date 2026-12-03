@@ -12,7 +12,7 @@ function decodeBase64Url(value: string): ArrayBuffer {
 }
 
 export async function enableBrowserPush(publicKey: string): Promise<BrowserPushSubscription> {
-  if (!publicKey) throw new Error("Push is not configured yet: add the VAPID public key to this build.");
+  if (!publicKey) throw new Error("Notifications are not set up yet. Please try again later.");
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
     throw new Error("This browser does not support web push notifications.");
   }
@@ -21,10 +21,15 @@ export async function enableBrowserPush(publicKey: string): Promise<BrowserPushS
   const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
   await navigator.serviceWorker.ready;
   const existing = await registration.pushManager.getSubscription();
-  const subscription = existing ?? await registration.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: decodeBase64Url(publicKey),
-  });
+  let subscription: PushSubscription;
+  try {
+    subscription = existing ?? await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: decodeBase64Url(publicKey),
+    });
+  } catch {
+    throw new Error("This phone or browser would not turn on notifications. Check that notifications are allowed for this site, then try again.");
+  }
   const json = subscription.toJSON();
   const p256dh = json.keys?.["p256dh"];
   const auth = json.keys?.["auth"];

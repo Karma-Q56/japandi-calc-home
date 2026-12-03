@@ -805,3 +805,10 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - The sign-up page has two choices: "I collect stamps" (guests, with a mobile number) and "I own a restaurant" (`/signup?as=owner`: name, email and password only, then "Set up your restaurant" and Getting started). The Starter and Growth buttons on the pricing page and "Start free" on the business page lead there. Done for you still starts with Talk to us.
 - Buttons always have space before and after the text, fields and lists around them. A check that measures every screen (demo, guest, owner, till, console, website, phone and computer) found the spots that touched; they are fixed. Tabs that sit side by side on purpose are left as they are.
 - The Help button no longer floats over forms and text on the website: it sits at the end of each page (the footer also has a Help column). The WhatsApp button on the business page is a normal button under the form.
+
+## Push keys are made by the deploy, and the app reads them at run time (3 December 2026)
+
+- The "Deploy live app" workflow makes the push key pair the first time it runs, if GitHub does not already hold one and Cloudflare has none. It never replaces keys that exist, because new keys would switch off notifications on every phone that already turned them on.
+- The contact address sent with each push is the app's own address.
+- The browser gets the public key from the server when the build has none (`getPushPublicKeyFn`), so the keys never have to be added to GitHub by hand. A key baked into the build still wins.
+- When a phone refuses to turn on notifications, the guest sees plain words instead of the browser's own error.

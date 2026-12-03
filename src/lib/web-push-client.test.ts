@@ -12,7 +12,7 @@ describe("browser push setup", () => {
     vi.stubGlobal("window", { PushManager: class {} });
     vi.stubGlobal("Notification", { requestPermission });
     vi.stubGlobal("document", {});
-    await expect(enableBrowserPush("")).rejects.toThrow(/VAPID public key/);
+    await expect(enableBrowserPush("")).rejects.toThrow(/not set up yet/);
     expect(requestPermission).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });

@@ -18,6 +18,7 @@ import {
 import type { LiveMessageSettings } from "@/server/live-message-choices";
 import { MessageChoicesPanel } from "@/components/patron/MessageChoicesPanel";
 import { enableBrowserPush } from "@/lib/web-push-client";
+import { livePushPublicKey } from "@/lib/push-public-key";
 import { subscribePushFn } from "@/server/live-push-fns";
 import { DemoMessageSettings } from "@/components/patron/DemoMessageSettings";
 
@@ -110,9 +111,7 @@ function LiveVenuePage({ settings: initial }: { settings: LiveMessageSettings | 
           onChange: (on) =>
             void run(async () => {
               if (on) {
-                const subscription = await enableBrowserPush(
-                  import.meta.env["VITE_VAPID_PUBLIC_KEY"] ?? "",
-                );
+                const subscription = await enableBrowserPush(await livePushPublicKey());
                 const saved = await subscribePushFn({ data: subscription });
                 if (!saved.ok) return saved;
               }
