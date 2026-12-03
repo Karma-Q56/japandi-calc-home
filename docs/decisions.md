@@ -790,3 +790,12 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Owners.** The home screen shows "Get your first guest stamped": seven steps that tick themselves from real data (restaurant made, menu, team, page, publish, QR sign up, first stamp). One next step is shown big with one button, a bar shows progress, and "Hide for now" shrinks it to one line that can be opened again. When everything is done it says "You are all set" once. Brand new owners see "Welcome to Patron." instead of "Welcome back". The restaurant setup form asks four things on one screen. The publish box no longer repeats the steps while the list is showing.
 - **Guests (light).** The first time a guest opens a card, a short box under the card says how it works in three lines (show the card at the till, how many stamps for which reward, choose your messages) and "Got it". After that only a small "How your card works" link stays.
 - No pop-ups, no tours, no database change. The hide choices are kept on the device.
+
+## Deploying the live app from GitHub (3 December 2026)
+
+- Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.
+- It runs from main only, builds with the production settings (`CLOUDFLARE_ENV=production`) and deploys the Worker `patron-production`.
+- The first run makes the secrets nobody needs to see (login secret, PIN pepper, scan secret, cron and webhook secrets) and gives the restricted `app_user` a new random database password. They live only in Cloudflare. Later runs keep them, because changing the PIN pepper would break every staff PIN.
+- Keys from outside services (push, PayFast, BulkSMS, email, Google) are copied from GitHub secrets on every run, when they are set.
+- Until there is a domain the app runs on the free workers.dev address. Running the button with the new address in the box switches it over.
+- The plain settings `DATA_MODE=live` and `APP_ENV=production` are in `wrangler.jsonc`.

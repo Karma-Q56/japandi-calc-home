@@ -9,6 +9,8 @@
     "staging": { "name": "patron-staging" },
     "production": {
       "name": "patron-production",
+      // Settings that are not secret. Secrets are set by the Deploy workflow, never here.
+      "vars": { "DATA_MODE": "live", "APP_ENV": "production" },
       // Cloudflare does not carry schedules over from the top level, so they are set here. These
       // strings must match src/lib/cron-schedule.ts (a test checks it).
       "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 6 * * *"] }
