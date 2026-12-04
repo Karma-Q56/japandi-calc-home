@@ -128,6 +128,21 @@ export function testSendFailure(error: unknown): string {
   return `BulkSMS did not send it (code ${error.status}).${reason}`;
 }
 
+/** Remove this operator's latest test try, after BulkSMS refused the text. */
+async function giveBackTestTry(userId: string): Promise<void> {
+  await withContext({ databaseUrl: requireDatabaseUrl(), isOperator: true }, async (tx) => {
+    await tx.execute(sql`
+      delete from rate_limit_hit
+      where ctid = (
+        select ctid from rate_limit_hit
+        where bucket = 'sms-test' and key = ${userId}
+        order by created_at desc
+        limit 1
+      )
+    `);
+  });
+}
+
 export const TEST_SMS_BODY = "Patron test message: SMS is working. You do not need to reply.";
 
 export async function sendTestSms(
@@ -147,6 +162,8 @@ export async function sendTestSms(
     await sms.send({ to, body: TEST_SMS_BODY, reference: `test-${crypto.randomUUID()}` });
     return { ok: true, message: "Sent. It should arrive within a minute." };
   } catch (error) {
+    // A text that never went out costs nothing, so give the try back.
+    await giveBackTestTry(viewer.userId).catch(() => undefined);
     return { ok: false, message: testSendFailure(error) };
   }
 }
