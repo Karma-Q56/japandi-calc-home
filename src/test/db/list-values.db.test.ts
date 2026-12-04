@@ -82,6 +82,8 @@ describe.skipIf(!dbTestsEnabled)("saving lists of values (real database)", () =>
     process.env["DATABASE_URL"] = process.env["DATABASE_URL_TEST"];
     db = connect();
     const restaurant = await makeRestaurant(db.owner, fixtures);
+    // Challenges and own guest lists come with Growth (db/migrations/0047).
+    await db.owner`update restaurant set plan = 'managed' where id = ${restaurant.id}`;
     for (let i = 0; i < 2; i += 1) {
       const guest = await makeGuest(db.owner, fixtures);
       members.push(await makeMembership(db.owner, restaurant.id, guest.id));

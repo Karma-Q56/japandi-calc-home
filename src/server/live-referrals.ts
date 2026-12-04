@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { growthOnly, restaurantOnStarter } from "./live-plan";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
 import { validateReferrals, type LiveReferralInput } from "@/lib/live-challenges";
@@ -76,6 +77,9 @@ export async function saveReferralSettings(
   const valid = validateReferrals(input);
   if (!valid.ok) return { ok: false, message: valid.message };
   const v = valid.value;
+  if (v.enabled && (await restaurantOnStarter(viewer.restaurantId))) {
+    return { ok: false, message: growthOnly("Rewards for bringing a friend") };
+  }
   return withContext(
     { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
     async (transaction) => {

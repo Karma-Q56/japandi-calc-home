@@ -28,7 +28,7 @@ export function statusLabel(status: string): string {
 
 /**
  * Plain words for a plan, the same names an owner sees on their billing page. The database keeps
- * the older tier names: starter is Starter, managed is Growth, partner is Pro.
+ * the older tier names: starter is Starter, managed is Growth, partner is Done for you.
  */
 export function planLabel(plan: string): string {
   switch (plan) {
@@ -37,7 +37,7 @@ export function planLabel(plan: string): string {
     case "managed":
       return "Growth";
     case "partner":
-      return "Pro";
+      return "Done for you";
     case "custom":
       return "Custom";
     default:
@@ -45,7 +45,7 @@ export function planLabel(plan: string): string {
   }
 }
 
-/** The monthly card price in cents for a plan tier, or null when the plan is invoiced (Pro, custom). */
+/** The monthly card price in cents for a plan tier, or null when the plan is invoiced (Done for you, custom). */
 export function monthlyCentsForPlan(plan: string): number | null {
   const found = Object.values(planBilling).find((item) => item.tier === plan);
   return found?.monthlyCents ?? null;

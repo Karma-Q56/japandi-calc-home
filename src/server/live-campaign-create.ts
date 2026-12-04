@@ -1,4 +1,5 @@
 import type { MessageTopic } from "@/config/message-topics";
+import { STARTER_AUDIENCES, growthOnly, restaurantOnStarter } from "./live-plan";
 import { sql } from "drizzle-orm";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
@@ -142,6 +143,9 @@ export async function createLiveCampaign(
   if (!LIVE_CHANNELS.includes(channel)) return { ok: false, message: REFUSALS["invalid_channel"]! };
   const audience = input.audience as { type: AudienceType };
   if (!audience || typeof audience.type !== "string") return { ok: false, message: "Pick a valid audience." };
+  if (!STARTER_AUDIENCES.includes(audience.type) && (await restaurantOnStarter(viewer.restaurantId))) {
+    return { ok: false, message: growthOnly("Offers to new guests, guests close to a reward, birthday months and your own lists") };
+  }
 
   try {
     const campaignId = await withContext(

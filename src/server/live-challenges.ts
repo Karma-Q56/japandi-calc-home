@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { growthOnly, restaurantOnStarter } from "./live-plan";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
 import {
@@ -183,6 +184,9 @@ export async function saveChallenge(
   const valid = validateChallenge(input);
   if (!valid.ok) return { ok: false, message: valid.message };
   const v = valid.value;
+  if (v.active && (await restaurantOnStarter(viewer.restaurantId))) {
+    return { ok: false, message: growthOnly("Challenges") };
+  }
   // The query builder spreads a JavaScript list into separate values, so send it as JSON.
   const weekdays = sql`array(
     select jsonb_array_elements_text(${JSON.stringify(v.weekdays)}::text::jsonb)::smallint

@@ -13,7 +13,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function DemoBilling() {
   const state = demoRepo.read();
   const restaurant = state.restaurants.find((item) => item.id === state.session.restaurantId);
-  const planName = restaurant?.plan === "managed" ? "Growth" : restaurant?.plan === "partner" ? "Pro" : "Starter";
+  const planName = restaurant?.plan === "managed" ? "Growth" : restaurant?.plan === "partner" ? "Done for you" : "Starter";
   const limits = planBilling[planName]!;
   const monthly = limits.monthlyCents === null ? "Set by Patron" : formatRand(limits.monthlyCents);
   const balance = restaurant ? balanceFor(state, restaurant.id) : 0;

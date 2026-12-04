@@ -11,6 +11,8 @@ export interface NightlyResult {
   purged: number;
   /** Automatic message campaigns made for today (db/migrations/0046). */
   autoCampaigns: number;
+  /** Restaurants given this month's free SMS (db/migrations/0047). */
+  freeSmsGrants: number;
 }
 
 export async function runLiveNightly(databaseUrl: string, now: number = Date.now()): Promise<NightlyResult> {
@@ -21,10 +23,15 @@ export async function runLiveNightly(databaseUrl: string, now: number = Date.now
     );
     return { alerted: Number(rows.rows[0]?.alerted ?? 0), purged: Number(rows.rows[0]?.purged ?? 0) };
   });
-  // Its own step, so a problem here never undoes the upkeep above.
+  // Its own steps, so a problem here never undoes the upkeep above.
+  const freeSmsGrants = await withContext({ databaseUrl, isOperator: true }, async (tx) => {
+    const grants = await tx.execute<{ n: number }>(sql`select grant_monthly_free_sms(${when}::timestamptz) as n`);
+    return Number(grants.rows[0]?.n ?? 0);
+  });
   const autoCampaigns = await withContext({ databaseUrl, isOperator: true }, async (tx) => {
     const auto = await tx.execute<{ n: number }>(sql`select run_auto_messages(${when}::timestamptz) as n`);
     return Number(auto.rows[0]?.n ?? 0);
   });
-  return { ...upkeep, autoCampaigns };
+  // Free SMS before the automatic messages are priced, so a new month's credit is there in time.
+  return { ...upkeep, autoCampaigns, freeSmsGrants };
 }

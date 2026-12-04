@@ -238,10 +238,10 @@ describe("owner reports", () => {
     // The two guests visited after the send, so both count as attributed.
     expect(report.campaigns[0]!.visited).toBe(2);
     expect(report.worth.additionalVisits).toBeGreaterThanOrEqual(2);
-    expect(report.worth.planFeeCents).toBe(120000);
+    expect(report.worth.planFeeCents).toBe(74900);
     expect(report.worth.smsCostCents).toBe(70);
     expect(report.worth.netCents).toBe(
-      report.worth.valueCents - 120000 - 70,
+      report.worth.valueCents - 74900 - 70,
     );
   });
 

@@ -815,6 +815,15 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - Migration 0046 (auto_message table, save_auto_message, run_auto_messages, campaign_audience_ids with three new types). The app role can only read auto_message, and still cannot call campaign_audience_ids directly.
 - Only on Growth and Done for you, as the website says. On Starter the owner can write the wording but not switch it on (`plan_required`), and the morning job skips Starter restaurants, so a restaurant moved down to Starter stops sending.
 
+## Plans match the website (4 December 2026)
+
+- Names and prices: Starter R399, Growth R749, Done for you R2,999 (invoiced, "Talk to us"). "Pro" is gone from the app. The database keeps its tier names (starter, managed, partner). A test checks the app's prices, free SMS and branches against the website's plan cards.
+- Branches: 1, 3 and 5. Done for you was allowed 10 (migration 0047).
+- Free SMS: 200 a month on Growth and 600 on Done for you, added as credit (45 cents a text) by the nightly job once per Johannesburg month. Growth only after a paid monthly payment in the last 40 days, so a trial gets none; Done for you always. Unused free SMS carry over (my choice: simpler and fair; easy to change).
+- Locked on Starter, checked on the server when switching on: automatic messages, the spin wheel, challenges, bring a friend, double stamp days and streaks, guest levels, own guest lists, and campaign audiences other than everyone and guests you miss. The owner sees a plain sentence pointing to the Billing page.
+- Moving a restaurant down to Starter switches those off in the database (trigger), keeping their settings for when it moves back up, with a note in the activity log (my choice).
+- Not yet: the campaign editor still offers the Growth audiences on Starter and refuses on save; marking them in the editor is a small follow up.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.
