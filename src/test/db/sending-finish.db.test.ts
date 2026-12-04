@@ -252,7 +252,7 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
         { name: "Text Only Guest" },
         { name: "Push Fails Guest", devices: 1 },
       ],
-      { channel: "both", reserveCents: 105 },
+      { channel: "both", reserveCents: 135 },
     );
     const failing = t.endpoints[2]![0]!;
     const push = fakePush({ [failing]: "gone" });
@@ -272,9 +272,9 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
 
     await runLiveSettle(appUrl!);
     const [campaign] = await db.owner`select status, actual_cost_cents from campaign where id = ${t.campaignId}`;
-    expect(campaign).toMatchObject({ status: "sent", actual_cost_cents: 70 });
+    expect(campaign).toMatchObject({ status: "sent", actual_cost_cents: 90 });
     const [balance] = await db.owner`select available_cents from restaurant_credit_balance where restaurant_id = ${t.restaurantId}`;
-    expect(balance!["available_cents"]).toBe(10000 - 70);
+    expect(balance!["available_cents"]).toBe(10000 - 90);
   });
 
   it("Both: a push that keeps asking to retry is tried three times, then the guest is texted", async () => {
@@ -371,11 +371,11 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
       expect(push.c).toMatchObject({ channel: "push", est_recipients: 1, est_cost_cents: 0 });
       expect(push.reserve).toEqual([]);
       const sms = await create("sms", 2);
-      expect(sms.c).toMatchObject({ channel: "sms", est_recipients: 2, est_cost_cents: 140 });
-      expect(sms.reserve).toEqual([-140]);
+      expect(sms.c).toMatchObject({ channel: "sms", est_recipients: 2, est_cost_cents: 180 });
+      expect(sms.reserve).toEqual([-180]);
       const both = await create("both");
-      expect(both.c).toMatchObject({ channel: "both", est_recipients: 2, est_cost_cents: 70 });
-      expect(both.reserve).toEqual([-70]);
+      expect(both.c).toMatchObject({ channel: "both", est_recipients: 2, est_cost_cents: 90 });
+      expect(both.reserve).toEqual([-90]);
 
       const bad = await create("email").then(() => null, (error: unknown) => error);
       expect((bad as Error).message).toBe("invalid_channel");

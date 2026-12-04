@@ -124,12 +124,9 @@ describe("STOP words and the confirmation reply", () => {
   });
 
   it("the confirmation names the restaurant, never carries a STOP line, and survives a missing name", () => {
-    expect(stopConfirmation("Smoke Cafe")).toBe(
-      "You are unsubscribed from Smoke Cafe. You will not get any more messages from them. Reply STOP ALL to stop texts from every restaurant.",
-    );
+    expect(stopConfirmation("Smoke Cafe")).toBe("You are unsubscribed from Smoke Cafe. You will not get any more messages from them.");
     expect(stopConfirmation("  ")).toContain("this restaurant");
-    // No opt-out footer: the guest has just opted out. It only mentions STOP ALL for the other restaurants.
-    expect(stopConfirmation("Smoke Cafe")).not.toContain("Reply STOP to opt out");
+    expect(stopConfirmation("Smoke Cafe")).not.toMatch(/reply stop/i);
   });
 });
 
@@ -158,8 +155,8 @@ describe("push helpers", () => {
     expect(reachFor("push", counts)).toBe(4);
     expect(reachFor("both", counts)).toBe(12);
     expect(heldCostCents("push", counts, 2)).toBe(0);
-    expect(heldCostCents("sms", counts, 2)).toBe(10 * 2 * 35);
-    expect(heldCostCents("both", counts, 1)).toBe(10 * 35);
+    expect(heldCostCents("sms", counts, 2)).toBe(10 * 2 * 45);
+    expect(heldCostCents("both", counts, 1)).toBe(10 * 45);
   });
 });
 

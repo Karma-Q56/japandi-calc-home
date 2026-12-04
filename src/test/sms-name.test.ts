@@ -2,12 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   SMS_NAME_MAX,
   guestMessage,
-  isStopAllReply,
-  isStopReply,
   liveTextSegments,
   smsName,
-  stopAllConfirmation,
-  stopConfirmation,
 } from "@/lib/live-dispatch";
 import { countSegments } from "@/lib/segments";
 
@@ -44,21 +40,5 @@ describe("restaurant name at the start of every text", () => {
     const longest = guestMessage(body, "Nonhlanhla", "Z".repeat(40));
     expect(liveTextSegments(body, "Nonhlanhla")).toBeGreaterThanOrEqual(countSegments(longest));
     expect(liveTextSegments("Hi {first_name}", "Nonhlanhla")).toBe(1);
-  });
-});
-
-describe("STOP ALL", () => {
-  it("recognises STOP ALL however it is typed, and still counts it as a STOP", () => {
-    for (const reply of ["STOP ALL", "stop all", "Stop All.", "stopall", " STOP  ALL! "]) {
-      expect(isStopAllReply(reply)).toBe(true);
-      expect(isStopReply(reply)).toBe(true);
-    }
-    for (const reply of ["STOP", "stop please", "all"]) expect(isStopAllReply(reply)).toBe(false);
-  });
-
-  it("tells the guest about STOP ALL after a single STOP, and confirms STOP ALL plainly", () => {
-    expect(stopConfirmation("Mama's Kitchen")).toContain("Reply STOP ALL to stop texts from every restaurant.");
-    expect(stopAllConfirmation()).toContain("every restaurant");
-    expect(stopAllConfirmation()).not.toContain("Reply STOP");
   });
 });

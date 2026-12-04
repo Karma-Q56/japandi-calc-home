@@ -72,8 +72,8 @@ function Privacy() {
         </p>
         <h2 id="messages">Messages</h2>
         <p>
-          Reply STOP to opt out of the restaurant that last messaged you, or STOPALL to opt out of
-          every Patron venue. Every message includes a STOP line. We keep an opt-out record so a
+          Reply STOP to opt out of the restaurant that last messaged you. You can also turn messages
+          off for any restaurant in your settings. Every message includes a STOP line. We keep an opt-out record so a
           venue cannot message you again without a new choice from you.
         </p>
         <h2 id="feedback">Feedback you send</h2>

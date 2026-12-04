@@ -21,6 +21,7 @@ import {
 } from "@/lib/live-campaigns";
 import { api } from "@/api";
 import {
+  COST_PER_SEGMENT_CENTS,
   checkCopy,
   costPreview,
   eligibleMemberships,
@@ -451,7 +452,7 @@ function ComposerPage() {
   };
 
   const preview = applyFillIns(body, fillFacts, sampleName);
-  const short = balance < smsEligible.length * segments * 35;
+  const short = balance < smsEligible.length * segments * COST_PER_SEGMENT_CENTS;
   const back =
     step > 1 ? (
       <button className="cmp-back" onClick={() => setStep(step - 1)}>
@@ -700,7 +701,7 @@ function ComposerPage() {
               checked={smsOn}
               onChange={setSmsOn}
               label="SMS"
-              hint="Goes to every opted-in guest. Charged from your credit, R0.35 a segment."
+              hint="Goes to every opted-in guest. Charged from your credit, R0.45 a part."
             />
             <Switch
               checked={onPage}
@@ -806,7 +807,7 @@ function ComposerPage() {
           <h2>Send it?</h2>
           <p className="cmp-note">
             {api.audience.label(audience)}. {pushEligible.length} push recipients and {smsEligible.length} SMS
-            recipients. {smsEligible.length > 0 ? `${zar(smsEligible.length * segments * 35)} from credit.` : "Nothing charged."}
+            recipients. {smsEligible.length > 0 ? `${zar(smsEligible.length * segments * COST_PER_SEGMENT_CENTS)} from credit.` : "Nothing charged."}
           </p>
           <div className="cmp-options" role="radiogroup" aria-label="When">
             <button

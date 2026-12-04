@@ -8,16 +8,6 @@ import type { SendOutcome } from "@/server/push/channel";
 /** Words a guest can text to withdraw marketing consent. Matched on the whole message. */
 const STOP_WORDS = new Set(["stop", "stopall", "unsubscribe", "cancel", "end", "quit"]);
 
-/** True when a guest asks to stop texts from every restaurant ("STOP ALL", "stopall", "Stop all."). */
-export function isStopAllReply(body: string): boolean {
-  return body.replace(/\s+/gu, "").replace(/[.!]+$/u, "").toLowerCase() === "stopall";
-}
-
-/** The reply after STOP ALL. It never carries the STOP footer. */
-export function stopAllConfirmation(): string {
-  return "You are unsubscribed from every restaurant on Patron. You will not get any more marketing texts.";
-}
-
 /** True when an inbound SMS is an opt-out keyword (case, spacing and end punctuation ignored, so "Stop All." counts). */
 export function isStopReply(body: string): boolean {
   const word = body.replace(/\s+/gu, "").replace(/[.!]+$/u, "").toLowerCase();
@@ -27,7 +17,7 @@ export function isStopReply(body: string): boolean {
 /** The one-line reply after a STOP. It never carries the STOP footer: the guest has just opted out. */
 export function stopConfirmation(restaurantName: string): string {
   const name = restaurantName.trim() || "this restaurant";
-  return `You are unsubscribed from ${name}. You will not get any more messages from them. Reply STOP ALL to stop texts from every restaurant.`;
+  return `You are unsubscribed from ${name}. You will not get any more messages from them.`;
 }
 
 /**

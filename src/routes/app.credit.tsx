@@ -1,4 +1,5 @@
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { COST_PER_SEGMENT_CENTS } from "@/domain/campaigns";
 import { useState, useSyncExternalStore } from "react";
 import { api } from "@/api";
 import { LEDGER_LABELS } from "@/domain/credit";
@@ -77,7 +78,7 @@ function LiveCreditPage({ credit }: { credit: LiveCredit | null }) {
       <PageHeader
         eyebrow="Credit"
         title={`${formatRand(credit.availableCents)} available`}
-        intro="One SMS segment costs R0.35. Campaigns reserve the estimate first and settle the actual cost after sending, so the balance never drops below zero."
+        intro="One SMS part costs R0.45. Campaigns reserve the estimate first and settle the actual cost after sending, so the balance never drops below zero."
       />
       {isLowCredit(credit.availableCents) && (
         <p className="preview-banner" role="status">
@@ -183,11 +184,11 @@ function DemoCreditPage() {
       <PageHeader
         eyebrow={`${restaurant.name} · Credit`}
         title={`${ledger ? zar(ledger.balanceCents) : zar(0)} available`}
-        intro="One SMS segment costs R0.35. Campaigns reserve the estimate first and settle the actual cost after sending, so the balance never drops below zero."
+        intro="One SMS part costs R0.45. Campaigns reserve the estimate first and settle the actual cost after sending, so the balance never drops below zero."
       />
       <StatGrid>
         <StatCard
-          value={Math.floor((ledger?.balanceCents ?? 0) / 35)}
+          value={Math.floor((ledger?.balanceCents ?? 0) / COST_PER_SEGMENT_CENTS)}
           label="SMS segments left"
           hint="At R0.35 each, before your next top-up"
         />

@@ -16,7 +16,7 @@ const QUESTIONS = [
   {
     question: "Can a guest stop messages?",
     answer:
-      "Yes. Reply STOP to stop offers from that place. Reply STOPALL to stop offers from all places. Guests can also turn a place off under Me, then Messages.",
+      "Yes. Reply STOP to stop offers from that place. Guests can also turn a place off under Me, then Messages.",
   },
 ];
 

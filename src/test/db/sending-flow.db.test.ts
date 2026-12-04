@@ -326,7 +326,7 @@ describe.skipIf(!dbTestsEnabled)("sending flow (real database)", () => {
     }
 
     async function dueRestaurant() {
-      const t = await setup([{ name: "Thandi Nkosi" }, { name: "Not Opted", optedIn: false }], { reserveCents: 35 });
+      const t = await setup([{ name: "Thandi Nkosi" }, { name: "Not Opted", optedIn: false }], { reserveCents: 45 });
       await db.owner`update campaign set scheduled_at = ${new Date(DAY - 3_600_000)} where id = ${t.campaignId}`;
       return t;
     }
@@ -350,13 +350,13 @@ describe.skipIf(!dbTestsEnabled)("sending flow (real database)", () => {
 
       const messages = await db.owner`select status, cost_cents, provider_message_id from message where campaign_id = ${t.campaignId}`;
       expect(messages).toHaveLength(1);
-      expect(messages[0]).toMatchObject({ status: "sent", cost_cents: 35 });
+      expect(messages[0]).toMatchObject({ status: "sent", cost_cents: 45 });
 
       await runLiveSettle(appUrl!);
       const [campaign] = await db.owner`select status, actual_cost_cents from campaign where id = ${t.campaignId}`;
-      expect(campaign).toMatchObject({ status: "sent", actual_cost_cents: 35 });
+      expect(campaign).toMatchObject({ status: "sent", actual_cost_cents: 45 });
       const [balance] = await db.owner`select available_cents from restaurant_credit_balance where restaurant_id = ${t.restaurantId}`;
-      expect(balance!["available_cents"]).toBe(10000 - 35);
+      expect(balance!["available_cents"]).toBe(10000 - 45);
     });
 
     it("tries a failed send again on the next run, and gives up after three tries", async () => {

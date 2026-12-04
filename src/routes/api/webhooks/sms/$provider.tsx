@@ -2,12 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "drizzle-orm";
 import { withContext, type DatabaseTransaction } from "@/server/db";
 import { BulkSmsProvider, createBulkSmsFromEnv } from "@/server/sms";
-import { isStopAllReply, isStopReply, stopAllConfirmation, stopConfirmation, toE164 } from "@/lib/live-dispatch";
+import { isStopReply, stopConfirmation, toE164 } from "@/lib/live-dispatch";
 
 type Env = Record<string, string | undefined>;
 
 const STOP_WORDING = "I reply STOP to stop marketing texts from this restaurant.";
-const STOP_ALL_WORDING = "I reply STOP ALL to stop marketing texts from every restaurant on Patron.";
 
 /** Records the event once. Returns false when it was already seen. */
 async function claimEvent(tx: DatabaseTransaction, eventId: string): Promise<boolean> {
@@ -49,17 +48,10 @@ export const Route = createFileRoute("/api/webhooks/sms/$provider")({
               if (!isStopReply(event.body)) continue;
               const phone = toE164(event.from);
               if (!phone) continue;
-              const all = isStopAllReply(event.body);
-              const eventId = `${all ? "stopall" : "stop"}:${phone}:${event.at.getTime()}`;
+              const eventId = `stop:${phone}:${event.at.getTime()}`;
               const reply = await withContext({ databaseUrl, isOperator: true }, async (tx) => {
                 const fresh = await claimEvent(tx, eventId);
                 if (!fresh) return null;
-                if (all) {
-                  const done = await tx.execute<{ n: number }>(
-                    sql`select record_sms_stop_all(${phone}, 'bulksms', ${STOP_ALL_WORDING}) as n`,
-                  );
-                  return Number(done.rows[0]?.n ?? 0) === 0 ? null : { body: stopAllConfirmation(), sender: null };
-                }
                 const done = await tx.execute<{ n: number }>(
                   sql`select record_sms_stop(${phone}, 'bulksms', ${STOP_WORDING}) as n`,
                 );
@@ -67,14 +59,14 @@ export const Route = createFileRoute("/api/webhooks/sms/$provider")({
                 const who = await tx.execute<{ restaurant_name: string; sender: string | null }>(
                   sql`select restaurant_name, sender from stop_reply_for(${phone})`,
                 );
-                return { body: stopConfirmation(who.rows[0]?.restaurant_name ?? ""), sender: who.rows[0]?.sender ?? null };
+                return { name: who.rows[0]?.restaurant_name ?? "", sender: who.rows[0]?.sender ?? null };
               });
               if (reply) {
                 // The opt-out is already saved. A reply that fails to send must never undo it.
                 try {
                   await provider.send({
                     to: phone,
-                    body: reply.body,
+                    body: stopConfirmation(reply.name),
                     reference: `stop-${crypto.randomUUID()}`,
                     ...(reply.sender ? { from: reply.sender } : {}),
                   });
