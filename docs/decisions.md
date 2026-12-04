@@ -806,4 +806,3 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - Keys from outside services (push, PayFast, BulkSMS, email, Google) are copied from GitHub secrets on every run, when they are set.
 - Until there is a domain the app runs on the free workers.dev address. Running the button with the new address in the box switches it over.
 - The plain settings `DATA_MODE=live` and `APP_ENV=production` are in `wrangler.jsonc`.
-
