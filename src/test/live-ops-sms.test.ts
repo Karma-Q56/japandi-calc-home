@@ -13,6 +13,7 @@ vi.mock("@/server/db", () => ({
         const text = JSON.stringify(query.queryChunks ?? query);
         if (text.includes("count(*)")) return { rows: [{ n: hits.n }] };
         if (text.includes("insert into rate_limit_hit")) hits.n += 1;
+        if (text.includes("delete from rate_limit_hit")) hits.n = Math.max(0, hits.n - 1);
         return { rows: [] };
       },
     }),
@@ -87,5 +88,13 @@ describe("console SMS setup", () => {
       message: 'BulkSMS did not send it (code 400). BulkSMS said: "Bad Request: something about the route".',
     });
     expect(testSendFailure(new Error("offline"))).toContain("Could not reach BulkSMS");
+  });
+
+  it("does not count a test text BulkSMS refused", async () => {
+    send.mockRejectedValue(new BulkSmsSendError(403, "Forbidden"));
+    for (let i = 0; i < 7; i += 1) {
+      expect(await sendTestSms(operator, "0821234567")).toMatchObject({ ok: false, message: expect.stringContaining("code 403") });
+    }
+    expect(hits.n).toBe(0);
   });
 });
