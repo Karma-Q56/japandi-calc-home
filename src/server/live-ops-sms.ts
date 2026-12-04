@@ -3,7 +3,7 @@ import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
 import { getDataMode, requireDatabaseUrl } from "./db/mode";
 import { createBulkSmsFromEnv } from "./sms";
-import { BulkSmsSetupError, type BulkSmsProvider } from "./sms/BulkSmsProvider";
+import { BulkSmsSendError, BulkSmsSetupError, type BulkSmsProvider } from "./sms/BulkSmsProvider";
 import { isValidSAMobile, normalizePhone } from "@/lib/phone";
 
 // SMS setup for Patron's own console: is BulkSMS connected, how much credit is left,
@@ -120,6 +120,14 @@ async function takeTestTry(userId: string): Promise<boolean> {
   });
 }
 
+/** Plain words for a refused test send, with BulkSMS's own reason so we can fix it. */
+export function testSendFailure(error: unknown): string {
+  if (!(error instanceof BulkSmsSendError)) return "Could not reach BulkSMS. Try again in a minute.";
+  const reason = error.detail ? ` BulkSMS said: "${error.detail}".` : "";
+  if (error.status === 401) return `BulkSMS did not accept the keys (code 401).${reason}`;
+  return `BulkSMS did not send it (code ${error.status}).${reason}`;
+}
+
 export const TEST_SMS_BODY = "Patron test message: SMS is working. You do not need to reply.";
 
 export async function sendTestSms(
@@ -138,7 +146,7 @@ export async function sendTestSms(
   try {
     await sms.send({ to, body: TEST_SMS_BODY, reference: `test-${crypto.randomUUID()}` });
     return { ok: true, message: "Sent. It should arrive within a minute." };
-  } catch {
-    return { ok: false, message: "BulkSMS did not send it. Check there is credit, then try again." };
+  } catch (error) {
+    return { ok: false, message: testSendFailure(error) };
   }
 }

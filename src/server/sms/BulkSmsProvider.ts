@@ -94,6 +94,22 @@ export class BulkSmsSetupError extends Error {
   }
 }
 
+/** A send BulkSMS refused. `detail` is BulkSMS's own reason, with long digit runs (numbers) removed. */
+export class BulkSmsSendError extends Error {
+  constructor(readonly status: number, readonly detail: string | null) {
+    super(`BulkSMS send failed with HTTP ${status}`);
+    this.name = "BulkSmsSendError";
+  }
+}
+
+/** BulkSMS answers errors as {"title", "detail"}. Keep it short and never keep a phone number. */
+async function problemDetail(response: Response): Promise<string | null> {
+  const body = (await response.json().catch(() => null)) as { title?: unknown; detail?: unknown } | null;
+  const text = [body?.title, body?.detail].filter((part): part is string => typeof part === "string" && part.trim() !== "").join(": ");
+  if (!text) return null;
+  return text.replace(/\+?\d[\d\s-]{5,}\d/g, "[number]").slice(0, 200);
+}
+
 /** Same address ignoring the query string, so an old secret still counts as ours. */
 function sameAddress(a: string | undefined, b: string): boolean {
   if (!a) return false;
@@ -141,8 +157,8 @@ export class BulkSmsProvider implements SmsProvider {
       body: JSON.stringify(payload),
     });
     if (!response.ok) {
-      // Log status only: the body may echo the number or message text.
-      throw new Error(`BulkSMS send failed with HTTP ${response.status}`);
+      // The message keeps the status only: the body may echo the number or message text.
+      throw new BulkSmsSendError(response.status, await problemDetail(response));
     }
     const result: unknown = await response.json().catch(() => null);
     const first = (Array.isArray(result) ? result[0] : result) as BulkSmsMessage | undefined;

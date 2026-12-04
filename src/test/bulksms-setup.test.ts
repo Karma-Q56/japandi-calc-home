@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { BulkSmsProvider, BulkSmsSetupError } from "@/server/sms/BulkSmsProvider";
+import { BulkSmsProvider, BulkSmsSendError, BulkSmsSetupError } from "@/server/sms/BulkSmsProvider";
 
 const ORIGIN = "https://patron.example";
 
@@ -104,5 +104,16 @@ describe("BulkSMS setup", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("keeps BulkSMS's reason for a refused send, without the phone number", async () => {
+    const fetchImpl = vi.fn(async () =>
+      Response.json({ title: "Forbidden", detail: "Insufficient credits to send to +27 82 123 4567" }, { status: 403 }),
+    ) as unknown as typeof fetch;
+    const sms = new BulkSmsProvider({ tokenId: "id", tokenSecret: "secret", webhookSecret: "s", fetchImpl });
+    const error = await sms.send({ to: "+27821234567", body: "hi", reference: "r1" }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(BulkSmsSendError);
+    expect(error).toMatchObject({ status: 403, message: "BulkSMS send failed with HTTP 403" });
+    expect((error as BulkSmsSendError).detail).toBe("Forbidden: Insufficient credits to send to [number]");
   });
 });
