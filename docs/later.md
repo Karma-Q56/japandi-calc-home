@@ -40,6 +40,8 @@ The goal: one place where people find restaurants across the country. Guests use
 4. [ ] **Listings for restaurants that have not joined.** Shown as info only, with no plan. Each page has "Is this your restaurant? Claim it" and a way to ask for removal, and guests can report a place that has closed. This also helps sell: "47 people looked at your page last month."
 5. [ ] **Where the listings come from (decide before building).** Do not copy from Google Maps: it breaks Google's terms, and the paid Google Places service limits what we may store. OpenStreetMap is free to reuse with credit, but its South African restaurant coverage is patchy. Start with OpenStreetMap plus places Karma and his partner add, then owner claims. No copied photos. Get the data and privacy rules checked by someone qualified before doing this at scale.
 
+6. [ ] **Booking a table (Karma, 4 Dec).** Guests book a table on the restaurant's Patron page or from discovery (it fits Date night well). The owner sees today's bookings, and can accept, decline or mark a no-show. The guest gets a reminder by SMS or push. Decide with Karma: a deposit for busy nights, whether a booking that is honoured earns a stamp, and whether booking is for paying restaurants only.
+
 Order: labels at sign-up, then spinner and discovery with members only, then listings for restaurants that have not joined. Note: Yoco launched Yoco Loyalty in 2026 for independent businesses, so discovery is one way Patron can stand apart.
 
 ## Known problems
