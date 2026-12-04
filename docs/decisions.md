@@ -799,3 +799,10 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - Keys from outside services (push, PayFast, BulkSMS, email, Google) are copied from GitHub secrets on every run, when they are set.
 - Until there is a domain the app runs on the free workers.dev address. Running the button with the new address in the box switches it over.
 - The plain settings `DATA_MODE=live` and `APP_ENV=production` are in `wrangler.jsonc`.
+
+## SMS setup from Patron's console, and a fix that made real texts work (4 December 2026)
+
+- The SMS outbox page in the console now starts with an SMS setup panel: whether BulkSMS is connected, the credit left, whether delivery reports and STOP replies are on, and the sender name.
+- "Connect SMS reports and replies" registers both report addresses with BulkSMS from the server, using the webhook secret the deploy keeps in Cloudflare. Nobody has to copy the secret. Running it again changes nothing; an old address of ours is updated, and other webhooks on the account are left alone.
+- "Send me a test SMS" sends one text to a South African cellphone. Operators only, live app only, 5 an hour.
+- Fix: the BulkSMS code called Workers' fetch as a method of the provider, which Cloudflare refuses ("Illegal invocation"). Every real text, campaign texts included, would have failed. Found by running the console against a stand-in BulkSMS. A test now uses a strict fetch so it cannot come back.

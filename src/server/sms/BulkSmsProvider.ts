@@ -76,6 +76,37 @@ async function readJsonArray(req: Request): Promise<BulkSmsMessage[]> {
   return Array.isArray(raw) ? (raw as BulkSmsMessage[]) : [];
 }
 
+export type BulkSmsWebhookScope = "SENT" | "RECEIVED";
+
+interface BulkSmsWebhook {
+  id?: number | string;
+  name?: string;
+  url?: string;
+  triggerScope?: string;
+  active?: boolean;
+}
+
+/** A setup call to BulkSMS failed. `reason` is the HTTP status, or no_secret when the webhook secret is missing. */
+export class BulkSmsSetupError extends Error {
+  constructor(readonly reason: number | "no_secret") {
+    super(reason === "no_secret" ? "The SMS webhook secret is missing." : `BulkSMS answered with HTTP ${reason}`);
+    this.name = "BulkSmsSetupError";
+  }
+}
+
+/** Same address ignoring the query string, so an old secret still counts as ours. */
+function sameAddress(a: string | undefined, b: string): boolean {
+  if (!a) return false;
+  try {
+    const left = new URL(a);
+    const right = new URL(b);
+    return left.origin === right.origin && left.pathname === right.pathname
+      && (left.searchParams.get("kind") ?? "") === (right.searchParams.get("kind") ?? "");
+  } catch {
+    return false;
+  }
+}
+
 export class BulkSmsProvider implements SmsProvider {
   name = "bulksms";
   private readonly config: BulkSmsConfig;
@@ -83,7 +114,9 @@ export class BulkSmsProvider implements SmsProvider {
 
   constructor(config: BulkSmsConfig) {
     this.config = config;
-    this.doFetch = config.fetchImpl ?? fetch;
+    // Call the global fetch through a wrapper: Cloudflare Workers refuses fetch called as a
+    // method of another object ("Illegal invocation"), which broke every real send.
+    this.doFetch = config.fetchImpl ?? ((input, init) => fetch(input, init));
   }
 
   private authHeader(): string {
@@ -123,6 +156,81 @@ export class BulkSmsProvider implements SmsProvider {
         ? { costCents: Math.round(credits * randPerCredit * 100) }
         : {}),
     };
+  }
+
+  private async api(path: string, init?: { method: string; body?: unknown }): Promise<Response> {
+    return this.doFetch(`${this.config.baseUrl ?? "https://api.bulksms.com/v1"}${path}`, {
+      method: init?.method ?? "GET",
+      headers: {
+        Authorization: this.authHeader(),
+        ...(init?.body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      ...(init?.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+    });
+  }
+
+  /** The credit left on the BulkSMS account, or throws BulkSmsSetupError. */
+  async creditBalance(): Promise<number> {
+    const response = await this.api("/profile");
+    if (!response.ok) throw new BulkSmsSetupError(response.status);
+    const profile = (await response.json().catch(() => null)) as { credits?: { balance?: number } } | null;
+    return typeof profile?.credits?.balance === "number" ? profile.credits.balance : 0;
+  }
+
+  /** The two report addresses BulkSMS should call: delivery reports and guests' replies. */
+  webhookTargets(origin: string): { scope: BulkSmsWebhookScope; name: string; url: string }[] {
+    if (!this.config.webhookSecret) throw new BulkSmsSetupError("no_secret");
+    const base = `${origin.replace(/\/$/, "")}/api/webhooks/sms/bulksms`;
+    const secret = encodeURIComponent(this.config.webhookSecret);
+    return [
+      { scope: "SENT", name: "Patron delivery reports", url: `${base}?secret=${secret}` },
+      { scope: "RECEIVED", name: "Patron replies", url: `${base}?kind=inbound&secret=${secret}` },
+    ];
+  }
+
+  private async listWebhooks(): Promise<BulkSmsWebhook[]> {
+    const response = await this.api("/webhooks");
+    if (!response.ok) throw new BulkSmsSetupError(response.status);
+    const raw: unknown = await response.json().catch(() => []);
+    return Array.isArray(raw) ? (raw as BulkSmsWebhook[]) : [];
+  }
+
+  /** Whether each report address is already set up and switched on in BulkSMS. */
+  async webhookStatus(origin: string): Promise<Record<BulkSmsWebhookScope, boolean>> {
+    const hooks = await this.listWebhooks();
+    const status: Record<BulkSmsWebhookScope, boolean> = { SENT: false, RECEIVED: false };
+    for (const target of this.webhookTargets(origin)) {
+      status[target.scope] = hooks.some(
+        (hook) => hook.active !== false && hook.triggerScope === target.scope && hook.url === target.url,
+      );
+    }
+    return status;
+  }
+
+  /**
+   * Set up both report addresses in BulkSMS. Safe to run again: an address that is already right
+   * is kept, one of ours with an old secret or switched off is updated, and anything else is left alone.
+   */
+  async connectWebhooks(origin: string): Promise<{ created: number; updated: number; kept: number }> {
+    const hooks = await this.listWebhooks();
+    const result = { created: 0, updated: 0, kept: 0 };
+    for (const target of this.webhookTargets(origin)) {
+      const ours = hooks.find(
+        (hook) => hook.triggerScope === target.scope && sameAddress(hook.url, target.url),
+      );
+      if (ours && ours.url === target.url && ours.active !== false) {
+        result.kept += 1;
+        continue;
+      }
+      const body = { name: target.name, url: target.url, triggerScope: target.scope, active: true };
+      const response = ours?.id !== undefined
+        ? await this.api(`/webhooks/${ours.id}`, { method: "POST", body })
+        : await this.api("/webhooks", { method: "POST", body });
+      if (!response.ok) throw new BulkSmsSetupError(response.status);
+      if (ours) result.updated += 1;
+      else result.created += 1;
+    }
+    return result;
   }
 
   async verifyWebhook(req: Request): Promise<boolean> {
