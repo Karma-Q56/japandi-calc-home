@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { BulkSmsProvider, BulkSmsSendError, BulkSmsSetupError } from "@/server/sms/BulkSmsProvider";
+import { BulkSmsProvider, BulkSmsSendError, BulkSmsSetupError, bulkSmsReference } from "@/server/sms/BulkSmsProvider";
 
 const ORIGIN = "https://patron.example";
 
@@ -115,5 +115,19 @@ describe("BulkSMS setup", () => {
     expect(error).toBeInstanceOf(BulkSmsSendError);
     expect(error).toMatchObject({ status: 403, message: "BulkSMS send failed with HTTP 403" });
     expect((error as BulkSmsSendError).detail).toBe("Forbidden: Insufficient credits to send to [number]");
+  });
+
+  it("sends a reference BulkSMS accepts (1 to 20 letters or digits)", async () => {
+    let sent: { userSuppliedId?: string } = {};
+    const fetchImpl = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      sent = JSON.parse(String(init?.body));
+      return Response.json([{ id: "m1" }], { status: 201 });
+    }) as unknown as typeof fetch;
+    const sms = new BulkSmsProvider({ tokenId: "id", tokenSecret: "secret", webhookSecret: "s", fetchImpl });
+    for (const reference of ["5f0c8a1e-3b7d-4c2a-9e61-0d2f4b8a7c13", "test-5f0c8a1e-3b7d-4c2a-9e61-0d2f4b8a7c13", "stop-x", "---"]) {
+      await sms.send({ to: "+27821234567", body: "hi", reference });
+      expect(sent.userSuppliedId).toMatch(/^[A-Za-z0-9]{1,20}$/);
+    }
+    expect(bulkSmsReference("5f0c8a1e-3b7d-4c2a-9e61-0d2f4b8a7c13")).toBe("5f0c8a1e3b7d4c2a9e61");
   });
 });
