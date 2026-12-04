@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { growthOnly, restaurantOnStarter } from "./live-plan";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
 import { getDataMode } from "./db/mode";
@@ -77,6 +78,7 @@ export async function createSavedList(
   const cleaned = cleanName(name);
   if (!cleaned) return { ok: false, message: "Give the list a name of up to 80 characters." };
   if (membershipIds.length > LIST_MEMBERS_MAX) return { ok: false, message: "That list is too long." };
+  if (await restaurantOnStarter(viewer.restaurantId)) return { ok: false, message: growthOnly("Your own guest lists") };
   return withContext(
     { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
     async (transaction) => {

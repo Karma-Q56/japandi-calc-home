@@ -7,18 +7,18 @@ cannot do yet.
 
 The public website describes these, so they must work before anyone can read it.
 
-- [ ] Automatic messages: we miss you, birthdays and almost at your reward. **Remind the founder about this one.**
+- [x] Automatic messages: we miss you, birthdays and almost at your reward, on Growth and Done for you (4 Dec).
 - [ ] 30 day free trial on Starter and Growth, with no free SMS until the first paid month.
-- [ ] New plan names and prices in app billing. The app still shows Growth at R1,200 and a plan called Pro.
-- [ ] SMS at R0.45 in the app. The app still charges 35 cents.
-- [ ] Free SMS each month: 200 on Growth, 600 on Done for you.
+- [x] New plan names and prices in app billing (4 Dec).
+- [x] SMS at R0.45 in the app (4 Dec).
+- [x] Free SMS each month: 200 on Growth, 600 on Done for you (4 Dec).
 - [ ] Email offers.
-- [ ] Lock features by plan. Only the branch limit is enforced, and it allows 10 on the top plan where the website says 5.
+- [x] Lock features by plan, and 5 branches on Done for you (4 Dec). Follow up: mark Growth audiences in the campaign editor on Starter.
 - [ ] Show which offers brought guests back on real accounts (only the demo does).
 - [ ] A way for Patron to work inside a restaurant's account (custom card design and Done for you).
 - [ ] Collect birthdays when a real guest joins.
 - [ ] Show the guest's level on the real card.
-- [ ] Try a real SMS, a real phone alert and a real card payment.
+- [ ] Try a real SMS (done 4 Dec), a real phone alert and a real card payment.
 - [ ] Comparison blog post: lawyer check, check the other companies' prices again, then mark it reviewed.
 
 ## Wanted, build later

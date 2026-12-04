@@ -64,7 +64,7 @@ export type LiveBilling = {
   campaignsPaused: boolean;
 };
 
-const planKey = (plan: string) => (plan === "managed" ? "Growth" : plan === "partner" ? "Pro" : "Starter");
+const planKey = (plan: string) => (plan === "managed" ? "Growth" : plan === "partner" ? "Done for you" : "Starter");
 
 /**
  * The banner every owner screen shows. It runs on every page load, so it reads only the two things
