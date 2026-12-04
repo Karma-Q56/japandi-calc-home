@@ -155,8 +155,8 @@ describe("push helpers", () => {
     expect(reachFor("push", counts)).toBe(4);
     expect(reachFor("both", counts)).toBe(12);
     expect(heldCostCents("push", counts, 2)).toBe(0);
-    expect(heldCostCents("sms", counts, 2)).toBe(10 * 2 * 35);
-    expect(heldCostCents("both", counts, 1)).toBe(10 * 35);
+    expect(heldCostCents("sms", counts, 2)).toBe(10 * 2 * 45);
+    expect(heldCostCents("both", counts, 1)).toBe(10 * 45);
   });
 });
 

@@ -115,12 +115,12 @@ describe.skipIf(!dbTestsEnabled)("campaigns live (real database)", () => {
       select entry_type, amount_cents from credit_ledger
       where restaurant_id = ${restaurantId} and entry_type = 'reserve'`;
     expect(rows.length).toBe(1);
-    expect(rows[0]!["amount_cents"]).toBe(-70);
+    expect(rows[0]!["amount_cents"]).toBe(-90);
     const credit = await getLiveCredit(viewer);
-    expect(credit?.reservedCents).toBe(70);
-    // R100.00 on the account, R0.70 set aside, so R99.30 is left to spend (the reserve is counted once).
+    expect(credit?.reservedCents).toBe(90);
+    // R100.00 on the account, R0.90 set aside, so R99.10 is left to spend (the reserve is counted once).
     expect(credit?.balanceCents).toBe(10_000);
-    expect(credit?.availableCents).toBe(9_930);
+    expect(credit?.availableCents).toBe(9_910);
   });
 
   it("refuses when the balance is too low and never goes negative", async () => {
@@ -199,7 +199,7 @@ describe.skipIf(!dbTestsEnabled)("campaigns live (real database)", () => {
       order by entry_type`;
     expect(rows.map((r) => r["entry_type"]).sort()).toEqual(["release", "reserve"]);
     const amounts = rows.map((r) => `${r["entry_type"]}=${r["amount_cents"]}`);
-    expect(amounts.sort()).toEqual(["release=70", "reserve=-70"]);
+    expect(amounts.sort()).toEqual(["release=90", "reserve=-90"]);
     const net = rows.reduce((sum, r) => sum + Number(r["amount_cents"]), 0);
     expect(net).toBe(0);
     const credit = await getLiveCredit(viewer);

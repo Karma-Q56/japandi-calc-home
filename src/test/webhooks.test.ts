@@ -84,7 +84,7 @@ describe("inbound SMS opt-outs", () => {
     expect(reply.kind).toBe("stop");
     expect(reply.restaurantId).toBe(second.restaurantId);
     expect(reply.body).toBe(
-      `You're opted out of ${restaurant.name}. Reply STOPALL to opt out of all Patron venues.`,
+      `You're opted out of ${restaurant.name}.`,
     );
     expect(result.data.reply).toBe(reply.body);
   });

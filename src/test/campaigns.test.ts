@@ -102,7 +102,7 @@ describe("message copy", () => {
 
   it("renders the cost preview in plain language", () => {
     expect(costPreview({ recipients: 84, segments: 1, creditCents: 12000 })).toBe(
-      "84 guests x 1 segment x R0.35 = R29.40, your credit R120.00",
+      "84 guests x 1 segment x R0.45 = R37.80, your credit R120.00",
     );
   });
 });
@@ -163,7 +163,7 @@ describe("send-time re-checks", () => {
     const settled = settleCampaign({ campaignId: draft.id, actor: "owner-1" });
     expect(settled.ok).toBe(true);
     if (!settled.ok) return;
-    expect(settled.data.actualCostCents).toBe((before.length - 1) * 35);
+    expect(settled.data.actualCostCents).toBe((before.length - 1) * 45);
   });
 
   it("insufficient credit blocks confirm with a clear message", () => {

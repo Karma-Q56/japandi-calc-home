@@ -19,7 +19,7 @@ import { balanceFor, planEntries, type NewEntry } from "./credit";
 import { failure, success } from "./demo";
 import { issueTargetedCodes } from "./specials";
 
-export const COST_PER_SEGMENT_CENTS = 35;
+export const COST_PER_SEGMENT_CENTS = 45;
 export const STOP_FOOTER = "\nReply STOP to opt out.";
 export const DISPATCH_BATCH = 25;
 export const MAX_ATTEMPTS = 3;

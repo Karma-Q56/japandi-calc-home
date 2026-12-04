@@ -164,8 +164,8 @@ export function handleInboundWebhook(input: {
   withdrawMarketingConsent(target.id, "sms_reply");
   const restaurant = state.restaurants.find((item) => item.id === target.restaurantId);
   const body = restaurant
-    ? `You're opted out of ${restaurant.name}. Reply STOPALL to opt out of all Patron venues.`
-    : "You're opted out. Reply STOPALL to opt out of all Patron venues.";
+    ? `You're opted out of ${restaurant.name}.`
+    : "You're opted out.";
   recordReply({
     restaurantId: target.restaurantId,
     toPhoneE164: input.fromPhoneE164,

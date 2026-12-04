@@ -326,7 +326,7 @@ describe.skipIf(!dbTestsEnabled)("sending flow (real database)", () => {
     }
 
     async function dueRestaurant() {
-      const t = await setup([{ name: "Thandi Nkosi" }, { name: "Not Opted", optedIn: false }], { reserveCents: 35 });
+      const t = await setup([{ name: "Thandi Nkosi" }, { name: "Not Opted", optedIn: false }], { reserveCents: 45 });
       await db.owner`update campaign set scheduled_at = ${new Date(DAY - 3_600_000)} where id = ${t.campaignId}`;
       return t;
     }
@@ -336,25 +336,27 @@ describe.skipIf(!dbTestsEnabled)("sending flow (real database)", () => {
       const { provider, sent } = fakeProvider();
       const run = await runLiveDispatch(appUrl!, {}, DAY, provider);
       expect(run.claimed).toBeGreaterThanOrEqual(1);
-      const mine = sent.filter((message) => message.body.startsWith("Hi Thandi"));
+      const mine = sent.filter((message) => message.body.includes(": Hi Thandi"));
       expect(mine).toHaveLength(1);
-      expect(mine[0]!.body).toBe(`Hi Thandi, come back soon.${STOP_FOOTER}`);
+      // The restaurant name comes first: every restaurant texts from the same Patron number.
+      expect(mine[0]!.body).toMatch(/^[^:]+: Hi Thandi, come back soon\./);
+      expect(mine[0]!.body.endsWith(`: Hi Thandi, come back soon.${STOP_FOOTER}`)).toBe(true);
       expect(sent.some((message) => message.body.includes("{first_name}"))).toBe(false);
 
       // Running again sends nothing twice.
       const again = fakeProvider();
       await runLiveDispatch(appUrl!, {}, DAY + 60_000, again.provider);
-      expect(again.sent.filter((message) => message.body.startsWith("Hi Thandi"))).toHaveLength(0);
+      expect(again.sent.filter((message) => message.body.includes(": Hi Thandi"))).toHaveLength(0);
 
       const messages = await db.owner`select status, cost_cents, provider_message_id from message where campaign_id = ${t.campaignId}`;
       expect(messages).toHaveLength(1);
-      expect(messages[0]).toMatchObject({ status: "sent", cost_cents: 35 });
+      expect(messages[0]).toMatchObject({ status: "sent", cost_cents: 45 });
 
       await runLiveSettle(appUrl!);
       const [campaign] = await db.owner`select status, actual_cost_cents from campaign where id = ${t.campaignId}`;
-      expect(campaign).toMatchObject({ status: "sent", actual_cost_cents: 35 });
+      expect(campaign).toMatchObject({ status: "sent", actual_cost_cents: 45 });
       const [balance] = await db.owner`select available_cents from restaurant_credit_balance where restaurant_id = ${t.restaurantId}`;
-      expect(balance!["available_cents"]).toBe(10000 - 35);
+      expect(balance!["available_cents"]).toBe(10000 - 45);
     });
 
     it("tries a failed send again on the next run, and gives up after three tries", async () => {

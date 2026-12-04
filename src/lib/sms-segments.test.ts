@@ -36,8 +36,8 @@ describe("countSegments", () => {
 
 describe("live campaign helpers", () => {
   it("estimates cost in whole cents from recipients and segments", () => {
-    expect(COST_PER_SEGMENT_CENTS).toBe(35);
-    expect(estimateCostCents(10, 2)).toBe(700);
+    expect(COST_PER_SEGMENT_CENTS).toBe(45);
+    expect(estimateCostCents(10, 2)).toBe(900);
     expect(estimateCostCents(0, 3)).toBe(0);
     expect(estimateCostCents(-4, 1)).toBe(0);
   });

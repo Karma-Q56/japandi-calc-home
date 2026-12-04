@@ -213,7 +213,7 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
     expect(mine).toHaveLength(1);
     expect(mine[0]).toMatchObject({ title: "Smoke Cafe", body: "Hi Thandi, come back soon.", url: `/r/${t.slug}` });
     expect(mine[0]!.body).not.toContain("STOP");
-    expect(text.sent.filter((message) => message.body.startsWith("Hi Thandi"))).toHaveLength(0);
+    expect(text.sent.filter((message) => message.body.includes(": Hi Thandi"))).toHaveLength(0);
 
     // Running again sends nothing twice.
     const again = fakePush();
@@ -252,17 +252,17 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
         { name: "Text Only Guest" },
         { name: "Push Fails Guest", devices: 1 },
       ],
-      { channel: "both", reserveCents: 105 },
+      { channel: "both", reserveCents: 135 },
     );
     const failing = t.endpoints[2]![0]!;
     const push = fakePush({ [failing]: "gone" });
     const text = fakeSms();
     await runLiveDispatch(appUrl!, {}, DAY, text.provider, push.channel);
 
-    const texted = text.sent.map((message) => message.body.slice(0, 8));
-    expect(texted.filter((body) => body.startsWith("Hi Text"))).toHaveLength(1);
-    expect(texted.filter((body) => body.startsWith("Hi Push,"))).toHaveLength(1); // the guest whose push failed
-    expect(texted.filter((body) => body.startsWith("Hi Pushed"))).toHaveLength(0);
+    const texted = text.sent.map((message) => message.body);
+    expect(texted.filter((body) => body.includes(": Hi Text"))).toHaveLength(1);
+    expect(texted.filter((body) => body.includes(": Hi Push,"))).toHaveLength(1); // the guest whose push failed
+    expect(texted.filter((body) => body.includes(": Hi Pushed"))).toHaveLength(0);
 
     const rows = await messagesOf(t.campaignId);
     const byGuest = (membership: string) => rows.filter((row) => row["membership_id"] === membership);
@@ -272,9 +272,9 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
 
     await runLiveSettle(appUrl!);
     const [campaign] = await db.owner`select status, actual_cost_cents from campaign where id = ${t.campaignId}`;
-    expect(campaign).toMatchObject({ status: "sent", actual_cost_cents: 70 });
+    expect(campaign).toMatchObject({ status: "sent", actual_cost_cents: 90 });
     const [balance] = await db.owner`select available_cents from restaurant_credit_balance where restaurant_id = ${t.restaurantId}`;
-    expect(balance!["available_cents"]).toBe(10000 - 70);
+    expect(balance!["available_cents"]).toBe(10000 - 90);
   });
 
   it("Both: a push that keeps asking to retry is tried three times, then the guest is texted", async () => {
@@ -286,11 +286,11 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
     expect((await messagesOf(t.campaignId)).map((row) => `${row["channel"]}:${row["status"]}:${row["attempts"]}`)).toEqual(["push:queued:1"]);
     await runLiveDispatch(appUrl!, {}, DAY + 60_000, text.provider, push.channel);
     expect((await messagesOf(t.campaignId)).map((row) => `${row["channel"]}:${row["status"]}:${row["attempts"]}`)).toEqual(["push:queued:2"]);
-    expect(text.sent.filter((message) => message.body.startsWith("Hi Retry"))).toHaveLength(0);
+    expect(text.sent.filter((message) => message.body.includes(": Hi Retry"))).toHaveLength(0);
     await runLiveDispatch(appUrl!, {}, DAY + 120_000, text.provider, push.channel);
     const rows = await messagesOf(t.campaignId);
     expect(rows.map((row) => `${row["channel"]}:${row["status"]}`).sort()).toEqual(["push:failed", "sms:sent"]);
-    expect(text.sent.filter((message) => message.body.startsWith("Hi Retry"))).toHaveLength(1);
+    expect(text.sent.filter((message) => message.body.includes(": Hi Retry"))).toHaveLength(1);
   });
 
   it("without push keys a push campaign fails cleanly, and Both falls back to a text", async () => {
@@ -300,8 +300,8 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
     // No channel passed and no VAPID keys in the environment.
     await runLiveDispatch(appUrl!, {}, DAY, text.provider);
     expect((await messagesOf(pushOnly.campaignId))[0]).toMatchObject({ channel: "push", status: "failed", error_code: "push_not_configured" });
-    expect(text.sent.filter((message) => message.body.startsWith("Hi No Keys"))).toHaveLength(0);
-    expect(text.sent.filter((message) => message.body.startsWith("Hi Fallback"))).toHaveLength(1);
+    expect(text.sent.filter((message) => message.body.includes(": Hi No Keys"))).toHaveLength(0);
+    expect(text.sent.filter((message) => message.body.includes(": Hi Fallback"))).toHaveLength(1);
     await runLiveSettle(appUrl!);
     const [failed] = await db.owner`select status from campaign where id = ${pushOnly.campaignId}`;
     expect(failed!["status"]).toBe("failed");
@@ -371,11 +371,11 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
       expect(push.c).toMatchObject({ channel: "push", est_recipients: 1, est_cost_cents: 0 });
       expect(push.reserve).toEqual([]);
       const sms = await create("sms", 2);
-      expect(sms.c).toMatchObject({ channel: "sms", est_recipients: 2, est_cost_cents: 140 });
-      expect(sms.reserve).toEqual([-140]);
+      expect(sms.c).toMatchObject({ channel: "sms", est_recipients: 2, est_cost_cents: 180 });
+      expect(sms.reserve).toEqual([-180]);
       const both = await create("both");
-      expect(both.c).toMatchObject({ channel: "both", est_recipients: 2, est_cost_cents: 70 });
-      expect(both.reserve).toEqual([-70]);
+      expect(both.c).toMatchObject({ channel: "both", est_recipients: 2, est_cost_cents: 90 });
+      expect(both.reserve).toEqual([-90]);
 
       const bad = await create("email").then(() => null, (error: unknown) => error);
       expect((bad as Error).message).toBe("invalid_channel");

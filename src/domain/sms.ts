@@ -1,6 +1,7 @@
 import { demoRepo, updateDemo } from "@/data/repo";
 import type { Message } from "@/data/types";
 import { countSegments } from "@/lib/segments";
+import { COST_PER_SEGMENT_CENTS } from "./campaigns";
 import { withdrawMarketingConsent } from "./members";
 
 export type DeliveryStatus = "delivered" | "failed";
@@ -40,7 +41,7 @@ export class FakeSmsProvider implements SmsProvider {
       channel: "sms",
       body: input.body,
       segments,
-      costCents: 35 * segments,
+      costCents: COST_PER_SEGMENT_CENTS * segments,
       status: "queued",
       attempts: 0,
       provider: "fake",

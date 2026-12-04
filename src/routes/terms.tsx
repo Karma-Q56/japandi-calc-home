@@ -51,7 +51,7 @@ function Terms() {
           When you join you agree to receive that restaurant&apos;s loyalty offers by SMS at the
           number you gave. Consent is recorded separately for each restaurant. Every message
           includes “Reply STOP to opt out”. Reply STOP to stop messages from the restaurant that
-          last messaged you, or STOPALL to stop messages from every restaurant that uses Patron.
+          last messaged you. You can also turn messages off for any restaurant in your settings.
           Turning messages off never affects your card, stamps or rewards.
         </p>
         <h2 id="codes">Campaigns and special codes</h2>

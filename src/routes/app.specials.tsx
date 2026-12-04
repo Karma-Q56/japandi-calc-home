@@ -315,7 +315,7 @@ function DemoOffersPage({ tab, setTab }: { tab: Tab; setTab: (tab: Tab) => void 
             />
           </StatGrid>
           <p className="cmp-note">
-            One SMS segment costs R0.35. Push is free. Top up and see every charge on the credit
+            One SMS part costs R0.45. Push is free. Top up and see every charge on the credit
             page.
           </p>
           <a className="builder-secondary" href="/app/credit">

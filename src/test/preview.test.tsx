@@ -16,7 +16,7 @@ describe("guest preview surfaces", () => {
     expect(screen.getByText(/10 guests/)).toBeInTheDocument();
     expect(screen.getByText(/\d+ letters/)).toBeInTheDocument();
     expect(screen.getByText(/1 message/)).toBeInTheDocument();
-    expect(screen.getByText(/R3\.50/)).toBeInTheDocument();
+    expect(screen.getByText(/R4\.50/)).toBeInTheDocument();
   });
 
   it("adds a segment when the message crosses the single message limit", () => {
