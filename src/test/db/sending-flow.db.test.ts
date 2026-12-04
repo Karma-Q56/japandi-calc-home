@@ -336,15 +336,17 @@ describe.skipIf(!dbTestsEnabled)("sending flow (real database)", () => {
       const { provider, sent } = fakeProvider();
       const run = await runLiveDispatch(appUrl!, {}, DAY, provider);
       expect(run.claimed).toBeGreaterThanOrEqual(1);
-      const mine = sent.filter((message) => message.body.startsWith("Hi Thandi"));
+      const mine = sent.filter((message) => message.body.includes(": Hi Thandi"));
       expect(mine).toHaveLength(1);
-      expect(mine[0]!.body).toBe(`Hi Thandi, come back soon.${STOP_FOOTER}`);
+      // The restaurant name comes first: every restaurant texts from the same Patron number.
+      expect(mine[0]!.body).toMatch(/^[^:]+: Hi Thandi, come back soon\./);
+      expect(mine[0]!.body.endsWith(`: Hi Thandi, come back soon.${STOP_FOOTER}`)).toBe(true);
       expect(sent.some((message) => message.body.includes("{first_name}"))).toBe(false);
 
       // Running again sends nothing twice.
       const again = fakeProvider();
       await runLiveDispatch(appUrl!, {}, DAY + 60_000, again.provider);
-      expect(again.sent.filter((message) => message.body.startsWith("Hi Thandi"))).toHaveLength(0);
+      expect(again.sent.filter((message) => message.body.includes(": Hi Thandi"))).toHaveLength(0);
 
       const messages = await db.owner`select status, cost_cents, provider_message_id from message where campaign_id = ${t.campaignId}`;
       expect(messages).toHaveLength(1);

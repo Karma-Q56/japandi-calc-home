@@ -213,7 +213,7 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
     expect(mine).toHaveLength(1);
     expect(mine[0]).toMatchObject({ title: "Smoke Cafe", body: "Hi Thandi, come back soon.", url: `/r/${t.slug}` });
     expect(mine[0]!.body).not.toContain("STOP");
-    expect(text.sent.filter((message) => message.body.startsWith("Hi Thandi"))).toHaveLength(0);
+    expect(text.sent.filter((message) => message.body.includes(": Hi Thandi"))).toHaveLength(0);
 
     // Running again sends nothing twice.
     const again = fakePush();
@@ -259,10 +259,10 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
     const text = fakeSms();
     await runLiveDispatch(appUrl!, {}, DAY, text.provider, push.channel);
 
-    const texted = text.sent.map((message) => message.body.slice(0, 8));
-    expect(texted.filter((body) => body.startsWith("Hi Text"))).toHaveLength(1);
-    expect(texted.filter((body) => body.startsWith("Hi Push,"))).toHaveLength(1); // the guest whose push failed
-    expect(texted.filter((body) => body.startsWith("Hi Pushed"))).toHaveLength(0);
+    const texted = text.sent.map((message) => message.body);
+    expect(texted.filter((body) => body.includes(": Hi Text"))).toHaveLength(1);
+    expect(texted.filter((body) => body.includes(": Hi Push,"))).toHaveLength(1); // the guest whose push failed
+    expect(texted.filter((body) => body.includes(": Hi Pushed"))).toHaveLength(0);
 
     const rows = await messagesOf(t.campaignId);
     const byGuest = (membership: string) => rows.filter((row) => row["membership_id"] === membership);
@@ -286,11 +286,11 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
     expect((await messagesOf(t.campaignId)).map((row) => `${row["channel"]}:${row["status"]}:${row["attempts"]}`)).toEqual(["push:queued:1"]);
     await runLiveDispatch(appUrl!, {}, DAY + 60_000, text.provider, push.channel);
     expect((await messagesOf(t.campaignId)).map((row) => `${row["channel"]}:${row["status"]}:${row["attempts"]}`)).toEqual(["push:queued:2"]);
-    expect(text.sent.filter((message) => message.body.startsWith("Hi Retry"))).toHaveLength(0);
+    expect(text.sent.filter((message) => message.body.includes(": Hi Retry"))).toHaveLength(0);
     await runLiveDispatch(appUrl!, {}, DAY + 120_000, text.provider, push.channel);
     const rows = await messagesOf(t.campaignId);
     expect(rows.map((row) => `${row["channel"]}:${row["status"]}`).sort()).toEqual(["push:failed", "sms:sent"]);
-    expect(text.sent.filter((message) => message.body.startsWith("Hi Retry"))).toHaveLength(1);
+    expect(text.sent.filter((message) => message.body.includes(": Hi Retry"))).toHaveLength(1);
   });
 
   it("without push keys a push campaign fails cleanly, and Both falls back to a text", async () => {
@@ -300,8 +300,8 @@ describe.skipIf(!dbTestsEnabled)("finished sending (real database)", () => {
     // No channel passed and no VAPID keys in the environment.
     await runLiveDispatch(appUrl!, {}, DAY, text.provider);
     expect((await messagesOf(pushOnly.campaignId))[0]).toMatchObject({ channel: "push", status: "failed", error_code: "push_not_configured" });
-    expect(text.sent.filter((message) => message.body.startsWith("Hi No Keys"))).toHaveLength(0);
-    expect(text.sent.filter((message) => message.body.startsWith("Hi Fallback"))).toHaveLength(1);
+    expect(text.sent.filter((message) => message.body.includes(": Hi No Keys"))).toHaveLength(0);
+    expect(text.sent.filter((message) => message.body.includes(": Hi Fallback"))).toHaveLength(1);
     await runLiveSettle(appUrl!);
     const [failed] = await db.owner`select status from campaign where id = ${pushOnly.campaignId}`;
     expect(failed!["status"]).toBe("failed");

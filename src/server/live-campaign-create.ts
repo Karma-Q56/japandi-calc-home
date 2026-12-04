@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
 import { getDataMode } from "./db/mode";
-import { messageSegments } from "@/domain/campaigns";
+import { liveTextSegments } from "@/lib/live-dispatch";
 import {
   CODE_PATTERN,
   LIVE_CHANNELS,
@@ -137,7 +137,7 @@ export async function createLiveCampaign(
   }
   // The credit held is never below what the text really needs (name filled in, STOP line added),
   // whatever the browser sent.
-  const segments = Math.max(input.segments, messageSegments(body, SEGMENT_SAMPLE_NAME));
+  const segments = Math.max(input.segments, liveTextSegments(body, SEGMENT_SAMPLE_NAME));
   const channel: LiveChannel = input.channel ?? "sms";
   if (!LIVE_CHANNELS.includes(channel)) return { ok: false, message: REFUSALS["invalid_channel"]! };
   const audience = input.audience as { type: AudienceType };

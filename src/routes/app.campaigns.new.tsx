@@ -1,4 +1,5 @@
 import { createFileRoute, redirect, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { liveTextSegments } from "@/lib/live-dispatch";
 import { countLabel } from "@/lib/count-label";
 import { useEffect, useState } from "react";
 import { getDataModeFn } from "@/server/live";
@@ -79,8 +80,8 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  // Counted as the guest receives it: a long first name filled in and the STOP line added.
-  const segments = messageSegments(body, SEGMENT_SAMPLE_NAME);
+  // Counted as the guest receives it: your name first, a long first name filled in and the STOP line added.
+  const segments = liveTextSegments(body, SEGMENT_SAMPLE_NAME);
   const recipients = counts === null ? null : reachFor(channel, counts);
   const cost = counts === null ? 0 : heldCostCents(channel, counts, segments);
   const liveAudience = (): CampaignAudience => {
@@ -151,7 +152,7 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
           <FormField label="Campaign name" hint="Only you see this name.">
             <input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
           </FormField>
-          <FormField label="Message" hint={`${body.length} of ${MESSAGE_MAX} characters, ${segments} ${segments === 1 ? "text" : "texts"} each. The STOP line is added for you.`}>
+          <FormField label="Message" hint={`${body.length} of ${MESSAGE_MAX} characters, ${segments} ${segments === 1 ? "text" : "texts"} each. Your restaurant's name and the STOP line are added for you.`}>
             <textarea value={body} maxLength={MESSAGE_MAX} onChange={(event) => setBody(event.target.value)} />
           </FormField>
           <TopicPicker

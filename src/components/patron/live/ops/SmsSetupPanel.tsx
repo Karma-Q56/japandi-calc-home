@@ -6,6 +6,9 @@ import type { SmsSetupStatus } from "@/server/live-ops-sms";
 // The console's SMS setup: is BulkSMS connected, credit left, connect reports and replies,
 // and send a test text. Shown above the live SMS outbox.
 
+/** Below this many BulkSMS credits the console warns, so Patron tops up before texts start failing. */
+export const LOW_BULKSMS_CREDITS = 200;
+
 type Loaded = SmsSetupStatus | { ok: false; message: string } | null;
 
 export function SmsSetupPanel() {
@@ -40,6 +43,7 @@ export function SmsSetupPanel() {
     }));
     setNotice(result.message);
     setBusy(false);
+    if (result.ok) await load();
   };
 
   return (
@@ -65,10 +69,16 @@ export function SmsSetupPanel() {
             </Badge>
             <Badge tone={setup.replies ? "sent" : undefined}>{setup.replies ? "STOP replies on" : "STOP replies off"}</Badge>
           </div>
+          {setup.credits < LOW_BULKSMS_CREDITS && (
+            <p role="alert">
+              BulkSMS credit is low. Every restaurant's texts stop when it runs out, even if they have Patron credit.
+              Top up on bulksms.com.
+            </p>
+          )}
           <p>
             {setup.sender
               ? `Texts are sent from "${setup.sender}".`
-              : "Texts are sent from a BulkSMS number, because no sender name is set."}
+              : "Texts come from one BulkSMS number for every restaurant, so each text starts with the restaurant's name."}
           </p>
           {(!setup.deliveryReports || !setup.replies) && (
             <>

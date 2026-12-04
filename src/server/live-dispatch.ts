@@ -39,6 +39,24 @@ export function livePushChannel(env: DispatchEnv): PushChannel {
   return createWebPushChannel(readVapid(env));
 }
 
+/** The restaurant name for each claimed text, by message id. Missing names just leave the name off. */
+async function restaurantNamesFor(databaseUrl: string, messageIds: string[]): Promise<Map<string, string>> {
+  if (messageIds.length === 0) return new Map();
+  try {
+    const rows = await withContext({ databaseUrl, isOperator: true }, async (tx) =>
+      tx.execute<{ message_id: string; name: string }>(sql`
+        select m.id::text as message_id, r.name
+        from message m
+        join restaurant r on r.id = m.restaurant_id
+        where m.id in (${sql.join(messageIds.map((id) => sql`${id}::uuid`), sql`, `)})
+      `),
+    );
+    return new Map(rows.rows.map((row) => [row.message_id, row.name]));
+  } catch {
+    return new Map();
+  }
+}
+
 type ClaimedPush = {
   message_id: string;
   body: string;
@@ -117,13 +135,16 @@ export async function runLiveDispatch(
   });
   if (batch.length === 0) return result;
 
+  // Every restaurant texts from the same Patron number, so each text starts with the restaurant's name.
+  const names = await restaurantNamesFor(databaseUrl, batch.map((row) => row.message_id));
+
   const sms = provider ?? liveSmsProvider(env);
   for (const row of batch) {
     let sent: Awaited<ReturnType<SmsProvider["send"]>> | null = null;
     try {
       sent = await sms.send({
         to: row.phone,
-        body: guestMessage(row.body, row.first_name),
+        body: guestMessage(row.body, row.first_name, names.get(row.message_id) ?? null),
         reference: row.message_id,
         ...(row.sender ? { from: row.sender } : {}),
       });

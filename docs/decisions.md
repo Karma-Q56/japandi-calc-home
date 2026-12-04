@@ -798,6 +798,14 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - "Send me a test SMS" sends one text to a South African cellphone. Operators only, live app only, 5 an hour.
 - Fix: the BulkSMS code called Workers' fetch as a method of the provider, which Cloudflare refuses ("Illegal invocation"). Every real text, campaign texts included, would have failed. Found by running the console against a stand-in BulkSMS. A test now uses a strict fetch so it cannot come back.
 
+## Texts name the restaurant, STOP ALL, and a low credit warning (4 December 2026)
+
+- South African networks do not allow sender names, so every restaurant's texts come from the same BulkSMS number and land in one conversation on the guest's phone. Every text now starts with the restaurant's name ("Mama's Kitchen: ..."), in plain characters and at most 20 of them, so it never makes a text cost more than the estimate. If the owner already starts with the name it is not repeated.
+- The campaign estimate counts the longest possible name, so the credit held is never too small. The real charge is still the parts BulkSMS reports.
+- A guest can reply STOP ALL to stop texts from every restaurant at once (migration 0045, `record_sms_stop_all`). A plain STOP still stops the restaurant that texted last, and its reply now mentions STOP ALL.
+- The console's SMS panel warns when BulkSMS credit is under 200, because every restaurant's texts stop when Patron's BulkSMS credit runs out. It also refreshes after a test text.
+- The price per text is still 35 cents per part in the database, while the website says R0.45. Karma to choose.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.

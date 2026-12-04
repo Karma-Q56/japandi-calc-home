@@ -2,10 +2,21 @@
 // are unit tested directly. The server modules call these helpers.
 
 import { STOP_FOOTER, inQuietHours, nextEightAm, renderBody } from "@/domain/campaigns";
+import { countSegments, hasNonGsm7, sanitizeForGsm7 } from "@/lib/segments";
 import type { SendOutcome } from "@/server/push/channel";
 
 /** Words a guest can text to withdraw marketing consent. Matched on the whole message. */
 const STOP_WORDS = new Set(["stop", "stopall", "unsubscribe", "cancel", "end", "quit"]);
+
+/** True when a guest asks to stop texts from every restaurant ("STOP ALL", "stopall", "Stop all."). */
+export function isStopAllReply(body: string): boolean {
+  return body.replace(/\s+/gu, "").replace(/[.!]+$/u, "").toLowerCase() === "stopall";
+}
+
+/** The reply after STOP ALL. It never carries the STOP footer. */
+export function stopAllConfirmation(): string {
+  return "You are unsubscribed from every restaurant on Patron. You will not get any more marketing texts.";
+}
 
 /** True when an inbound SMS is an opt-out keyword (case, spacing and end punctuation ignored, so "Stop All." counts). */
 export function isStopReply(body: string): boolean {
@@ -16,7 +27,7 @@ export function isStopReply(body: string): boolean {
 /** The one-line reply after a STOP. It never carries the STOP footer: the guest has just opted out. */
 export function stopConfirmation(restaurantName: string): string {
   const name = restaurantName.trim() || "this restaurant";
-  return `You are unsubscribed from ${name}. You will not get any more messages from them.`;
+  return `You are unsubscribed from ${name}. You will not get any more messages from them. Reply STOP ALL to stop texts from every restaurant.`;
 }
 
 /**
@@ -38,9 +49,37 @@ export function firstNameOf(name: string | null | undefined): string {
   return first.length > 0 ? first : "friend";
 }
 
-/** The text a guest receives: fill-ins replaced, then the STOP line. */
-export function guestMessage(template: string, name: string | null | undefined): string {
-  return withStopFooter(renderBody(template, firstNameOf(name)));
+/** Longest restaurant name put at the start of a text. Longer names are cut. */
+export const SMS_NAME_MAX = 20;
+
+/**
+ * The restaurant name as it starts a text: plain characters only (a curly quote or emoji would make
+ * the whole text cost more), at most SMS_NAME_MAX characters. Empty when nothing usable is left.
+ */
+export function smsName(restaurantName: string | null | undefined): string {
+  const plain = sanitizeForGsm7(restaurantName ?? "").text;
+  const kept = [...plain].filter((character) => !hasNonGsm7(character)).join("");
+  return kept.replace(/\s+/gu, " ").trim().slice(0, SMS_NAME_MAX).trim();
+}
+
+/**
+ * The text a guest receives: the restaurant's name first (every restaurant texts from the same
+ * Patron number, so the guest must see who it is from), then the fill-ins, then the STOP line.
+ */
+export function guestMessage(
+  template: string,
+  name: string | null | undefined,
+  restaurantName?: string | null,
+): string {
+  const text = renderBody(template, firstNameOf(name));
+  const label = smsName(restaurantName);
+  const named = label && !text.toLowerCase().startsWith(label.toLowerCase()) ? `${label}: ${text}` : text;
+  return withStopFooter(named);
+}
+
+/** Message parts for a live campaign text, counted with the longest name and a long first name. */
+export function liveTextSegments(template: string, sampleFirstName: string): number {
+  return Math.max(1, countSegments(withStopFooter(`${"X".repeat(SMS_NAME_MAX)}: ${renderBody(template, sampleFirstName)}`)));
 }
 
 /** Retry rule: a message can be attempted again until it has used MAX_ATTEMPTS tries. */
