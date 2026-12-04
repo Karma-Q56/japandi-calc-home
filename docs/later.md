@@ -69,3 +69,7 @@ Order: labels at sign-up, then spinner and discovery with members only, then lis
 - QR sign words are kept per device. Move them to the database if owners want them on every device.
 - The demo public page logs a "hydration" warning when the saved demo data differs from the sample (for example a new banner). The page still shows the right thing. It happened before too.
 - The owner Getting started list remembers "Hide for now", "Close" and "I already put it up" on that device only. Move them to the database if owners use several devices.
+
+## Patron's own console (operator section) (asked 3 Dec)
+
+- Karma asked to be reminded once the go-live setup (hosting, push, payments, email, SMS) is done: the operator console (`/ops`) has had little work compared with the owner and guest sides. Plan it with Karma before building.

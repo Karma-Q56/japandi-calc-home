@@ -5,7 +5,7 @@ name: Deploy live app
 #
 # Secrets in GitHub (Settings, Secrets and variables, Actions):
 #   Needed:   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, PRODUCTION_DATABASE_URL (already there).
-#   Optional: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, PAYFAST_MODE, PAYFAST_MERCHANT_ID,
+#   Optional (push keys are made automatically when missing): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, PAYFAST_MODE, PAYFAST_MERCHANT_ID,
 #             PAYFAST_MERCHANT_KEY, PAYFAST_PASSPHRASE, PATRON_BANK_DETAILS, BULKSMS_TOKEN_ID,
 #             BULKSMS_TOKEN_SECRET, SMS_DEFAULT_SENDER, AUTH_EMAIL_WEBHOOK_URL, GOOGLE_CLIENT_ID,
 #             GOOGLE_CLIENT_SECRET. Each one that is set is copied to the Worker on every run.
@@ -140,6 +140,45 @@ jobs:
             console.log(Object.keys(out).length ? "Copying: " + Object.keys(out).join(", ") : "No optional secrets set yet");
           ' VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT PAYFAST_MODE PAYFAST_MERCHANT_ID PAYFAST_MERCHANT_KEY PAYFAST_PASSPHRASE PATRON_BANK_DETAILS BULKSMS_TOKEN_ID BULKSMS_TOKEN_SECRET SMS_DEFAULT_SENDER AUTH_EMAIL_WEBHOOK_URL GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET
           if [ "$(cat "$file")" != "{}" ]; then npx wrangler secret bulk "$file" --name "$WORKER" >/dev/null; fi
+          rm -f "$file"
+
+      - name: Make the push notification keys once
+        # Push needs one key pair for the life of the app. If GitHub did not provide one and
+        # Cloudflare has none yet, make it here. Existing keys are never replaced, because new
+        # keys would switch off notifications on every phone that already turned them on.
+        env:
+          INPUT_URL: ${{ github.event.inputs.app_url }}
+          WORKERS_URL: ${{ steps.deploy.outputs.workers_url }}
+        run: |
+          set -euo pipefail
+          existing=$(npx wrangler secret list --name "$WORKER" --format json | jq -r '.[].name')
+          has() { printf '%s\n' "$existing" | grep -qx "$1"; }
+          subject="${INPUT_URL:-$WORKERS_URL}"
+          subject="${subject%/}"
+          file=$(mktemp)
+          if ! has VAPID_PUBLIC_KEY && ! has VAPID_PRIVATE_KEY; then
+            FILE="$file" SUBJECT="$subject" node -e '
+              const { generateKeyPairSync } = require("crypto");
+              const { privateKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+              const jwk = privateKey.export({ format: "jwk" });
+              const pub = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, "base64url"), Buffer.from(jwk.y, "base64url")]);
+              if (pub.length !== 65 || Buffer.from(jwk.d, "base64url").length !== 32) throw new Error("Unexpected key size");
+              console.log("::add-mask::" + jwk.d);
+              const out = { VAPID_PUBLIC_KEY: pub.toString("base64url"), VAPID_PRIVATE_KEY: jwk.d };
+              if (process.env.SUBJECT) out.VAPID_SUBJECT = process.env.SUBJECT;
+              require("fs").writeFileSync(process.env.FILE, JSON.stringify(out));
+            '
+            npx wrangler secret bulk "$file" --name "$WORKER" >/dev/null
+            if [ -n "$subject" ]; then existing="$existing
+          VAPID_SUBJECT"; fi
+            echo "Push keys made"
+          else
+            echo "Push keys kept"
+          fi
+          if ! has VAPID_SUBJECT && [ -n "$subject" ]; then
+            printf '%s' "$subject" | npx wrangler secret put VAPID_SUBJECT --name "$WORKER" >/dev/null
+            echo "Push contact address set"
+          fi
           rm -f "$file"
 
       - name: Check the live app answers
