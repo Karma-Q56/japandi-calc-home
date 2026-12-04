@@ -110,6 +110,12 @@ async function problemDetail(response: Response): Promise<string | null> {
   return text.replace(/\+?\d[\d\s-]{5,}\d/g, "[number]").slice(0, 200);
 }
 
+/** A reference BulkSMS accepts: 1 to 20 letters or digits. */
+export function bulkSmsReference(reference: string): string {
+  const compact = reference.replace(/[^A-Za-z0-9]/g, "").slice(0, 20);
+  return compact.length > 0 ? compact : "patron";
+}
+
 /** Same address ignoring the query string, so an old secret still counts as ours. */
 function sameAddress(a: string | undefined, b: string): boolean {
   if (!a) return false;
@@ -145,8 +151,9 @@ export class BulkSmsProvider implements SmsProvider {
       to: msg.to.replace(/\s+/g, ""),
       body: msg.body,
       ...(from ? { from } : {}),
-      // Lets us match delivery reports back to our own message row.
-      userSuppliedId: msg.reference.slice(0, 36),
+      // Our reference, shown in BulkSMS's reports. BulkSMS refuses more than 20 characters,
+      // so keep letters and digits only and cut to 20. Delivery reports are matched by BulkSMS's own id.
+      userSuppliedId: bulkSmsReference(msg.reference),
     };
     const response = await this.doFetch(`${this.config.baseUrl ?? "https://api.bulksms.com/v1"}/messages`, {
       method: "POST",
