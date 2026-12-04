@@ -4,6 +4,7 @@ import { listOutboxFn, outboxSummaryFn } from "@/server/live-ops-inbox-fns";
 import type { OutboxRow, OutboxSummary } from "@/server/live-ops-inbox";
 import { outboxStatusLabel } from "@/lib/live-ops-inbox";
 import { formatRand } from "@/lib/money";
+import { SmsSetupPanel } from "./SmsSetupPanel";
 
 // Live operator outbox: SMS messages with a status filter. Phones arrive already masked
 // (country code and last three digits), so they are never shown in full here.
@@ -38,6 +39,8 @@ export function LiveOpsOutbox({ initial, summary }: { initial: OutboxRow[]; summ
         title="SMS outbox."
         intro="Every SMS sent or queued for guests, and what happened to it. Phone numbers are masked."
       />
+
+      <SmsSetupPanel />
 
       <StatGrid>
         <StatCard value={counts.queued} label="Waiting to send" hint="Waiting for the dispatcher." />

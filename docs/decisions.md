@@ -791,6 +791,13 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - **Guests (light).** The first time a guest opens a card, a short box under the card says how it works in three lines (show the card at the till, how many stamps for which reward, choose your messages) and "Got it". After that only a small "How your card works" link stays.
 - No pop-ups, no tours, no database change. The hide choices are kept on the device.
 
+## SMS setup from Patron's console, and a fix that made real texts work (4 December 2026)
+
+- The SMS outbox page in the console now starts with an SMS setup panel: whether BulkSMS is connected, the credit left, whether delivery reports and STOP replies are on, and the sender name.
+- "Connect SMS reports and replies" registers both report addresses with BulkSMS from the server, using the webhook secret the deploy keeps in Cloudflare. Nobody has to copy the secret. Running it again changes nothing; an old address of ours is updated, and other webhooks on the account are left alone.
+- "Send me a test SMS" sends one text to a South African cellphone. Operators only, live app only, 5 an hour.
+- Fix: the BulkSMS code called Workers' fetch as a method of the provider, which Cloudflare refuses ("Illegal invocation"). Every real text, campaign texts included, would have failed. Found by running the console against a stand-in BulkSMS. A test now uses a strict fetch so it cannot come back.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.
