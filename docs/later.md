@@ -30,6 +30,18 @@ The public website describes these, so they must work before anyone can read it.
 - [ ] Much more card customising.
 - [ ] NFC tap tags that open the restaurant's page. Stamps still need a staff PIN. Maybe.
 
+## Discovery: "Fresha, but for restaurants" (Karma's idea, 4 Dec)
+
+The goal: one place where people find restaurants across the country. Guests use it for free, and the restaurants that pay get the loyalty tools. Build this after launch, apart from step 1.
+
+1. [ ] **Labels at sign-up (can be done now).** During setup the owner picks a cuisine (pizza, sushi, shisanyama, Indian and so on) and a few vibes (date night, live music, family friendly, halaal, outdoor seating, cheap eats). Every restaurant that joins is then ready for discovery.
+2. [ ] **"Where should we eat?" spinner.** Spin across everything near you, or pick a cuisine or vibe and spin inside it. Filters for area, price and open now, so it never lands on a closed place or one an hour away. When it lands on a Patron restaurant, show "you earn stamps here". Reuse the prize wheel we already have.
+3. [ ] **Discovery sections.** Search by area like today, plus quick sections such as Date night and For the music heads, built from the vibe labels.
+4. [ ] **Listings for restaurants that have not joined.** Shown as info only, with no plan. Each page has "Is this your restaurant? Claim it" and a way to ask for removal, and guests can report a place that has closed. This also helps sell: "47 people looked at your page last month."
+5. [ ] **Where the listings come from (decide before building).** Do not copy from Google Maps: it breaks Google's terms, and the paid Google Places service limits what we may store. OpenStreetMap is free to reuse with credit, but its South African restaurant coverage is patchy. Start with OpenStreetMap plus places Karma and his partner add, then owner claims. No copied photos. Get the data and privacy rules checked by someone qualified before doing this at scale.
+
+Order: labels at sign-up, then spinner and discovery with members only, then listings for restaurants that have not joined. Note: Yoco launched Yoco Loyalty in 2026 for independent businesses, so discovery is one way Patron can stand apart.
+
 ## Known problems
 
 - [ ] In the demo, the link that signs you in and opens the till sometimes lands on the log in page, so one browser test fails now and then. It happens on the version before website version 4 too.
