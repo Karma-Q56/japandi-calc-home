@@ -806,6 +806,15 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - No STOP ALL (Karma: "stop is fine, stop all is a no no"). Texts and replies only mention STOP, which stops the restaurant that texted last. Guests can turn any restaurant off in their settings. The help answers, terms and privacy page no longer mention STOPALL.
 - The console's SMS panel warns when BulkSMS credit is under 200, because every restaurant's texts stop when Patron's BulkSMS credit runs out. It also refreshes after a test text.
 
+## Automatic messages (4 December 2026)
+
+- The website promises "We miss you, birthdays and almost at your reward. They send themselves." The owner now switches each one on once on the Campaigns page, picks push (free), text or push first then text, and the wording. Defaults are off and push.
+- Every morning the nightly job (08:00 SAST) makes one campaign per switched-on message for that day (code like MY261204, sent at 10:00), only when at least one guest fits. The normal sender does the rest, so consent, message choices, quiet hours, the weekly cap, the restaurant name at the start of texts and the credit ledger all apply unchanged.
+- Who gets them: We miss you, last visit at least 14 to 90 days ago (owner picks), once per 60 days. Happy birthday, birthday today, once a year. Almost at your reward, 1 to 3 stamps away (owner picks) and not an empty card, once between two visits. Only messages from other days count, so a campaign never blocks its own push or text.
+- Not enough credit: "Both" goes out as push only; text-only is skipped that day with a note in the activity log.
+- Migration 0046 (auto_message table, save_auto_message, run_auto_messages, campaign_audience_ids with three new types). The app role can only read auto_message, and still cannot call campaign_audience_ids directly.
+- Not yet: limiting automatic messages to Growth and Done for you (comes with the plans work).
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.
