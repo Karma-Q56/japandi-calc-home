@@ -68,6 +68,7 @@ describe.skipIf(!dbTestsEnabled)("automatic messages (real database)", () => {
 
   async function restaurantWithOwner(creditCents: number) {
     const restaurant = await makeRestaurant(db.owner, fixtures, { status: "active", name: "Auto Cafe" });
+    await db.owner`update restaurant set plan = 'managed' where id = ${restaurant.id}`;
     const ownerId = await makeAppUser(db.owner, fixtures, { role: "owner", restaurantId: restaurant.id });
     if (creditCents > 0) {
       await db.owner`
@@ -203,6 +204,7 @@ describe.skipIf(!dbTestsEnabled)("automatic messages (real database)", () => {
 
   it("makes nothing for draft restaurants, switched-off messages or after 20:00", async () => {
     const draft = await makeRestaurant(db.owner, fixtures, { status: "draft" });
+    await db.owner`update restaurant set plan = 'managed' where id = ${draft.id}`;
     const draftOwner = await makeAppUser(db.owner, fixtures, { role: "owner", restaurantId: draft.id });
     await guest(draft.id, { lastVisitDaysAgo: 40 });
     await save(draftOwner, draft.id, "miss_you", "push");
@@ -215,6 +217,22 @@ describe.skipIf(!dbTestsEnabled)("automatic messages (real database)", () => {
     expect(await campaignsOf(late.restaurantId)).toHaveLength(0);
     await db.owner`update auto_message set enabled = true where restaurant_id = ${late.restaurantId}`;
     expect(await runAuto(new Date("2026-06-15T18:30:00Z"))).toBe(0);
+  });
+
+  it("Starter can save the wording but not switch it on, and a Starter restaurant is never sent one", async () => {
+    const { restaurantId, ownerId } = await restaurantWithOwner(10_000);
+    await guest(restaurantId, { lastVisitDaysAgo: 40 });
+    await db.owner`update restaurant set plan = 'starter' where id = ${restaurantId}`;
+    const refused = await save(ownerId, restaurantId, "miss_you", "sms").then(() => null, (error: unknown) => error);
+    expect(String((refused as { message?: string })?.message ?? refused)).toContain("plan_required");
+    await asApp(db.app, { restaurantId }, (tx) =>
+      tx`select save_auto_message(${restaurantId}::uuid, ${ownerId}, 'miss_you', false, 'sms', 'Hi', 30, 1, 1)`,
+      { rollback: false },
+    );
+    // Switched on while on Growth, then moved to Starter: nothing goes out.
+    await db.owner`update auto_message set enabled = true where restaurant_id = ${restaurantId}`;
+    await runAuto(NOW);
+    expect(await campaignsOf(restaurantId)).toHaveLength(0);
   });
 
   it("refuses a non-operator for the nightly run and the guest picker", async () => {

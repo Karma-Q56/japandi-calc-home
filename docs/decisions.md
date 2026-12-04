@@ -813,7 +813,7 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - Who gets them: We miss you, last visit at least 14 to 90 days ago (owner picks), once per 60 days. Happy birthday, birthday today, once a year. Almost at your reward, 1 to 3 stamps away (owner picks) and not an empty card, once between two visits. Only messages from other days count, so a campaign never blocks its own push or text.
 - Not enough credit: "Both" goes out as push only; text-only is skipped that day with a note in the activity log.
 - Migration 0046 (auto_message table, save_auto_message, run_auto_messages, campaign_audience_ids with three new types). The app role can only read auto_message, and still cannot call campaign_audience_ids directly.
-- Not yet: limiting automatic messages to Growth and Done for you (comes with the plans work).
+- Only on Growth and Done for you, as the website says. On Starter the owner can write the wording but not switch it on (`plan_required`), and the morning job skips Starter restaurants, so a restaurant moved down to Starter stops sending.
 
 ## Deploying the live app from GitHub (3 December 2026)
 

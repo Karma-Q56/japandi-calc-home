@@ -7,7 +7,7 @@ cannot do yet.
 
 The public website describes these, so they must work before anyone can read it.
 
-- [x] Automatic messages: we miss you, birthdays and almost at your reward (4 Dec). Still to do: only on Growth and Done for you.
+- [x] Automatic messages: we miss you, birthdays and almost at your reward, on Growth and Done for you (4 Dec).
 - [ ] 30 day free trial on Starter and Growth, with no free SMS until the first paid month.
 - [ ] New plan names and prices in app billing. The app still shows Growth at R1,200 and a plan called Pro.
 - [x] SMS at R0.45 in the app (4 Dec).

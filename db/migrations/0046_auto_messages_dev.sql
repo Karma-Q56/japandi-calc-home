@@ -12,6 +12,7 @@
 --   auto_miss_you: last visit at least N days ago (14 to 90), at most once per 60 days.
 --   auto_birthday: birthday today (Johannesburg), at most once a year.
 --   auto_almost_reward: 1 to 3 stamps from the reward, at most once between two visits.
+-- - Only on Growth and Done for you (any plan but starter). Starter can save the wording, not switch on.
 -- - No guests, no campaign. Not enough credit for the texts: "Both" goes out as push only, and
 --   "SMS" is skipped for that day with a note in the activity log.
 --
@@ -71,6 +72,10 @@ begin
   end if;
   if p_days not between 14 and 90 or p_remaining not between 1 and 3 or p_est_segments not between 1 and 10 then
     raise exception 'invalid_choice' using errcode = '22023';
+  end if;
+  -- Automatic messages come with Growth and Done for you. Saving the wording while off is fine.
+  if p_enabled and (select plan from restaurant where id = p_restaurant) = 'starter' then
+    raise exception 'plan_required' using errcode = 'P0001';
   end if;
   insert into auto_message (restaurant_id, kind, enabled, channel, body, days, remaining, est_segments, updated_at, updated_by)
   values (p_restaurant, p_kind, p_enabled, p_channel, trim(p_body), p_days, p_remaining, p_est_segments, now(), p_user)
@@ -209,7 +214,7 @@ begin
     select am.*, r.name as restaurant_name
     from auto_message am
     join restaurant r on r.id = am.restaurant_id
-    where am.enabled and r.status = 'active' and not billing_paused(r.id)
+    where am.enabled and r.status = 'active' and not billing_paused(r.id) and r.plan <> 'starter'
     order by am.restaurant_id, am.kind
   loop
     prefix := case a.kind when 'miss_you' then 'MY' when 'birthday' then 'BD' else 'AR' end;

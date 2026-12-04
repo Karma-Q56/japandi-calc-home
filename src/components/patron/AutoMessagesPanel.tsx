@@ -21,6 +21,7 @@ import { getAutoMessagesFn, saveAutoMessageFn } from "@/server/live-auto-message
 export function AutoMessagesPanel({ live }: { live: boolean }) {
   const [messages, setMessages] = useState<AutoMessageSettings[]>(() => withAutoDefaults({}));
   const [loadError, setLoadError] = useState("");
+  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
     if (!live) return;
@@ -28,7 +29,10 @@ export function AutoMessagesPanel({ live }: { live: boolean }) {
     void getAutoMessagesFn()
       .then((result) => {
         if (cancelled) return;
-        if (result.ok) setMessages(result.messages);
+        if (result.ok) {
+          setMessages(result.messages);
+          setLocked(result.locked);
+        }
         else setLoadError(result.message);
       })
       .catch(() => {
@@ -47,6 +51,12 @@ export function AutoMessagesPanel({ live }: { live: boolean }) {
         them, and texts use your credit like any campaign.
       </p>
       {loadError && <p role="alert">{loadError}</p>}
+      {locked && (
+        <p className="demo-data-note">
+          Automatic messages come with Growth and Done for you. You can write them now and switch them on after you
+          change your plan on the <a href="/app/billing">Billing page</a>.
+        </p>
+      )}
       <div className="auto-list">
         {AUTO_KINDS.map((kind) => {
           const settings = messages.find((item) => item.kind === kind);
@@ -55,6 +65,7 @@ export function AutoMessagesPanel({ live }: { live: boolean }) {
             <AutoMessageCard
               key={kind}
               live={live}
+              locked={locked}
               initial={settings}
               onSaved={(next) => setMessages((all) => all.map((item) => (item.kind === kind ? next : item)))}
             />
@@ -67,10 +78,12 @@ export function AutoMessagesPanel({ live }: { live: boolean }) {
 
 function AutoMessageCard({
   live,
+  locked,
   initial,
   onSaved,
 }: {
   live: boolean;
+  locked: boolean;
   initial: AutoMessageSettings;
   onSaved: (next: AutoMessageSettings) => void;
 }) {
@@ -114,6 +127,7 @@ function AutoMessageCard({
       <p>{copy.when}</p>
       <Switch
         checked={draft.enabled}
+        disabled={locked && !draft.enabled}
         onChange={(enabled) => change({ enabled })}
         label={draft.enabled ? "On" : "Off"}
         ariaLabel={`${copy.title} on`}

@@ -24,18 +24,35 @@ const canManage = (viewer: Viewer | null): viewer is Viewer & { restaurantId: st
 
 type Failure = { ok: false; message: string };
 
-export async function loadAutoMessages(viewer: Viewer | null): Promise<{ ok: true; messages: AutoMessageSettings[] } | Failure> {
+export const PLAN_REQUIRED = "Automatic messages come with Growth and Done for you. Change your plan on the Billing page.";
+
+/** True when the database refused with this exact code (the driver keeps it in the cause chain). */
+function refusalIs(error: unknown, code: string): boolean {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && current instanceof Error; depth++) {
+    if (current.message === code) return true;
+    current = (current as Error & { cause?: unknown }).cause;
+  }
+  return false;
+}
+
+export async function loadAutoMessages(
+  viewer: Viewer | null,
+): Promise<{ ok: true; messages: AutoMessageSettings[]; locked: boolean } | Failure> {
   if (getDataMode() !== "live" || !canManage(viewer)) return { ok: false, message: "Only the owner or a manager can see this." };
-  const rows = await withContext(
+  const { rows, plan } = await withContext(
     { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
-    async (tx) =>
-      tx.execute<{ kind: AutoKind; enabled: boolean; channel: AutoMessageSettings["channel"]; body: string; days: number; remaining: number }>(sql`
+    async (tx) => {
+      const restaurant = await tx.execute<{ plan: string }>(sql`select plan from restaurant where id = ${viewer.restaurantId}::uuid`);
+      const saved = await tx.execute<{ kind: AutoKind; enabled: boolean; channel: AutoMessageSettings["channel"]; body: string; days: number; remaining: number }>(sql`
         select kind, enabled, channel, body, days, remaining
         from auto_message where restaurant_id = ${viewer.restaurantId}::uuid
-      `),
+      `);
+      return { rows: saved.rows, plan: restaurant.rows[0]?.plan ?? "starter" };
+    },
   );
   const saved: Partial<Record<AutoKind, AutoMessageSettings>> = {};
-  for (const row of rows.rows) {
+  for (const row of rows) {
     if (!(AUTO_KINDS as readonly string[]).includes(row.kind)) continue;
     saved[row.kind] = {
       kind: row.kind,
@@ -46,7 +63,7 @@ export async function loadAutoMessages(viewer: Viewer | null): Promise<{ ok: tru
       remaining: Number(row.remaining),
     };
   }
-  return { ok: true, messages: withAutoDefaults(saved) };
+  return { ok: true, messages: withAutoDefaults(saved), locked: plan === "starter" };
 }
 
 export async function saveAutoMessage(
@@ -68,7 +85,8 @@ export async function saveAutoMessage(
         )
       `),
     );
-  } catch {
+  } catch (error) {
+    if (refusalIs(error, "plan_required")) return { ok: false, message: PLAN_REQUIRED };
     return { ok: false, message: "That was not saved. Try again." };
   }
   return {
