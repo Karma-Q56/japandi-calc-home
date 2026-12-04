@@ -21,8 +21,8 @@ vi.mock("@/server/sms", () => ({
   createBulkSmsFromEnv: () => ({ send, creditBalance: async () => 10, webhookStatus: async () => ({ SENT: true, RECEIVED: false }) }),
 }));
 
-const { getSmsSetup, sendTestSms, setupFailure, TEST_SMS_BODY } = await import("@/server/live-ops-sms");
-const { BulkSmsSetupError } = await import("@/server/sms/BulkSmsProvider");
+const { getSmsSetup, sendTestSms, setupFailure, testSendFailure, TEST_SMS_BODY } = await import("@/server/live-ops-sms");
+const { BulkSmsSendError, BulkSmsSetupError } = await import("@/server/sms/BulkSmsProvider");
 
 const operator = { userId: "op-1", role: "operator" } as unknown as Viewer;
 const owner = { userId: "owner-1", role: "owner", restaurantId: "r-1" } as unknown as Viewer;
@@ -78,5 +78,14 @@ describe("console SMS setup", () => {
     expect(setupFailure(new BulkSmsSetupError(401)).message).toContain("did not accept the keys");
     expect(setupFailure(new BulkSmsSetupError("no_secret")).message).toContain("secret is missing");
     expect(setupFailure(new Error("network")).message).toContain("Could not reach BulkSMS");
+  });
+
+  it("shows BulkSMS's own reason when a test send is refused", async () => {
+    send.mockRejectedValueOnce(new BulkSmsSendError(400, "Bad Request: something about the route"));
+    expect(await sendTestSms(operator, "0821234567")).toMatchObject({
+      ok: false,
+      message: 'BulkSMS did not send it (code 400). BulkSMS said: "Bad Request: something about the route".',
+    });
+    expect(testSendFailure(new Error("offline"))).toContain("Could not reach BulkSMS");
   });
 });
