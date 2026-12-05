@@ -19,6 +19,7 @@ import {
   getViewerFn,
 } from "@/server/live";
 import { getBillingBannerFn } from "@/server/live-billing-fns";
+import { SupportBar } from "@/components/patron/SupportBar";
 import { BillingBanner } from "@/components/patron/BillingBanner";
 import {
   OwnerSideNav,
@@ -67,18 +68,19 @@ export const Route = createFileRoute("/app")({
   loader: async () => {
     const { mode } = await getDataModeFn();
     if (mode !== "live") {
-      return { mode, live: null, needsSetup: false, published: true, banner: null, start: null };
+      return { mode, live: null, needsSetup: false, published: true, banner: null, start: null, support: null };
     }
     const viewer = await getViewerFn();
     const needsSetup = viewer?.role === "guest" && viewer.restaurantId === null;
-    if (needsSetup) return { mode, live: null, needsSetup, published: false, banner: null, start: null };
+    if (needsSetup) return { mode, live: null, needsSetup, published: false, banner: null, start: null, support: null };
     const [live, mine, banner, start] = await Promise.all([
       getOwnerOverviewFn(),
       getMyRestaurantFn(),
       getBillingBannerFn(),
       getStartFn().catch(() => null),
     ]);
-    return { mode, live, needsSetup, published: mine?.published ?? false, banner, start };
+    const support = viewer?.support ? { ...viewer.support, restaurantId: viewer.restaurantId } : null;
+    return { mode, live, needsSetup, published: mine?.published ?? false, banner, start, support };
   },
   component: markOutletComponent(OwnerShell),
 });
@@ -109,7 +111,8 @@ function OwnerShell() {
     ? state.staff.find((item) => item.id === state.session.staffId)?.displayName
     : undefined;
   const viewerName =
-    signedInName ?? (!isLive && state.session.role === "manager" ? "Manager" : "Owner");
+    signedInName ??
+    (isLive && data.support ? "Patron's team" : !isLive && state.session.role === "manager" ? "Manager" : "Owner");
   const brand = (
     <div className="ox-brand">
       <VenueMark
@@ -158,6 +161,13 @@ function OwnerShell() {
         </p>
       </aside>
       <div className="ox-main">
+        {data.support ? (
+          <SupportBar
+            restaurantName={data.support.restaurantName}
+            endsAt={data.support.endsAt}
+            restaurantId={data.support.restaurantId}
+          />
+        ) : null}
         <OwnerAccount displayName={viewerName} venueName={restaurantName} mode={data.mode} />
         {back && (
           <div className="ox-back">

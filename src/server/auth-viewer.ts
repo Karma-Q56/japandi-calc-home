@@ -17,6 +17,11 @@ export type Viewer = {
   needsPhone: boolean;
   /** The number on this login is already on another card, so no card was made. */
   phoneTaken?: boolean;
+  /**
+   * Set while Patron's team is working inside a restaurant's account (db/migrations/0050). The
+   * login is a manager of that restaurant until endsAt, then goes back to being an operator.
+   */
+  support?: { restaurantName: string; endsAt: string };
 };
 
 type AuthUser = {
@@ -84,7 +89,7 @@ export async function ensureViewer(user: AuthUser, email: string): Promise<Viewe
     existing.restaurant_id === null;
 
   if (existing && !unfinished) {
-    return {
+    const viewer: Viewer = {
       userId: user.id,
       email,
       name: user.name,
@@ -93,6 +98,9 @@ export async function ensureViewer(user: AuthUser, email: string): Promise<Viewe
       customerId: existing.customer_id,
       needsPhone: false,
     };
+    // Only a manager row can be a support session, so owners and guests never pay for this check.
+    if (existing.role === "manager") return withSupport(viewer);
+    return viewer;
   }
 
   const phone = user.phoneNumber ? normalizePhone(user.phoneNumber) : null;
@@ -155,6 +163,23 @@ export async function ensureViewer(user: AuthUser, email: string): Promise<Viewe
     needsPhone: customerId === null,
     ...(customerId === null ? { phoneTaken: true } : {}),
   };
+}
+
+/**
+ * A manager login may be Patron's team working in a restaurant. When its time is up it is ended
+ * here, on the next request, and the login is an operator again. If the check itself fails the
+ * login stays a plain manager for this request, which is the safe side.
+ */
+async function withSupport(viewer: Viewer): Promise<Viewer> {
+  try {
+    const { currentSupport } = await import("./live-ops-console");
+    const open = await currentSupport(viewer.userId);
+    if (open === null) return viewer;
+    if (open === "ended") return { ...viewer, role: "operator", restaurantId: null };
+    return { ...viewer, support: { restaurantName: open.restaurantName, endsAt: open.endsAt } };
+  } catch {
+    return viewer;
+  }
 }
 
 function readSession() {

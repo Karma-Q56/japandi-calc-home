@@ -25,8 +25,9 @@ describe("live consent and campaign rules", () => {
     ).toBe(false);
   });
 
-  it("only cancels a scheduled campaign", () => {
+  it("only cancels a campaign that has not started sending", () => {
     expect(canCancelLiveCampaign("scheduled")).toBe(true);
+    expect(canCancelLiveCampaign("pending_approval")).toBe(true);
     expect(canCancelLiveCampaign("sending")).toBe(false);
     expect(canCancelLiveCampaign("sent")).toBe(false);
   });

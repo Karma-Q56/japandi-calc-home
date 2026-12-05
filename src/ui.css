@@ -5171,3 +5171,172 @@ details.preset-rule > summary + * {
   color: var(--muted-foreground);
   font-size: 14px;
 }
+
+/* ---------- Patron's console: menu groups, counts, health lists, weekly visits, timeline ---------- */
+.opsx-group {
+  display: inline-flex;
+  gap: 4px;
+  padding-right: 10px;
+  margin-right: 6px;
+  border-right: 1px solid var(--line);
+}
+.opsx-group:last-child {
+  border-right: 0;
+  margin-right: 0;
+  padding-right: 0;
+}
+.opsx-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 700 11px var(--font-sans);
+}
+.ops-todo-list,
+.ops-health-list,
+.ops-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.ops-todo-list a {
+  color: inherit;
+  text-decoration: none;
+}
+.ops-todo-list a:hover {
+  text-decoration: underline;
+}
+.ops-health-list li {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.ops-health-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.ops-health-list small,
+.ops-timeline small {
+  color: var(--muted-foreground);
+}
+.ops-flags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ops-filter-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+.ops-weeks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  block-size: 160px;
+}
+.ops-weeks li {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  align-items: end;
+  justify-items: center;
+  block-size: 100%;
+  gap: 2px;
+  font-size: 12px;
+}
+.ops-week-bar {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--primary);
+  align-self: end;
+}
+.ops-weeks small {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.ops-timeline li {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.ops-timeline time {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.ops-timeline span {
+  display: grid;
+  gap: 2px;
+}
+.ops-support-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  border: 2px solid var(--primary);
+}
+.ops-support-bar p {
+  flex: 1 1 320px;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .opsx-group {
+    border-right: 0;
+    padding-right: 0;
+    margin-right: 0;
+  }
+  .ops-filter-fields {
+    grid-template-columns: 1fr;
+  }
+  .ops-weeks small {
+    display: none;
+  }
+  .ops-timeline li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+.ops-health-list .pk-badge {
+  justify-self: start;
+}
+.ops-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 16px;
+}
+.ops-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font: 600 13px var(--font-sans);
+  text-decoration: none;
+}
+.ops-jump a:hover {
+  border-color: var(--foreground);
+}
+:is(#ops-health, #ops-support, #ops-weeks, #ops-campaigns, #ops-timeline, #ops-people, #ops-money) {
+  scroll-margin-top: 84px;
+}

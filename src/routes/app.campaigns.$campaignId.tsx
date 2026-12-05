@@ -361,7 +361,8 @@ function LiveCampaignResults({ data }: { data: LiveCampaignResults | null }) {
     setBusy(false);
     if (result.ok) {
       setApproved(true);
-      setNotice("Campaign approved.");
+      if (status === "pending_approval") setStatus("scheduled");
+      setNotice("Campaign approved. It goes out at its scheduled time, or within a few minutes if that time has passed.");
     } else {
       setNotice(result.message);
     }
@@ -398,7 +399,11 @@ function LiveCampaignResults({ data }: { data: LiveCampaignResults | null }) {
               <ConfirmDialog
                 label="Cancel"
                 buttonClass="builder-secondary is-danger"
-                question="Cancel this scheduled campaign and release its SMS reservation?"
+                question={
+                  status === "pending_approval"
+                    ? "Cancel this campaign? It will not be sent and the credit it holds comes back."
+                    : "Cancel this scheduled campaign and release its SMS reservation?"
+                }
                 confirmLabel="Yes, cancel it"
                 onConfirm={() => {
                   void cancel();

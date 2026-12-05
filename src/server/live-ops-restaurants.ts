@@ -125,7 +125,7 @@ async function runAsOperator<T>(work: (tx: DatabaseTransaction) => Promise<T>): 
 }
 
 /** Gate for writes: operator check, then the rate limit. Returns a failure to stop, or null to go on. */
-async function guardWrite(viewer: Viewer | null): Promise<Failure | null> {
+export async function guardWrite(viewer: Viewer | null): Promise<Failure | null> {
   const denied = requireOperator(viewer);
   if (denied) return denied;
   if (!(await withinWriteLimit(viewer!.userId))) return { ok: false, message: TOO_MANY };

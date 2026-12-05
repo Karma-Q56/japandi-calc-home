@@ -75,6 +75,7 @@ import { Route as OpsFeedbackRouteImport } from './routes/ops.feedback'
 import { Route as OpsIdeasRouteImport } from './routes/ops.ideas'
 import { Route as OpsLeadsRouteImport } from './routes/ops.leads'
 import { Route as OpsOutboxRouteImport } from './routes/ops.outbox'
+import { Route as OpsOverviewRouteImport } from './routes/ops.overview'
 import { Route as OpsRestaurantsRouteImport } from './routes/ops.restaurants'
 import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as STokenRouteImport } from './routes/s/$token'
@@ -429,6 +430,11 @@ const OpsOutboxRoute = OpsOutboxRouteImport.update({
   path: '/outbox',
   getParentRoute: () => OpsRoute,
 } as any)
+const OpsOverviewRoute = OpsOverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => OpsRoute,
+} as any)
 const OpsRestaurantsRoute = OpsRestaurantsRouteImport.update({
   id: '/restaurants',
   path: '/restaurants',
@@ -611,6 +617,7 @@ export interface FileRoutesByFullPath {
   '/ops/ideas': typeof OpsIdeasRoute
   '/ops/leads': typeof OpsLeadsRoute
   '/ops/outbox': typeof OpsOutboxRoute
+  '/ops/overview': typeof OpsOverviewRoute
   '/ops/restaurants': typeof OpsRestaurantsRouteWithChildren
   '/r/$slug': typeof RSlugRouteWithChildren
   '/s/$token': typeof STokenRoute
@@ -702,6 +709,7 @@ export interface FileRoutesByTo {
   '/ops/ideas': typeof OpsIdeasRoute
   '/ops/leads': typeof OpsLeadsRoute
   '/ops/outbox': typeof OpsOutboxRoute
+  '/ops/overview': typeof OpsOverviewRoute
   '/ops/restaurants': typeof OpsRestaurantsRouteWithChildren
   '/r/$slug': typeof RSlugRouteWithChildren
   '/s/$token': typeof STokenRoute
@@ -794,6 +802,7 @@ export interface FileRoutesById {
   '/ops/ideas': typeof OpsIdeasRoute
   '/ops/leads': typeof OpsLeadsRoute
   '/ops/outbox': typeof OpsOutboxRoute
+  '/ops/overview': typeof OpsOverviewRoute
   '/ops/restaurants': typeof OpsRestaurantsRouteWithChildren
   '/r/$slug': typeof RSlugRouteWithChildren
   '/s/$token': typeof STokenRoute
@@ -887,6 +896,7 @@ export interface FileRouteTypes {
     | '/ops/ideas'
     | '/ops/leads'
     | '/ops/outbox'
+    | '/ops/overview'
     | '/ops/restaurants'
     | '/r/$slug'
     | '/s/$token'
@@ -978,6 +988,7 @@ export interface FileRouteTypes {
     | '/ops/ideas'
     | '/ops/leads'
     | '/ops/outbox'
+    | '/ops/overview'
     | '/ops/restaurants'
     | '/r/$slug'
     | '/s/$token'
@@ -1069,6 +1080,7 @@ export interface FileRouteTypes {
     | '/ops/ideas'
     | '/ops/leads'
     | '/ops/outbox'
+    | '/ops/overview'
     | '/ops/restaurants'
     | '/r/$slug'
     | '/s/$token'
@@ -1605,6 +1617,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OpsOutboxRouteImport
       parentRoute: typeof OpsRoute
     }
+    '/ops/overview': {
+      id: '/ops/overview'
+      path: '/overview'
+      fullPath: '/ops/overview'
+      preLoaderRoute: typeof OpsOverviewRouteImport
+      parentRoute: typeof OpsRoute
+    }
     '/ops/restaurants': {
       id: '/ops/restaurants'
       path: '/restaurants'
@@ -1928,6 +1947,7 @@ interface OpsRouteChildren {
   OpsIdeasRoute: typeof OpsIdeasRoute
   OpsLeadsRoute: typeof OpsLeadsRoute
   OpsOutboxRoute: typeof OpsOutboxRoute
+  OpsOverviewRoute: typeof OpsOverviewRoute
   OpsRestaurantsRoute: typeof OpsRestaurantsRouteWithChildren
 }
 
@@ -1938,6 +1958,7 @@ const OpsRouteChildren: OpsRouteChildren = {
   OpsIdeasRoute: OpsIdeasRoute,
   OpsLeadsRoute: OpsLeadsRoute,
   OpsOutboxRoute: OpsOutboxRoute,
+  OpsOverviewRoute: OpsOverviewRoute,
   OpsRestaurantsRoute: OpsRestaurantsRouteWithChildren,
 }
 

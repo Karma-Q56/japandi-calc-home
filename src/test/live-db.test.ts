@@ -492,7 +492,8 @@ if (canRunLive) {
             };
           },
         );
-        expect(state.campaignStatus).toBe("pending_approval");
+        // Approving a held campaign sends it on its way.
+        expect(state.campaignStatus).toBe("scheduled");
         expect(state.approvedBy).toBe(ownerA().userId);
         expect(state.cancelledStatus).toBe("cancelled");
         expect(Number(state.stampsRequired)).toBe(9);

@@ -5,7 +5,7 @@ export type Area = "me" | "app" | "ops";
 /** Where a role belongs after signing in. */
 export function landingForRole(role: ViewerRole): string {
   if (role === "owner" || role === "manager") return "/app";
-  if (role === "operator") return "/ops/restaurants";
+  if (role === "operator") return "/ops";
   return "/me";
 }
 

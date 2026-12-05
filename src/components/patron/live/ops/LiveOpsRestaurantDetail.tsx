@@ -1,5 +1,5 @@
 import { safely } from "@/lib/server-call";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { ConfirmDialog, Badge, DataTable, EmptyState, FormField, PageHeader } from "@/components/patron/dash";
 import {
@@ -22,7 +22,7 @@ import type { RestaurantDetail as Detail } from "@/server/live-ops-restaurants";
 const dateLabel = (iso: string) => new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", dateStyle: "medium" }).format(new Date(iso));
 
 /** Live restaurant detail. Shows no guest names or phone numbers. */
-export function LiveOpsRestaurantDetail(props: { detail: Detail }) {
+export function LiveOpsRestaurantDetail(props: { detail: Detail; children?: ReactNode }) {
   const { detail } = props;
   const router = useRouter({ warn: false });
   const [message, setMessage] = useState<string | null>(null);
@@ -56,7 +56,9 @@ export function LiveOpsRestaurantDetail(props: { detail: Detail }) {
         {planLabel(detail.restaurant.plan)} plan. Guests {detail.counts.members}. Stamps in the last 30 days {detail.counts.stamps_30_days}. Active branches {detail.counts.active_locations}.
       </p>
 
-      <h2>People</h2>
+      {props.children}
+
+      <h2 id="ops-people">People</h2>
       {detail.people.length === 0 ? (
         <EmptyState title="No owner or manager yet" hint="Add an owner when you create the restaurant." />
       ) : (
@@ -72,7 +74,7 @@ export function LiveOpsRestaurantDetail(props: { detail: Detail }) {
 
       <LiveOpsPageAddress restaurantId={id} slug={detail.restaurant.slug} />
 
-      <h2>SMS credit</h2>
+      <h2 id="ops-money">SMS credit</h2>
       <p>
         Balance {formatRandFromCents(detail.credit_cents)}
         {isLowCredit(detail.credit_cents) ? " (low)" : ""}

@@ -854,6 +854,16 @@ Which offers brought guests back (Insights, Offers tab, and each campaign's resu
 - Specials used at the till in the range, with how many guests.
 - The screens say plainly that coming back within 7 days shows timing, not proof that the message caused the visit.
 
+## Patron's console: overview, restaurant health and working in an account (5 December 2026)
+
+- The live console opens on a new Overview page: what is waiting (overdue payments, low BulkSMS credit, many failed messages, top ups to check, campaigns waiting, unpaid invoices), the restaurants that may need help, and platform numbers for the last 30 days against the 30 before (restaurants by status and plan, plan income, money received, guests, real visits, rewards, campaigns, texts, app notifications, failures, BulkSMS credit). The demo console still opens on the restaurants list.
+- The menu is grouped (Restaurants, Inbox, Messages) with counts beside Restaurants (may need help), Approvals and Credit (top ups to check). The counts may be a minute old.
+- "May need help" flags are worked out in src/lib/ops-health.ts so they are easy to read and change: not live after 7 days, no visits in 14 days, visits down 30% or more (with at least 10 before), under 20 guests after a month, Growth or Done for you with no offers in 30 days, payment overdue, credit low while text automatic messages are on, owner not signed in for 3 weeks. Closed restaurants are never flagged. Visits always mean real visits, never bonus stamps.
+- Each restaurant's page shows its health, 12 weeks of visits, what it has set up, its offers with how many got them and came back within 7 days, sign ins, and a plain words timeline of its activity log.
+- Patron's team can work inside a restaurant's account for up to 4 hours, as its manager, with a reason. Start and end are in the restaurant's activity log with the reason. A bar on every owner screen says so, with a way back. When time is up the next request turns the login back into an operator. While inside, guests' numbers stay hidden.
+- A campaign made while working inside an account waits for the owner. Only the owner can approve it, never Patron (not inside the account, not from the console). Approving a waiting campaign now schedules it (before, approval only recorded who approved). The owner can also cancel a waiting campaign, and rejecting one from the console now gives back the credit it held.
+- Plan income uses today's prices from the site's plan cards (Done for you at its "from" price). Custom plans are not counted.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.
