@@ -7,7 +7,7 @@ describe("auth landing per role", () => {
     expect(landingForRole("guest")).toBe("/me");
     expect(landingForRole("owner")).toBe("/app");
     expect(landingForRole("manager")).toBe("/app");
-    expect(landingForRole("operator")).toBe("/ops/restaurants");
+    expect(landingForRole("operator")).toBe("/ops");
   });
 
   it("keeps guests out of the owner and operator areas", () => {

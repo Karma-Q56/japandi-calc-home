@@ -86,6 +86,7 @@ export async function revealPhone(
   customerId: string,
 ): Promise<{ ok: true; phone: string } | { ok: false; message: string }> {
   if (!canManage(viewer)) return { ok: false, message: "Only this restaurant can reveal a number." };
+  if (viewer.support) return { ok: false, message: "Patron's team cannot see guests' numbers." };
   return withContext(
     { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
     async (transaction) => {
@@ -113,6 +114,10 @@ export async function approveCampaign(
   campaignId: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!canManage(viewer)) return { ok: false, message: "Only this restaurant can approve a campaign." };
+  // Campaigns made by Patron's team wait for the owner. Patron never approves its own work.
+  if (viewer.support || viewer.role !== "owner") {
+    return { ok: false, message: "Only the owner can approve this campaign." };
+  }
   return withContext(
     { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
     async (transaction) => {
@@ -133,9 +138,12 @@ export async function approveCampaign(
       if (campaign.status !== "draft" && campaign.status !== "pending_approval") {
         return { ok: false as const, message: "This campaign can no longer be approved." };
       }
+      // Waiting for approval means it was held back. Approving sends it on its way: the next
+      // sending run picks it up at its time, or straight away if that time has passed.
       await transaction.execute(sql`
         update campaign
-        set approved_by = ${viewer.userId}, approved_at = now()
+        set approved_by = ${viewer.userId}, approved_at = now(),
+            status = case when status = 'pending_approval' then 'scheduled'::campaign_status else status end
         where id = ${campaignId}
       `);
       await audit(transaction, viewer, "campaign_approve", "campaign", campaignId);
@@ -165,7 +173,7 @@ export async function cancelCampaign(
       `);
       const campaign = row.rows[0];
       if (!campaign) return { ok: false as const, message: "Campaign not found." };
-      if (campaign.status !== "scheduled") {
+      if (campaign.status !== "scheduled" && campaign.status !== "pending_approval") {
         return {
           ok: false as const,
           message: "Only a scheduled campaign can be cancelled here.",

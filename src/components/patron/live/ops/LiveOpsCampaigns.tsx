@@ -40,8 +40,13 @@ export function LiveOpsCampaigns({ initial }: { initial: PendingCampaignRow[] })
               {Math.round(row.est_cost_cents / 100)}
             </span>
             <span>
-              <Badge>Needs approval</Badge>
+              <Badge>{row.by_support ? "Waiting for the owner" : "Needs approval"}</Badge>
             </span>
+            {row.by_support ? (
+              <p className="demo-data-note">
+                Patron's team made this inside the restaurant's account, so only the owner can approve it. You can still reject it.
+              </p>
+            ) : null}
             <p className="demo-data-note">{row.message_body}</p>
             <label>
               Note (optional)
@@ -52,12 +57,14 @@ export function LiveOpsCampaigns({ initial }: { initial: PendingCampaignRow[] })
               />
             </label>
             <div className="page-actions">
-              <button className="builder-primary" disabled={busy} onClick={() => decide(row.id, "approve")}>
-                Approve
-              </button>
+              {row.by_support ? null : (
+                <button className="builder-primary" disabled={busy} onClick={() => decide(row.id, "approve")}>
+                  Approve
+                </button>
+              )}
               <ConfirmDialog
                 label="Reject"
-                question="Reject this campaign? It is cancelled and cannot be brought back."
+                question="Reject this campaign? It is cancelled, cannot be brought back, and the credit it held goes back to the restaurant."
                 confirmLabel="Yes, reject it"
                 buttonClass="builder-secondary is-danger"
                 disabled={busy}

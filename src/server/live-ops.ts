@@ -20,7 +20,7 @@ export function refusalCode(error: unknown): string | null {
   let current: unknown = error;
   for (let depth = 0; depth < 5 && current; depth++) {
     if (current instanceof Error) {
-      const match = /\b(not_operator|restaurant_not_found|campaign_not_found|bad_[a-z_]+|same_status|same_plan|not_pending|slug_taken|slug_reserved|duplicate|not_allowed|subscription_exists|plan_limit_locations|payment_not_found|amount_mismatch|invoice_not_found|already_paid|billing_paused)\b/.exec(
+      const match = /\b(not_operator|restaurant_not_found|campaign_not_found|bad_[a-z_]+|same_status|same_plan|not_pending|slug_taken|slug_reserved|duplicate|not_allowed|subscription_exists|plan_limit_locations|payment_not_found|amount_mismatch|invoice_not_found|already_paid|billing_paused|owner_must_approve)\b/.exec(
         current.message,
       );
       // Only the bare refusal raised by the function (the whole message) counts.
@@ -40,6 +40,7 @@ export const OPS_MESSAGES: Record<string, string> = {
   same_status: "The restaurant already has that status.",
   same_plan: "The restaurant is already on that plan.",
   not_pending: "That campaign is no longer waiting for approval.",
+  owner_must_approve: "Patron's team made this campaign, so only the owner can approve it. You can reject it.",
   slug_taken: "That web address is already in use.",
   slug_reserved: "That web address is reserved. Try another.",
   bad_status: "Choose a valid status.",

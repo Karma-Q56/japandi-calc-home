@@ -164,7 +164,15 @@ export async function createLiveCampaign(
             ${channel}::text
           ) as id
         `);
-        return row.rows[0]?.id ?? null;
+        const id = row.rows[0]?.id ?? null;
+        // Made by Patron's team inside the account: it waits for the owner's OK before it sends.
+        if (id && viewer.support) {
+          await transaction.execute(sql`
+            update campaign set status = 'pending_approval', requires_approval = true
+            where id = ${id} and restaurant_id = ${viewer.restaurantId}
+          `);
+        }
+        return id;
       },
     );
     return campaignId ? { ok: true, campaignId } : { ok: false, message: "The campaign was not saved." };

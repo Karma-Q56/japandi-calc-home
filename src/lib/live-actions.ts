@@ -20,5 +20,5 @@ export function canApproveLiveCampaign(input: {
 }
 
 export function canCancelLiveCampaign(status: string) {
-  return status === "scheduled";
+  return status === "scheduled" || status === "pending_approval";
 }

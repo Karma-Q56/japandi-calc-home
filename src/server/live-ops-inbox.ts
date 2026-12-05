@@ -111,6 +111,8 @@ const rowsOf = <T>(res: unknown): T[] => ((res as { rows?: T[] }).rows ?? []);
 export type PendingCampaignRow = {
   id: string; restaurant_id: string; restaurant_name: string; name: string; message_body: string;
   code: string | null; est_recipients: number; est_cost_cents: number; created_at: string;
+  /** Made by Patron's team inside the account, so only the owner can approve it. */
+  by_support?: boolean;
 };
 
 /** Campaigns waiting for approval, across restaurants. */
