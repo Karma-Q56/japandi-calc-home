@@ -61,6 +61,8 @@ describe.skipIf(!dbTestsEnabled)("adding guests to a saved list (real database)"
     process.env["DATA_MODE"] = "live";
     db = connect();
     const mine = await makeRestaurant(db.owner, fixtures, { name: "List Cafe" });
+    // Own guest lists come with Growth (db/migrations/0047).
+    await db.owner`update restaurant set plan = 'managed' where id = ${mine.id}`;
     const other = await makeRestaurant(db.owner, fixtures, { name: "Other Cafe" });
     const join = async (restaurantId: string) =>
       makeMembership(db.owner, restaurantId, (await makeGuest(db.owner, fixtures)).id);

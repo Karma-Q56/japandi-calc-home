@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { growthOnly, restaurantOnStarter } from "./live-plan";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
 import {
@@ -86,6 +87,9 @@ export async function saveTools(
   const valid = validateTools(input);
   if (!valid.ok) return { ok: false, message: valid.message };
   const v = valid.value;
+  if ((v.doubleStampEnabled || v.streakEnabled) && (await restaurantOnStarter(viewer.restaurantId))) {
+    return { ok: false, message: growthOnly("Bonus stamps (double stamp days and streaks)") };
+  }
   return withContext(
     { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
     async (transaction) => {
@@ -162,6 +166,9 @@ export async function saveTiers(
   if (!canManage(viewer)) return { ok: false, message: "Only this restaurant can edit its tiers." };
   const valid = validateTiers(input);
   if (!valid.ok) return { ok: false, message: valid.message };
+  if (await restaurantOnStarter(viewer.restaurantId)) {
+    return { ok: false, message: growthOnly("Guest levels") };
+  }
   return withContext(
     { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
     async (transaction) => {

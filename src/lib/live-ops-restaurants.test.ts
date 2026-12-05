@@ -33,14 +33,14 @@ describe("labels", () => {
     // The names an owner sees on their billing page, not the older database tier names.
     expect(planLabel("starter")).toBe("Starter");
     expect(planLabel("managed")).toBe("Growth");
-    expect(planLabel("partner")).toBe("Pro");
+    expect(planLabel("partner")).toBe("Done for you");
     expect(planLabel("custom")).toBe("Custom");
     expect(planLabel("weird")).toBe("weird");
   });
 
   it("gives the monthly card price of a plan, and nothing for a plan that is invoiced", () => {
     expect(monthlyCentsForPlan("starter")).toBe(39900);
-    expect(monthlyCentsForPlan("managed")).toBe(120000);
+    expect(monthlyCentsForPlan("managed")).toBe(74900);
     expect(monthlyCentsForPlan("partner")).toBeNull();
     expect(monthlyCentsForPlan("custom")).toBeNull();
     expect(monthlyCentsForPlan("weird")).toBeNull();

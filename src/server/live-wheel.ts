@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { growthOnly, restaurantOnStarter } from "./live-plan";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
 import {
@@ -125,6 +126,9 @@ export async function saveOwnerWheel(viewer: Viewer | null, input: WheelSettings
   if (!canManage(viewer)) return { ok: false, message: wheelErrorMessage("not_allowed") };
   const problem = validateWheel(input);
   if (problem) return { ok: false, message: problem };
+  if (input.enabled && (await restaurantOnStarter(viewer.restaurantId))) {
+    return { ok: false, message: growthOnly("The spin wheel and its prizes") };
+  }
   if (!(await withinLimit("wheel-save", viewer.userId, 60))) return { ok: false, message: TOO_MANY };
   const prizes = input.prizes.map((prize) => ({
     label: prize.label.trim(),

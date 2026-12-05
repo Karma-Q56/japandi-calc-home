@@ -87,6 +87,8 @@ describe.skipIf(!dbTestsEnabled)("live spin wheel server functions (real databas
 
   async function owned(role: Viewer["role"] = "owner") {
     const { id, slug } = await makeRestaurant(db.owner, fixtures, { name: "Wheel Cafe", status: "active" });
+    // The spin wheel comes with Growth (db/migrations/0047).
+    await db.owner`update restaurant set plan = 'managed' where id = ${id}`;
     const userId = await makeAppUser(db.owner, fixtures, {
       role: role === "operator" ? "operator" : role,
       restaurantId: id,

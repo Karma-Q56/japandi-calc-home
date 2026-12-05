@@ -25,8 +25,8 @@ export type ReportRange = 7 | 14 | 30 | 90;
 /** Illustrative plan fees, clearly labelled as such on the page. */
 const PLAN_FEES: Record<Restaurant["plan"], { fee: number; label: string }> = {
   starter: { fee: 39900, label: "Starter (R399 a month)" },
-  managed: { fee: 120000, label: "Growth (R1200 a month)" },
-  partner: { fee: 300000, label: "Pro (R3000 a month)" },
+  managed: { fee: 74900, label: "Growth (R749 a month)" },
+  partner: { fee: 299900, label: "Done for you (R2,999 a month)" },
   custom: { fee: 0, label: "Custom plan" },
 };
 

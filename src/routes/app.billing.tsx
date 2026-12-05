@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { sitePlans } from "@/data/pricing";
 import { useState } from "react";
 import { demoRepo } from "@/data/repo";
 import { requireRole } from "@/data/session";
@@ -51,9 +52,10 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
   }
 
   const planLimit = billing.maxLocations;
+  const freeSms = planBilling[billing.planName]?.includedSmsCredit ?? 0;
   const monthly = billing.monthlyCents === null ? "Set by Patron" : formatRand(billing.monthlyCents);
   // Only Starter and Growth are paid online, and only until a monthly payment exists.
-  // Pro is invoiced. A running monthly payment is changed by Patron, never by paying twice.
+  // Done for you is invoiced. A running monthly payment is changed by Patron, never by paying twice.
   const payOnline = billing.planCode === "starter" || billing.planCode === "managed";
   const onlinePlans = ["Starter", "Growth"] as const;
 
@@ -107,8 +109,24 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
       <section className="builder-panel">
         <h2>What your plan includes</h2>
         <ul>
-          <li>Up to {planLimit} location{planLimit === 1 ? "" : "s"}</li>
+          {(sitePlans.find((plan) => plan.name === billing.planName)?.highlights ?? [
+            `Up to ${planLimit} location${planLimit === 1 ? "" : "s"}`,
+          ]).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
         </ul>
+        {freeSms > 0 && (
+          <p>
+            Your {freeSms} free SMS are added to your credit on the 1st of every month, after your first paid month.
+            Free SMS you do not use carry over.
+          </p>
+        )}
+        {billing.planName === "Starter" && (
+          <p>
+            Automatic messages, the spin wheel, challenges, bring a friend, bonus stamps and levels come with Growth. See
+            all plans on the <a href="/pricing">pricing page</a>.
+          </p>
+        )}
         <p>{FAILED_PAYMENT_RULES}</p>
       </section>
 
