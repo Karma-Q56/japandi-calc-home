@@ -14,12 +14,19 @@ The public website describes these, so they must work before anyone can read it.
 - [x] Free SMS each month: 200 on Growth, 600 on Done for you (4 Dec).
 - [ ] Email offers.
 - [x] Lock features by plan, and 5 branches on Done for you (4 Dec). Growth groups marked in the campaign editor on Starter (5 Dec).
-- [ ] Show which offers brought guests back on real accounts (only the demo does).
-- [ ] A way for Patron to work inside a restaurant's account (custom card design and Done for you).
+- [x] Show which offers brought guests back on real accounts (5 Dec).
+- [x] A way for Patron to work inside a restaurant's account (custom card design and Done for you) (5 Dec).
 - [x] Collect birthdays when a real guest joins, or later on their card (5 Dec).
 - [x] Show the guest's level on the real card, on Growth and Done for you (5 Dec).
 - [ ] Try a real SMS (done 4 Dec), a real phone alert and a real card payment.
 - [ ] Comparison blog post: lawyer check, check the other companies' prices again, then mark it reviewed.
+- [ ] Each restaurant texts from its own number or sender name, not one shared number. Karma will move provider if needed (5 Dec).
+- [ ] Card payments switched on with the chosen gateway (PayFast or Paystack), then one real payment.
+- [ ] Free trial: either build it or take it off the pricing table, the pricing questions and the owner sign up ("Start your free month.").
+- [ ] Email working (password reset first, then email offers). Waits on the name and a sending service.
+- [ ] Terms and privacy pages: replace the draft wording ("needs lawyer review") and get the consent wording checked.
+- [ ] The final name and a real web address instead of patron-production.patron-app.workers.dev.
+- [ ] Full test run with Karma's partner, start to finish, on the live site.
 
 ## Wanted, build later
 
