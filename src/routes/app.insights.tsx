@@ -1,5 +1,5 @@
 import { TrendChart } from "@/components/patron/TrendChart";
-import { LiveInsights } from "@/components/patron/live/LiveInsights";
+import { LiveInsights, type InsightsTab } from "@/components/patron/live/LiveInsights";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { getDataModeFn } from "@/server/live";
 import { getInsightsFn } from "@/server/live-insights-fns";
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/app/insights")({
 function InsightsRoute() {
   const data = Route.useLoaderData();
   const [range, setRange] = useState<InsightRange>(30);
-  const [tab, setTab] = useState<"guests" | "performance">("guests");
+  const [tab, setTab] = useState<InsightsTab>("guests");
   const [live, setLive] = useState(data.live);
   if (data.mode !== "live") return <InsightsPage />;
   const todayText = todayInSast();

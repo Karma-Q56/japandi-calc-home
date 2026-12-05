@@ -95,9 +95,9 @@ export function buildLiveOverview(input: LiveOverviewInput, now = Date.now()): O
   const stats: OverviewStat[] = [
     {
       key: "today",
-      label: "Stamps today",
+      label: "Visits today",
       value: todayStamps,
-      tooltip: "Valid stamps recorded since midnight.",
+      tooltip: "Visits recorded at the till since midnight. Bonus stamps are not counted as visits.",
       href: "/stamp",
       action: "Open till",
     },
@@ -105,7 +105,7 @@ export function buildLiveOverview(input: LiveOverviewInput, now = Date.now()): O
       key: "returning",
       label: "Returning guests",
       value: returning,
-      tooltip: "Guests with at least two recorded visits.",
+      tooltip: "Guests with at least two visits in the last 8 weeks.",
       href: "/app/customers",
       action: "See guests",
     },

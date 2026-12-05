@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { CAME_BACK_DAYS } from "@/lib/offer-results";
 import { useState } from "react";
 import { api } from "@/api";
 import { Badge, ConfirmDialog, DataTable, EmptyState, PageHeader, PreviewBanner, StatCard, StatGrid } from "@/components/patron/dash";
@@ -414,9 +415,25 @@ function LiveCampaignResults({ data }: { data: LiveCampaignResults | null }) {
         <Badge tone={badge.tone}>{badge.label}</Badge>
       </p>
       <StatGrid>
-        <StatCard value={data.campaign.recipients} label="guests selected" />
-        <StatCard value={totals.delivered} label="delivered" tone="good" />
+        {data.campaign.sentAt ? (
+          <StatCard
+            value={totals.sent + totals.delivered}
+            label="got it"
+            hint={totals.delivered > 0 ? `${totals.delivered} texts confirmed delivered by the network` : undefined}
+            tone="good"
+          />
+        ) : (
+          <StatCard value={data.campaign.recipients} label="guests selected" />
+        )}
         <StatCard value={totals.failed} label="failed" />
+        {data.campaign.sentAt && (
+          <StatCard
+            value={data.cameBack}
+            label={`came back within ${CAME_BACK_DAYS} days`}
+            hint="A real visit after their message. Timing, not proof the message made them come."
+          />
+        )}
+        {data.campaign.sentAt && <StatCard value={data.codeUsed} label="used the code at the till" />}
         <StatCard value={formatRand(cost)} label="cost" />
       </StatGrid>
       <section className="builder-panel">

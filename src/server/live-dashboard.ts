@@ -97,6 +97,7 @@ export async function loadOwnerOverview(viewer: Viewer) {
         from stamp_event
         where restaurant_id = ${viewer.restaurantId}
           and status = 'valid'
+          and reason = 'visit'
           and created_at >= now() - interval '56 days'
       `);
       const memberships = await transaction.execute<{ id: string }>(sql`
@@ -329,7 +330,11 @@ export async function loadCampaignList(viewer: Viewer): Promise<LiveCampaignList
           c.code,
           c.status::text as status,
           c.channel::text as channel,
-          coalesce(c.est_recipients, count(m.id), 0)::integer as recipients,
+          -- Before sending: the estimate. After: the guests it actually reached.
+          case when c.sent_at is not null
+            then count(distinct m.membership_id) filter (where m.status in ('sent', 'delivered'))
+            else coalesce(c.est_recipients, count(m.id), 0)
+          end::integer as recipients,
           c.est_cost_cents,
           c.actual_cost_cents,
           c.sent_at,
@@ -367,6 +372,8 @@ export type LiveCustomerProfile = {
   phoneE164: string;
   stampsCurrent: number;
   stampsTotal: number;
+  /** Real visits recorded at the till (bonus stamps are not visits). */
+  visitsTotal: number;
   stampsRequired: number;
   rewardsWaiting: number;
   lastVisitAt: string | null;
@@ -397,6 +404,9 @@ export type LiveCampaignResults = {
     requiresApproval: boolean;
     approved: boolean;
   };
+  /** Guests who came back for a real visit within 7 days of their message, and codes used at the till. */
+  cameBack: number;
+  codeUsed: number;
   messages: {
     id: string;
     name: string;
@@ -500,9 +510,13 @@ export async function loadCustomerProfile(
       }>(sql`
         select id, created_at, status::text as status
         from stamp_event
-        where membership_id = ${row.membership_id}
+        where membership_id = ${row.membership_id} and reason = 'visit'
         order by created_at desc
         limit 20
+      `);
+      const visitCount = await transaction.execute<{ n: number }>(sql`
+        select count(*)::int as n from stamp_event
+        where membership_id = ${row.membership_id} and reason = 'visit' and status = 'valid'
       `);
       const rewards = await transaction.execute<{
         id: string;
@@ -537,6 +551,7 @@ export async function loadCustomerProfile(
         phoneE164: row.phone_e164,
         stampsCurrent: Number(row.stamps_current),
         stampsTotal: Number(row.stamps_total),
+        visitsTotal: Number(visitCount.rows[0]?.n ?? 0),
         stampsRequired: Number(row.stamps_required),
         rewardsWaiting: Number(row.rewards_waiting),
         lastVisitAt: iso(row.last_visit_at),
@@ -606,6 +621,21 @@ export async function loadCampaignResults(
       const row = head.rows[0];
       if (!row) return null;
 
+      const outcome = await transaction.execute<{ came_back: number; code_used: number }>(sql`
+        select
+          (select count(distinct m.membership_id)::int from message m
+            where m.campaign_id = ${campaignId} and m.status in ('sent', 'delivered')
+              and exists (
+                select 1 from stamp_event st
+                where st.membership_id = m.membership_id and st.restaurant_id = ${viewer.restaurantId}
+                  and st.status = 'valid' and st.reason = 'visit'
+                  and st.created_at > coalesce(m.sent_at, ${row.sent_at}::timestamptz)
+                  and st.created_at <= coalesce(m.sent_at, ${row.sent_at}::timestamptz) + interval '7 days'
+              )) as came_back,
+          (select count(*)::int from redemption rd
+            where rd.campaign_id = ${campaignId} and rd.kind = 'campaign' and rd.reversed_at is null) as code_used
+      `);
+
       const messages = await transaction.execute<CampaignMessageRow>(sql`
         select
           m.id,
@@ -643,6 +673,8 @@ export async function loadCampaignResults(
           requiresApproval: row.requires_approval,
           approved: row.approved_by !== null,
         },
+        cameBack: Number(outcome.rows[0]?.came_back ?? 0),
+        codeUsed: Number(outcome.rows[0]?.code_used ?? 0),
         messages: messages.rows.map((message) => ({
           id: message.id,
           name: message.name,

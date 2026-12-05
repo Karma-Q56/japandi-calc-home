@@ -840,6 +840,20 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - Each day's campaign has its own code: A, five characters of the message's id, then the date.
 - The campaign editor on Starter marks the Growth groups "(Growth)" and does not let them be picked; a link that asks for one falls back to Everyone. The server still checks.
 
+## Real numbers measure what their labels say, and which offers brought guests back (5 December 2026)
+
+Karma asked that every insight and report be connected to something that really measures that thing. An audit of the live owner screens found:
+
+- **Visits counted bonus stamps.** Insights (visits, guests who visited, came back, the CSV), the overview (today, weekly chart, returning guests) and the guest profile counted every stamp, so a double stamp day showed one visit as two, and referral or challenge stamps showed as visits. They now count only real visits (`stamp_event.reason = 'visit'`, valid). The overview card is now "Visits today".
+- **Campaign list kept the estimate after sending.** It now shows the guests the campaign actually reached once sent.
+- **"Delivered" meant sent.** Push messages never get a delivery report, so the overview's last campaign and the results page now say "got it" (sent or delivered), with texts confirmed delivered by the network shown separately.
+- Left as they were, because they already measure what they say: rewards earned and waiting, special uses, spin results, SMS credit, the operator's SMS outbox counts.
+
+Which offers brought guests back (Insights, Offers tab, and each campaign's results page):
+- Per sent campaign, and per automatic message across its days: guests who got it, guests who came back for a real visit within 7 days of their own message, codes used at the till (not reversed), cost, and cost per guest who came back. "Still counting" until 7 days after the last send.
+- Specials used at the till in the range, with how many guests.
+- The screens say plainly that coming back within 7 days shows timing, not proof that the message caused the visit.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.

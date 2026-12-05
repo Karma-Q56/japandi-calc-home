@@ -5,8 +5,11 @@ import { DataTable, EmptyState, Helper, PageHeader, StatCard, StatGrid } from "@
 import { TrendChart } from "@/components/patron/TrendChart";
 import { INSIGHT_RANGES, type InsightRange } from "@/lib/live-insights";
 import type { InsightsResult } from "@/server/live-insights";
+import { CAME_BACK_DAYS, cameBackLine } from "@/lib/offer-results";
+import { formatRand } from "@/lib/money";
 
-type Tab = "guests" | "performance";
+export type InsightsTab = "guests" | "performance" | "offers";
+type Tab = InsightsTab;
 
 const RANGE_LABEL: Record<InsightRange, string> = { 7: "Last 7 days", 30: "Last 30 days", 90: "Last 90 days" };
 
@@ -50,7 +53,7 @@ export function LiveInsights({
     );
   }
 
-  const { guests, performance } = result;
+  const { guests, performance, offers } = result;
   const campaignHref = (segment: AudienceType) => composerHref({ segment });
 
   return (
@@ -82,6 +85,7 @@ export function LiveInsights({
         tabs={[
           { id: "guests", label: "Guests" },
           { id: "performance", label: "Performance" },
+          { id: "offers", label: "Offers" },
         ]}
         active={tab}
         onSelect={onTab}
@@ -89,7 +93,70 @@ export function LiveInsights({
         className="section-tabs--inline"
       />
 
-      {tab === "guests" ? (
+      {tab === "offers" ? (
+        <section aria-label="Offers">
+          <p>
+            <Helper>
+              For each campaign and automatic message sent in this range: how many guests got it, how many came back for
+              a real visit within {CAME_BACK_DAYS} days, and how many used its code at the till. Coming back shows timing,
+              not proof the message made them come.
+            </Helper>
+          </p>
+          <h2 className="insights-subhead">What brought guests back</h2>
+          {offers.campaigns.length === 0 ? (
+            <EmptyState title="No campaigns sent in this range." hint="Results show here after your first campaign goes out." />
+          ) : (
+            <DataTable
+              caption="What brought guests back"
+              columns={[
+                {
+                  key: "name",
+                  header: "Offer",
+                  cell: (row) => (
+                    <span>
+                      {row.campaignId ? <a href={`/app/campaigns/${row.campaignId}`}>{row.name}</a> : row.name}
+                      {row.automatic && (
+                        <small className="gx-note" style={{ display: "block" }}>
+                          Automatic, sent on {row.sends} {row.sends === 1 ? "day" : "days"}
+                        </small>
+                      )}
+                      {row.stillCounting && (
+                        <small className="gx-note" style={{ display: "block" }}>
+                          Still counting: sent less than {CAME_BACK_DAYS} days ago
+                        </small>
+                      )}
+                    </span>
+                  ),
+                },
+                { key: "reached", header: "Got it", cell: (row) => row.reached },
+                { key: "back", header: `Came back in ${CAME_BACK_DAYS} days`, cell: (row) => cameBackLine(row) },
+                { key: "code", header: "Used the code", cell: (row) => row.codeUsed },
+                { key: "cost", header: "Cost", cell: (row) => (row.costCents === 0 ? "Free" : formatRand(row.costCents)) },
+                {
+                  key: "per",
+                  header: "Cost per guest back",
+                  cell: (row) => (row.costPerReturnCents === null ? "None" : formatRand(row.costPerReturnCents)),
+                },
+              ]}
+              rows={offers.campaigns}
+            />
+          )}
+          <h2 className="insights-subhead">Specials used at the till</h2>
+          {offers.specials.length === 0 ? (
+            <EmptyState title="No specials used at the till in this range." />
+          ) : (
+            <DataTable
+              caption="Specials used at the till"
+              columns={[
+                { key: "title", header: "Special", cell: (row) => row.title },
+                { key: "uses", header: "Times used", cell: (row) => row.uses },
+                { key: "guests", header: "Guests", cell: (row) => row.guests },
+              ]}
+              rows={offers.specials}
+            />
+          )}
+        </section>
+      ) : tab === "guests" ? (
         <section aria-label="Guests">
           <StatGrid>
             <StatCard value={guests.newGuests} label="New guests" hint={guests.newGuestsChange} />
