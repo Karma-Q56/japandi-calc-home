@@ -1,4 +1,6 @@
 import { createFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router";
+import { BirthdayFields } from "@/components/patron/BirthdayFields";
+import { hasMyBirthdayFn, setMyBirthdayFn } from "@/server/live-birthday-fns";
 import { useState } from "react";
 import { api } from "@/api";
 import { VerificationStep } from "@/components/patron/VerificationStep";
@@ -8,7 +10,7 @@ import { useDemoState } from "@/data/useDemoState";
 import { requireRole, setDemoSession } from "@/data/session";
 import { ThemeProvider } from "@/theme";
 import { isValidSAMobile } from "@/lib/phone";
-import { isValidBirthday, MONTH_NAMES } from "@/lib/birthday";
+import { birthdayFieldsProblem, isValidBirthday, MONTH_NAMES } from "@/lib/birthday";
 import { rewardJoinPitch } from "@/lib/reward-copy";
 import { BackLink } from "@/components/patron/BackLink";
 import { VenueMark } from "@/components/patron/kit";
@@ -25,13 +27,16 @@ export const Route = createFileRoute("/r/$slug/join")({
       if (value) kept.set(key, value);
     }
     const returnTo = `/r/${params.slug}/join${kept.size ? `?${kept.toString()}` : ""}`;
-    if (mode !== "live") return { mode, viewer: null, hasCard: false, returnTo };
+    if (mode !== "live") return { mode, viewer: null, hasCard: false, hasBirthday: false, returnTo };
     const viewer = await getViewerFn();
-    const hasCard =
-      viewer?.role === "guest" && viewer.customerId
-        ? (await getCardFn({ data: { slug: params.slug } })).card !== null
-        : false;
-    return { mode, viewer, hasCard, returnTo };
+    const isGuest = viewer?.role === "guest" && !!viewer.customerId;
+    const [hasCard, hasBirthday] = isGuest
+      ? await Promise.all([
+          getCardFn({ data: { slug: params.slug } }).then((result) => result.card !== null),
+          hasMyBirthdayFn().then((result) => result.hasBirthday).catch(() => false),
+        ])
+      : [false, false];
+    return { mode, viewer, hasCard, hasBirthday, returnTo };
   },
   beforeLoad: () => {
     if (typeof window !== "undefined") {
@@ -56,9 +61,11 @@ function JoinPage() {
  */
 function LiveJoin() {
   const { slug } = Route.useParams();
-  const { viewer, hasCard, returnTo } = Route.useLoaderData();
+  const { viewer, hasCard, hasBirthday, returnTo } = Route.useLoaderData();
   const { live } = venueRoute.useLoaderData();
   const [agreed, setAgreed] = useState(false);
+  const [birthdayDay, setBirthdayDay] = useState("");
+  const [birthdayMonth, setBirthdayMonth] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   if (!live) return <PlaceNotFound />;
@@ -68,6 +75,8 @@ function LiveJoin() {
     event.preventDefault();
     setError("");
     if (!agreed) return setError("Please agree to the terms to join.");
+    const birthdayProblem = birthdayFieldsProblem(birthdayDay, birthdayMonth);
+    if (birthdayProblem) return setError(birthdayProblem);
     setBusy(true);
     const params = new URLSearchParams(window.location.search);
     const referralCode = params.get("ref")?.trim().slice(0, 20);
@@ -82,6 +91,10 @@ function LiveJoin() {
         },
       });
       if (result.ok) {
+        if (birthdayDay && birthdayMonth) {
+          // The card is added either way; a birthday that does not save can be added on the card.
+          await setMyBirthdayFn({ data: { day: Number(birthdayDay), month: Number(birthdayMonth) } }).catch(() => null);
+        }
         window.location.assign(`/r/${slug}/card`);
         return;
       }
@@ -140,6 +153,14 @@ function LiveJoin() {
               <form onSubmit={(event) => void join(event)}>
                 <h1>Join the card at {live.name}.</h1>
                 <p>You are logged in as {viewer.name}.</p>
+                {!hasBirthday && (
+                  <BirthdayFields
+                    day={birthdayDay}
+                    month={birthdayMonth}
+                    onDay={setBirthdayDay}
+                    onMonth={setBirthdayMonth}
+                  />
+                )}
                 {/* The same single consent line as demo, so the saved wording is what was shown. */}
                 <label className="join-consent-line">
                   <input

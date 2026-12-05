@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { guestLevel } from "@/lib/guest-level";
 import { sql, type SQL } from "drizzle-orm";
 import { normalizePhone, isValidSAMobile } from "@/lib/phone";
 import { getConsentWording } from "@/config/consent";
@@ -382,9 +383,9 @@ export function createPgRepos(ctx: Ctx): PatronRepos {
 
     async getCard(slug, customerId) {
       return withContext({ ...ctx, customerId }, async (tx) => {
-        const rRows = await q<{ id: string; slug: string; name: string; stamps_required: number; reward_description: string; reward_kind: string; reward_percent_off: number | null; reward_amount_off_cents: number | null; reward_valid_days: number | null }>(
+        const rRows = await q<{ id: string; slug: string; name: string; stamps_required: number; reward_description: string; reward_kind: string; reward_percent_off: number | null; reward_amount_off_cents: number | null; reward_valid_days: number | null; tiers: { regular: number; vip: number } | null; plan: string }>(
           tx,
-          sql`select id, slug, name, stamps_required, reward_description, reward_kind, reward_percent_off, reward_amount_off_cents, reward_valid_days from restaurant where slug = ${slug} and status = 'active' limit 1`,
+          sql`select id, slug, name, stamps_required, reward_description, reward_kind, reward_percent_off, reward_amount_off_cents, reward_valid_days, tiers, plan from restaurant where slug = ${slug} and status = 'active' limit 1`,
         );
         const r = rRows[0];
         if (!r) return null;
@@ -397,9 +398,15 @@ export function createPgRepos(ctx: Ctx): PatronRepos {
           cid: string;
           cname: string;
           qr_token: string;
+          has_birthday: boolean;
+          visits_90: number;
         }>(
           tx,
-          sql`select m.id, m.stamps_current, m.stamps_total, m.last_visit_at, m.marketing_sms, c.id as cid, c.name as cname, c.qr_token from membership m join customer c on c.id = m.customer_id where m.restaurant_id = ${r.id} and m.customer_id = ${customerId} limit 1`,
+          sql`select m.id, m.stamps_current, m.stamps_total, m.last_visit_at, m.marketing_sms, c.id as cid, c.name as cname, c.qr_token,
+                c.birthday is not null as has_birthday,
+                (select count(*)::int from stamp_event se where se.membership_id = m.id and se.status = 'valid'
+                   and coalesce(se.reason, 'visit') = 'visit' and se.created_at >= now() - interval '90 days') as visits_90
+              from membership m join customer c on c.id = m.customer_id where m.restaurant_id = ${r.id} and m.customer_id = ${customerId} limit 1`,
         );
         const m = mRows[0];
         if (!m) return null;
@@ -427,7 +434,9 @@ export function createPgRepos(ctx: Ctx): PatronRepos {
             rewardAmountOffCents: r.reward_amount_off_cents,
             rewardValidDays: r.reward_valid_days,
           },
-          customer: { id: m.cid, name: m.cname, qrToken: m.qr_token },
+          customer: { id: m.cid, name: m.cname, qrToken: m.qr_token, hasBirthday: m.has_birthday },
+          // Levels come with Growth and Done for you.
+          level: r.plan !== "starter" && r.tiers ? guestLevel(Number(m.visits_90), r.tiers) : null,
           membership: {
             id: m.id,
             stampsCurrent: m.stamps_current,

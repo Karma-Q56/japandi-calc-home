@@ -16,8 +16,8 @@ The public website describes these, so they must work before anyone can read it.
 - [x] Lock features by plan, and 5 branches on Done for you (4 Dec). Follow up: mark Growth audiences in the campaign editor on Starter.
 - [ ] Show which offers brought guests back on real accounts (only the demo does).
 - [ ] A way for Patron to work inside a restaurant's account (custom card design and Done for you).
-- [ ] Collect birthdays when a real guest joins.
-- [ ] Show the guest's level on the real card.
+- [x] Collect birthdays when a real guest joins, or later on their card (5 Dec).
+- [x] Show the guest's level on the real card, on Growth and Done for you (5 Dec).
 - [ ] Try a real SMS (done 4 Dec), a real phone alert and a real card payment.
 - [ ] Comparison blog post: lawyer check, check the other companies' prices again, then mark it reviewed.
 
