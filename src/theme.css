@@ -2759,3 +2759,24 @@ body {
 .wa-inline .mk-btn {
   gap: 10px;
 }
+
+/* Automatic messages on the Campaigns page: one full-width card per message, stacked. */
+.auto-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.auto-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+:root :is(.ox-main, .opsx, .demo-hub) .builder-panel .auto-card :is(h3, p) {
+  margin: 0;
+}
+.auto-card > button {
+  justify-self: start;
+}

@@ -8,6 +8,7 @@ import { getCampaignListFn, getDataModeFn } from "@/server/live";
 import type { LiveCampaignList } from "@/server/live-dashboard";
 import { formatRand } from "@/lib/money";
 import { withChildren } from "@/lib/nested";
+import { AutoMessagesPanel } from "@/components/patron/AutoMessagesPanel";
 import { useDemoState } from "@/data/useDemoState";
 
 const CampaignsWithChildren = withChildren(CampaignsPage);
@@ -58,6 +59,7 @@ function LiveCampaigns({ data }: { data: LiveCampaignList | null }) {
           </a>
         }
       />
+      <AutoMessagesPanel live />
       <section className="builder-panel">
         <h2>All campaigns</h2>
         {data.campaigns.length === 0 ? (
@@ -163,6 +165,7 @@ function DemoCampaignsPage() {
           ))}
         </section>
       )}
+      <AutoMessagesPanel live={false} />
       <section className="builder-panel">
         <h2>All campaigns</h2>
         {campaigns.length === 0 ? (
