@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
 import { changeLabel, checkWindow, buildCsv, type InsightWindow } from "@/lib/live-insights";
+import { offerResult, type OfferResult } from "@/lib/offer-results";
 
 // Insights are read only. Days are Johannesburg dates, matching the rest of the domain.
 const DAY_SQL = `(s.created_at at time zone 'Africa/Johannesburg')::date`;
@@ -36,8 +37,27 @@ export type PerformanceInsight = {
   tillOrdersEnabled: boolean;
 };
 
+type OfferRow = {
+  key: string;
+  name: string;
+  automatic: boolean;
+  sends: number;
+  last_sent_at: string | Date;
+  cost_cents: number;
+  reached: number;
+  came_back: number;
+  code_used: number;
+  campaign_id: string | null;
+};
+
+export type OffersInsight = {
+  window: InsightWindow;
+  campaigns: OfferResult[];
+  specials: { id: string; title: string; uses: number; guests: number }[];
+};
+
 export type InsightsResult =
-  | { ok: true; restaurantName: string; guests: GuestsInsight; performance: PerformanceInsight }
+  | { ok: true; restaurantName: string; guests: GuestsInsight; performance: PerformanceInsight; offers: OffersInsight }
   | { ok: false; message: string };
 
 async function loadCore(viewer: Viewer, window: InsightWindow) {
@@ -56,18 +76,18 @@ async function loadCore(viewer: Viewer, window: InsightWindow) {
                count(*)::int as visits
         from stamp_event s
         where s.restaurant_id = ${restaurantId}
-          and s.status = 'valid'
+          and s.status = 'valid' and s.reason = 'visit'
           and ${sql.raw(DAY_SQL)} between ${window.from}::date and ${window.to}::date
         group by 1 order by 1
       `);
       const unique = await tx.execute<{ n: number }>(sql`
         select count(distinct s.membership_id)::int as n from stamp_event s
-        where s.restaurant_id = ${restaurantId} and s.status = 'valid'
+        where s.restaurant_id = ${restaurantId} and s.status = 'valid' and s.reason = 'visit'
           and ${sql.raw(DAY_SQL)} between ${window.from}::date and ${window.to}::date
       `);
       const previous = await tx.execute<{ visits: number }>(sql`
         select count(*)::int as visits from stamp_event s
-        where s.restaurant_id = ${restaurantId} and s.status = 'valid'
+        where s.restaurant_id = ${restaurantId} and s.status = 'valid' and s.reason = 'visit'
           and ${sql.raw(DAY_SQL)} between ${prevFrom}::date and ${window.from}::date - 1
       `);
       const newGuests = await tx.execute<{ n: number }>(sql`
@@ -88,7 +108,7 @@ async function loadCore(viewer: Viewer, window: InsightWindow) {
       const returning = await tx.execute<{ n: number }>(sql`
         select count(distinct s.membership_id)::int as n from stamp_event s
         join membership m on m.id = s.membership_id
-        where s.restaurant_id = ${restaurantId} and s.status = 'valid'
+        where s.restaurant_id = ${restaurantId} and s.status = 'valid' and s.reason = 'visit'
           and ${sql.raw(DAY_SQL)} between ${window.from}::date and ${window.to}::date
           and (m.joined_at at time zone 'Africa/Johannesburg')::date < ${window.from}::date
       `);
@@ -119,6 +139,53 @@ async function loadCore(viewer: Viewer, window: InsightWindow) {
               between ${window.from}::date and ${window.to}::date
         group by mi.name order by quantity desc, mi.name limit 10
       `);
+      // Offers sent in the window. Automatic messages are grouped per automatic message.
+      // "Came back" is a real visit (not a bonus stamp) within 7 days after that guest's message.
+      const offers = await tx.execute<OfferRow>(sql`
+        with sent as (
+          select c.id, coalesce(c.audience->>'auto_id', c.id::text) as grp, c.name, c.sent_at,
+                 c.actual_cost_cents, (c.audience->>'auto_id') is not null as automatic
+          from campaign c
+          where c.restaurant_id = ${restaurantId} and c.sent_at is not null
+            and (c.sent_at at time zone 'Africa/Johannesburg')::date between ${window.from}::date and ${window.to}::date
+        ),
+        reached as (
+          select s.grp, m.membership_id, coalesce(m.sent_at, s.sent_at) as at
+          from sent s join message m on m.campaign_id = s.id
+          where m.status in ('sent', 'delivered')
+        ),
+        back as (
+          select distinct r.grp, r.membership_id from reached r
+          where exists (
+            select 1 from stamp_event st
+            where st.membership_id = r.membership_id and st.restaurant_id = ${restaurantId}
+              and st.status = 'valid' and st.reason = 'visit'
+              and st.created_at > r.at and st.created_at <= r.at + interval '7 days'
+          )
+        )
+        select s.grp as key,
+               (array_agg(s.name order by s.sent_at desc))[1] as name,
+               bool_or(s.automatic) as automatic,
+               count(*)::int as sends,
+               max(s.sent_at) as last_sent_at,
+               coalesce(sum(s.actual_cost_cents), 0)::int as cost_cents,
+               (select count(distinct r.membership_id) from reached r where r.grp = s.grp)::int as reached,
+               (select count(*) from back b where b.grp = s.grp)::int as came_back,
+               (select count(*) from redemption rd
+                 where rd.campaign_id = any(array_agg(s.id)) and rd.kind = 'campaign' and rd.reversed_at is null)::int as code_used,
+               (case when array_length(array_agg(s.id), 1) = 1 then (array_agg(s.id))[1]::text end) as campaign_id
+        from sent s
+        group by s.grp
+        order by max(s.sent_at) desc
+        limit 50
+      `);
+      const specialUses = await tx.execute<{ id: string; title: string; uses: number; guests: number }>(sql`
+        select sp.id, sp.title, count(*)::int as uses, count(distinct u.membership_id)::int as guests
+        from special_use u join special sp on sp.id = u.special_id
+        where u.restaurant_id = ${restaurantId}
+          and (u.used_at at time zone 'Africa/Johannesburg')::date between ${window.from}::date and ${window.to}::date
+        group by sp.id, sp.title order by uses desc, sp.title limit 20
+      `);
       const till = await tx.execute<{ tillOn: boolean; name: string }>(sql`
         select orders_at_till as "tillOn", name from restaurant where id = ${restaurantId} limit 1
       `);
@@ -133,6 +200,8 @@ async function loadCore(viewer: Viewer, window: InsightWindow) {
         lapsed: Number(lapsed.rows[0]?.n ?? 0),
         rewards: Number(rewards.rows[0]?.n ?? 0),
         items: items.rows,
+        offers: offers.rows,
+        specialUses: specialUses.rows,
         tillOn: till.rows[0]?.tillOn === true,
         restaurantName: till.rows[0]?.name ?? "",
       };
@@ -173,6 +242,24 @@ export async function loadInsights(
       dailyVisits: core.visits.map((row) => ({ day: row.day, count: Number(row.visits) })),
       topItems: core.items.map((row) => ({ name: row.name, quantity: Number(row.quantity) })),
       tillOrdersEnabled: core.tillOn,
+    },
+    offers: {
+      window,
+      campaigns: core.offers.map((row) =>
+        offerResult({
+          key: row.key,
+          name: row.name,
+          automatic: row.automatic,
+          sends: Number(row.sends),
+          lastSentAt: new Date(row.last_sent_at).toISOString(),
+          costCents: Number(row.cost_cents),
+          reached: Number(row.reached),
+          cameBack: Number(row.came_back),
+          codeUsed: Number(row.code_used),
+          campaignId: row.campaign_id,
+        }),
+      ),
+      specials: core.specialUses.map((row) => ({ id: row.id, title: row.title, uses: Number(row.uses), guests: Number(row.guests) })),
     },
   };
 }

@@ -34,7 +34,7 @@ The public website describes these, so they must work before anyone can read it.
 
 The goal: one place where people find restaurants across the country. Guests use it for free, and the restaurants that pay get the loyalty tools. Build this after launch, apart from step 1.
 
-1. [ ] **Labels at sign-up (can be done now).** During setup the owner picks a cuisine (pizza, sushi, shisanyama, Indian and so on) and a few vibes (date night, live music, family friendly, halaal, outdoor seating, cheap eats). Every restaurant that joins is then ready for discovery.
+1. [ ] **Labels (Karma, 5 Dec).** The restaurant picks its cuisines itself, several at once, by typing and choosing from suggestions that add as tags (like adding skills on LinkedIn); it can add one that is not in the list. Vibe labels (date night, live music, family friendly, outdoor seating, cheap eats and so on) are not chosen by the restaurant: guests add them after a visit, and a vibe shows on the restaurant once enough guests agree.
 2. [ ] **"Where should we eat?" spinner.** Spin across everything near you, or pick a cuisine or vibe and spin inside it. Filters for area, price and open now, so it never lands on a closed place or one an hour away. When it lands on a Patron restaurant, show "you earn stamps here". Reuse the prize wheel we already have.
 3. [ ] **Discovery sections.** Search by area like today, plus quick sections such as Date night and For the music heads, built from the vibe labels.
 4. [ ] **Listings for restaurants that have not joined.** Shown as info only, with no plan. Each page has "Is this your restaurant? Claim it" and a way to ask for removal, and guests can report a place that has closed. This also helps sell: "47 people looked at your page last month."

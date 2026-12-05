@@ -346,7 +346,7 @@ function LiveCustomerProfile({ data }: { data: LiveCustomerProfile | null }) {
           label={data.rewardsWaiting === 1 ? "reward waiting" : "rewards waiting"}
           tone={data.rewardsWaiting > 0 ? "good" : undefined}
         />
-        <StatCard value={data.stampsTotal} label="visits recorded" />
+        <StatCard value={data.visitsTotal} label="visits recorded" />
       </StatGrid>
       <section className="builder-panel">
         <h2>Contact</h2>

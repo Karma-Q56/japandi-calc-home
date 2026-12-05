@@ -493,7 +493,7 @@ function OverviewBody({ data, top, firstDay }: { data: Overview; top: ReactNode;
           <>
             <p>{data.lastCampaign.name}</p>
             <p className="demo-data-note">
-              {data.lastCampaign.delivered} delivered · {data.lastCampaign.failed} failed
+              {data.lastCampaign.delivered} got it · {data.lastCampaign.failed} failed
               {data.lastCampaign.sentLabel ? ` · sent ${data.lastCampaign.sentLabel}` : ""}
             </p>
             <div className="page-actions">

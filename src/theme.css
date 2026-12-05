@@ -2797,3 +2797,9 @@ body {
 :root :is(.ox-main, .opsx, .demo-hub) .builder-panel .auto-add h3 {
   margin: 0;
 }
+
+/* Insights, Offers tab: a heading above each table, with room between them. */
+:root .demo-hub .insights-subhead {
+  margin: 28px 0 12px;
+  font-size: 1.15rem;
+}
