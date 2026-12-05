@@ -1,4 +1,5 @@
 import { createFileRoute, redirect, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { getMyPlanFn } from "@/server/live-plan-fns";
 import { liveTextSegments } from "@/lib/live-dispatch";
 import { countLabel } from "@/lib/count-label";
 import { useEffect, useState } from "react";
@@ -80,6 +81,22 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [onStarter, setOnStarter] = useState(false);
+
+  // Starter sends to everyone or to guests you miss; the other groups come with Growth.
+  useEffect(() => {
+    let cancelled = false;
+    void getMyPlanFn()
+      .then((result) => {
+        if (cancelled || result.plan !== "starter") return;
+        setOnStarter(true);
+        setSegment((current) => (STARTER_SEGMENTS.includes(current) ? current : "everyone"));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Counted as the guest receives it: your name first, a long first name filled in and the STOP line added.
   const segments = liveTextSegments(body, SEGMENT_SAMPLE_NAME);
@@ -177,12 +194,19 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
           <FormField label="Audience">
             <select value={segment} onChange={(event) => { setSegment(event.target.value as SegmentType); setCounts(null); }}>
               {SEGMENT_CHOICES.filter((choice) => choice.type !== "saved_list" || (choice.type === "saved_list" && listId)).map((choice) => (
-                <option key={choice.type} value={choice.type}>
+                <option key={choice.type} value={choice.type} disabled={onStarter && !STARTER_SEGMENTS.includes(choice.type)}>
                   {choice.type === "saved_list" ? `Your list${listName ? `: ${listName}` : ""}` : choice.title}
+                  {onStarter && !STARTER_SEGMENTS.includes(choice.type) ? " (Growth)" : ""}
                 </option>
               ))}
             </select>
           </FormField>
+          {onStarter && (
+            <p className="demo-data-note">
+              On Starter you can send to everyone or to guests you miss. The other groups come with Growth, see the{" "}
+              <a href="/app/billing">Billing page</a>.
+            </p>
+          )}
           {segment === "saved_list" && listName && <p className="demo-data-note">Your list: {listName}</p>}
           {segment === "weekday" && (
             <FormField label="Day">
@@ -255,6 +279,9 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
 }
 
 const zar = (cents: number) => `R${(cents / 100).toFixed(2)}`;
+/** The guest groups Starter can send to (the server checks the same list: STARTER_AUDIENCES). */
+const STARTER_SEGMENTS: SegmentType[] = ["everyone", "lapsed30"];
+
 const SEGMENT_CHOICES: Array<{ type: SegmentType; title: string; hint: string }> = [
   { type: "everyone", title: "Everyone opted in", hint: "Everyone who said yes to offers." },
   { type: "new", title: "New guests", hint: "Joined in the last 14 days." },

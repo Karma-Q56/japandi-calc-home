@@ -7,13 +7,13 @@ cannot do yet.
 
 The public website describes these, so they must work before anyone can read it.
 
-- [x] Automatic messages: we miss you, birthdays and almost at your reward, on Growth and Done for you (4 Dec).
+- [x] Automatic messages: we miss you, birthdays and almost at your reward, on Growth and Done for you (4 Dec). Own wording, from scratch, welcome and reward waiting, 3 or 10 running by plan (5 Dec).
 - [ ] 30 day free trial on Starter and Growth, with no free SMS until the first paid month.
 - [x] New plan names and prices in app billing (4 Dec).
 - [x] SMS at R0.45 in the app (4 Dec).
 - [x] Free SMS each month: 200 on Growth, 600 on Done for you (4 Dec).
 - [ ] Email offers.
-- [x] Lock features by plan, and 5 branches on Done for you (4 Dec). Follow up: mark Growth audiences in the campaign editor on Starter.
+- [x] Lock features by plan, and 5 branches on Done for you (4 Dec). Growth groups marked in the campaign editor on Starter (5 Dec).
 - [ ] Show which offers brought guests back on real accounts (only the demo does).
 - [ ] A way for Patron to work inside a restaurant's account (custom card design and Done for you).
 - [x] Collect birthdays when a real guest joins, or later on their card (5 Dec).

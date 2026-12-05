@@ -2780,3 +2780,20 @@ body {
 .auto-card > button {
   justify-self: start;
 }
+.auto-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.auto-card .row-actions {
+  margin-top: 0;
+}
+.auto-add {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+:root :is(.ox-main, .opsx, .demo-hub) .builder-panel .auto-add h3 {
+  margin: 0;
+}
