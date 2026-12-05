@@ -824,6 +824,13 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - Moving a restaurant down to Starter switches those off in the database (trigger), keeping their settings for when it moves back up, with a note in the activity log (my choice).
 - Not yet: the campaign editor still offers the Growth audiences on Starter and refuses on save; marking them in the editor is a small follow up.
 
+## Real guests give their birthday, and see their level (5 December 2026)
+
+- No live screen saved a birthday before, so birthday treats, birthday-month campaigns and the automatic birthday message found nobody on real accounts. Guests can now add it (day and month, never the year) on the join form, or on their card if it is missing. It is saved to their login, so every restaurant they join can use it.
+- Set once (migration 0048, `set_my_birthday`): it cannot be changed afterwards, so it cannot be moved around to collect more birthday treats. Changing it goes through Patron's team. My choice; easy to relax.
+- "Not now" on the card hides the question on that phone. The join form only asks when the birthday is missing.
+- The real card shows the guest's level (New face, Regular, VIP) and visits to the next one, from valid visit stamps in the last 90 days, the same rule as the demo. Only on Growth and Done for you, since levels are a Growth feature.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.

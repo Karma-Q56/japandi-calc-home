@@ -1,4 +1,6 @@
 import { followSlugRedirect } from "@/server/live-slug-fns";
+import { BirthdayPrompt } from "@/components/patron/BirthdayPrompt";
+import { tierLabel } from "@/domain/loyalty";
 import {
   createFileRoute,
   redirect,
@@ -553,6 +555,17 @@ function LiveGuestCard({
         }).toLowerCase()}
         messagesHref={`/me/restaurants/${slug}#messages`}
       />
+      {card.level && (
+        <div className="card-badges">
+          <span className={`tier-pill tier-${card.level.tier}`}>{tierLabel(card.level.tier)}</span>
+          {card.level.nextTier && (
+            <span className="gx-note">
+              {card.level.visitsToNext} more visit{card.level.visitsToNext === 1 ? "" : "s"} to{" "}
+              {tierLabel(card.level.nextTier)}
+            </span>
+          )}
+        </div>
+      )}
       <section className="gx-panel">
         {available.length > 0 && (
           <p role="status">
@@ -595,6 +608,7 @@ function LiveGuestCard({
           View menu &amp; specials
         </a>
       </section>
+      {card.customer.hasBirthday === false && <BirthdayPrompt />}
       <GuestSpin slug={slug} state={spin ?? null} />
       {specials && specials.length > 0 && <GuestSpecials specials={specials} />}
       {extras && extras.challenges.length > 0 && <GuestChallenges challenges={extras.challenges} />}

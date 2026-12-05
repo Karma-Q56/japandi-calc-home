@@ -114,7 +114,9 @@ export interface CardView {
     rewardAmountOffCents?: number | null;
     rewardValidDays?: number | null;
   };
-  customer: { id: string; name: string; qrToken: string };
+  customer: { id: string; name: string; qrToken: string; hasBirthday?: boolean };
+  /** The guest's level, on plans that include levels (live only; db/migrations/0047). */
+  level?: GuestLevel | null;
   membership: {
     id: string;
     stampsCurrent: number;
@@ -167,3 +169,4 @@ export interface PatronRepos {
     actorId: string;
   }): Promise<{ ok: true; title: string; code: string } | { ok: false; message: string }>;
 }
+import type { GuestLevel } from "@/lib/guest-level";

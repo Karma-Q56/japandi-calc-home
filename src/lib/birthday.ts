@@ -61,3 +61,11 @@ export function johannesburgMonthDay(nowMs: number): BirthdayParts {
 export function birthdayLabel(parts: BirthdayParts): string {
   return `${parts.day} ${MONTH_NAMES[parts.month - 1]!}`;
 }
+
+/** A plain problem with the two pickers, or null when both are empty or both make a real date. */
+export function birthdayFieldsProblem(day: string, month: string): string | null {
+  if (!day && !month) return null;
+  if (!day) return "Choose the birthday day too, or leave both out.";
+  if (!month) return "Choose the birthday month too, or leave both out.";
+  return isValidBirthday({ day: Number(day), month: Number(month) }) ? null : "That day is not in that month. Check the birthday.";
+}
