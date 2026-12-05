@@ -4,14 +4,14 @@ import { withContext } from "./db";
 import { getDataMode } from "./db/mode";
 import { liveTextSegments } from "@/lib/live-dispatch";
 import { SEGMENT_SAMPLE_NAME } from "@/lib/live-campaigns";
-import { AUTO_KINDS, autoMessageProblem, withAutoDefaults, type AutoKind, type AutoMessageSettings } from "@/lib/auto-messages";
+import { AUTO_KINDS, autoMessageProblem, type AutoKind, type AutoMessageSettings } from "@/lib/auto-messages";
 
-// Automatic messages for the owner (db/migrations/0046). Demo mode never imports this file.
+// Automatic messages for the owner (db/migrations/0046 and 0049). Demo mode never imports this file.
 //
 // SECURITY:
 // - The restaurant and the caller come from the server session. Owner or manager only.
 // - The browser sends the choices and the wording. The server counts the text parts, and
-//   save_auto_message checks the caller belongs to the restaurant again.
+//   save_auto_message checks the caller, the plan and the running limit again.
 
 const databaseUrl = () => {
   const url = process.env["DATABASE_URL"];
@@ -25,6 +25,8 @@ const canManage = (viewer: Viewer | null): viewer is Viewer & { restaurantId: st
 type Failure = { ok: false; message: string };
 
 export const PLAN_REQUIRED = "Automatic messages come with Growth and Done for you. Change your plan on the Billing page.";
+export const limitReached = (allowed: number) =>
+  `Your plan runs ${allowed} automatic message${allowed === 1 ? "" : "s"} at once. Switch one off first, or move to Done for you for 10.`;
 
 /** True when the database refused with this exact code (the driver keeps it in the cause chain). */
 function refusalIs(error: unknown, code: string): boolean {
@@ -36,63 +38,87 @@ function refusalIs(error: unknown, code: string): boolean {
   return false;
 }
 
-export async function loadAutoMessages(
-  viewer: Viewer | null,
-): Promise<{ ok: true; messages: AutoMessageSettings[]; locked: boolean } | Failure> {
+export interface AutoMessagesView {
+  ok: true;
+  messages: AutoMessageSettings[];
+  /** How many may run at once on this plan (0 on Starter). */
+  allowed: number;
+}
+
+export async function loadAutoMessages(viewer: Viewer | null): Promise<AutoMessagesView | Failure> {
   if (getDataMode() !== "live" || !canManage(viewer)) return { ok: false, message: "Only the owner or a manager can see this." };
-  const { rows, plan } = await withContext(
-    { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
-    async (tx) => {
-      const restaurant = await tx.execute<{ plan: string }>(sql`select plan from restaurant where id = ${viewer.restaurantId}::uuid`);
-      const saved = await tx.execute<{ kind: AutoKind; enabled: boolean; channel: AutoMessageSettings["channel"]; body: string; days: number; remaining: number }>(sql`
-        select kind, enabled, channel, body, days, remaining
-        from auto_message where restaurant_id = ${viewer.restaurantId}::uuid
-      `);
-      return { rows: saved.rows, plan: restaurant.rows[0]?.plan ?? "starter" };
-    },
-  );
-  const saved: Partial<Record<AutoKind, AutoMessageSettings>> = {};
-  for (const row of rows) {
-    if (!(AUTO_KINDS as readonly string[]).includes(row.kind)) continue;
-    saved[row.kind] = {
-      kind: row.kind,
-      enabled: row.enabled,
-      channel: row.channel,
-      body: row.body,
-      days: Number(row.days),
-      remaining: Number(row.remaining),
+  return withContext({ databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false }, async (tx) => {
+    const limit = await tx.execute<{ allowed: number }>(sql`
+      select coalesce(pl.max_auto_messages, 0) as allowed
+      from restaurant r left join plan_limit pl on pl.plan = r.plan where r.id = ${viewer.restaurantId}::uuid
+    `);
+    const rows = await tx.execute<{
+      id: string;
+      name: string;
+      kind: AutoKind;
+      enabled: boolean;
+      channel: AutoMessageSettings["channel"];
+      body: string;
+      days: number;
+      remaining: number;
+    }>(sql`
+      select id::text, name, kind, enabled, channel, body, days, remaining
+      from auto_message where restaurant_id = ${viewer.restaurantId}::uuid
+      order by created_at, id
+    `);
+    return {
+      ok: true as const,
+      allowed: Number(limit.rows[0]?.allowed ?? 0),
+      messages: rows.rows
+        .filter((row) => (AUTO_KINDS as readonly string[]).includes(row.kind))
+        .map((row) => ({ ...row, days: Number(row.days), remaining: Number(row.remaining) })),
     };
-  }
-  return { ok: true, messages: withAutoDefaults(saved), locked: plan === "starter" };
+  });
 }
 
 export async function saveAutoMessage(
   viewer: Viewer | null,
   settings: AutoMessageSettings,
-): Promise<{ ok: true; message: string } | Failure> {
+): Promise<{ ok: true; id: string; message: string } | Failure> {
   if (getDataMode() !== "live" || !canManage(viewer)) return { ok: false, message: "Only the owner or a manager can change this." };
   const problem = autoMessageProblem(settings);
   if (problem) return { ok: false, message: problem };
   const segments = liveTextSegments(settings.body.trim(), SEGMENT_SAMPLE_NAME);
   if (segments > 10) return { ok: false, message: "The message is too long." };
   try {
-    await withContext({ databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false }, async (tx) =>
-      tx.execute(sql`
+    const id = await withContext({ databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false }, async (tx) => {
+      const saved = await tx.execute<{ id: string }>(sql`
         select save_auto_message(
-          ${viewer.restaurantId}::uuid, ${viewer.userId}, ${settings.kind}, ${settings.enabled},
-          ${settings.channel}, ${settings.body.trim()}, ${settings.days}::integer,
+          ${viewer.restaurantId}::uuid, ${viewer.userId}, ${settings.id}::uuid, ${settings.name.trim()}, ${settings.kind},
+          ${settings.enabled}, ${settings.channel}, ${settings.body.trim()}, ${settings.days}::integer,
           ${settings.remaining}::integer, ${segments}::integer
-        )
-      `),
-    );
+        )::text as id
+      `);
+      return saved.rows[0]?.id ?? "";
+    });
+    return {
+      ok: true,
+      id,
+      message: settings.enabled ? `${settings.name.trim()} is on. It goes out at 10:00 to the guests it fits.` : "Saved. This message is off.",
+    };
   } catch (error) {
     if (refusalIs(error, "plan_required")) return { ok: false, message: PLAN_REQUIRED };
+    if (refusalIs(error, "auto_limit")) {
+      const view = await loadAutoMessages(viewer).catch(() => null);
+      return { ok: false, message: limitReached(view && view.ok ? view.allowed : 3) };
+    }
     return { ok: false, message: "That was not saved. Try again." };
   }
-  return {
-    ok: true,
-    message: settings.enabled
-      ? `${settings.kind === "miss_you" ? "We miss you" : settings.kind === "birthday" ? "Happy birthday" : "Almost at your reward"} is on. It goes out at 10:00 to the guests it fits.`
-      : "Saved. This message is off.",
-  };
+}
+
+export async function deleteAutoMessage(viewer: Viewer | null, id: string): Promise<{ ok: true } | Failure> {
+  if (getDataMode() !== "live" || !canManage(viewer)) return { ok: false, message: "Only the owner or a manager can change this." };
+  try {
+    await withContext({ databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false }, async (tx) =>
+      tx.execute(sql`select delete_auto_message(${viewer.restaurantId}::uuid, ${viewer.userId}, ${id}::uuid)`),
+    );
+    return { ok: true };
+  } catch {
+    return { ok: false, message: "That was not deleted. Try again." };
+  }
 }

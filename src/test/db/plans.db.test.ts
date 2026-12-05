@@ -129,7 +129,7 @@ describe.skipIf(!dbTestsEnabled)("plans (real database)", () => {
     const id = await restaurant("managed");
     await db.owner`update restaurant set double_stamp_enabled = true, streak_enabled = true, referral_enabled = true where id = ${id}`;
     await db.owner`insert into spin_config (restaurant_id, enabled) values (${id}, true) on conflict (restaurant_id) do update set enabled = true`;
-    await db.owner`insert into auto_message (restaurant_id, kind, enabled, body) values (${id}, 'miss_you', true, 'Hi')`;
+    await db.owner`insert into auto_message (restaurant_id, name, kind, enabled, body) values (${id}, 'Mine', 'miss_you', true, 'Hi')`;
     await db.owner`update restaurant set plan = 'starter' where id = ${id}`;
     const [r] = await db.owner`select double_stamp_enabled, streak_enabled, referral_enabled from restaurant where id = ${id}`;
     expect(r).toMatchObject({ double_stamp_enabled: false, streak_enabled: false, referral_enabled: false });

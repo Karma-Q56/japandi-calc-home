@@ -93,7 +93,7 @@ describe.skipIf(!dbTestsEnabled)("automatic messages (real database)", () => {
 
   const save = (ownerId: string, restaurantId: string, kind: string, channel: string, extra: { days?: number; remaining?: number } = {}) =>
     asApp(db.app, { restaurantId }, (tx) =>
-      tx`select save_auto_message(${restaurantId}::uuid, ${ownerId}, ${kind}, true, ${channel}, 'Hi {first_name}',
+      tx`select save_auto_message(${restaurantId}::uuid, ${ownerId}, null, 'Test message', ${kind}, true, ${channel}, 'Hi {first_name}',
         ${extra.days ?? 30}::integer, ${extra.remaining ?? 1}::integer, 1)`,
       { rollback: false },
     );
@@ -107,11 +107,11 @@ describe.skipIf(!dbTestsEnabled)("automatic messages (real database)", () => {
     const theirs = await restaurantWithOwner(0);
     await save(mine.ownerId, mine.restaurantId, "miss_you", "push");
     const refused = await asApp(db.app, { restaurantId: theirs.restaurantId }, (tx) =>
-      tx`select save_auto_message(${theirs.restaurantId}::uuid, ${mine.ownerId}, 'miss_you', true, 'push', 'x', 30, 1, 1)`,
+      tx`select save_auto_message(${theirs.restaurantId}::uuid, ${mine.ownerId}, null, 'x', 'miss_you', true, 'push', 'x', 30, 1, 1)`,
     ).then(() => null, (error: unknown) => error);
     expect(refused).not.toBeNull();
     const direct = await asApp(db.app, { restaurantId: mine.restaurantId }, (tx) =>
-      tx`insert into auto_message (restaurant_id, kind, body) values (${mine.restaurantId}, 'birthday', 'x')`,
+      tx`insert into auto_message (restaurant_id, name, kind, body) values (${mine.restaurantId}, 'x', 'birthday', 'x')`,
     ).then(() => null, (error: unknown) => error);
     expect(direct).not.toBeNull();
     const seen = await asApp(db.app, { restaurantId: theirs.restaurantId }, (tx) =>
@@ -130,7 +130,7 @@ describe.skipIf(!dbTestsEnabled)("automatic messages (real database)", () => {
     expect(await runAuto(NOW)).toBeGreaterThanOrEqual(1);
     let campaigns = await campaignsOf(restaurantId);
     expect(campaigns).toHaveLength(1);
-    expect(campaigns[0]).toMatchObject({ code: `MY${TODAY_CODE}`, channel: "sms", status: "scheduled", est_recipients: 1, est_cost_cents: 45, created_by: "system" });
+    expect(campaigns[0]).toMatchObject({ code: expect.stringMatching(new RegExp(`^A[0-9A-F]{5}${TODAY_CODE}$`)), channel: "sms", status: "scheduled", est_recipients: 1, est_cost_cents: 45, created_by: "system" });
     expect((campaigns[0]!["scheduled_at"] as Date).toISOString()).toBe("2026-06-15T08:00:00.000Z");
     const [held] = await db.owner`select sum(amount_cents)::int as n from credit_ledger where restaurant_id = ${restaurantId} and entry_type = 'reserve'`;
     expect(held!["n"]).toBe(-45);
@@ -165,7 +165,7 @@ describe.skipIf(!dbTestsEnabled)("automatic messages (real database)", () => {
     await runAuto(NOW);
     const campaigns = await campaignsOf(restaurantId);
     expect(campaigns).toHaveLength(1);
-    expect(campaigns[0]).toMatchObject({ code: `BD${TODAY_CODE}`, channel: "push", est_recipients: 1, est_cost_cents: 0 });
+    expect(campaigns[0]).toMatchObject({ code: expect.stringMatching(new RegExp(`^A[0-9A-F]{5}${TODAY_CODE}$`)), channel: "push", est_recipients: 1, est_cost_cents: 0 });
     expect((campaigns[0]!["audience"] as { topic: string }).topic).toBe("rewards");
   });
 
@@ -180,7 +180,7 @@ describe.skipIf(!dbTestsEnabled)("automatic messages (real database)", () => {
     await runAuto(NOW);
     const campaigns = await campaignsOf(restaurantId);
     expect(campaigns).toHaveLength(1);
-    expect(campaigns[0]).toMatchObject({ code: `AR${TODAY_CODE}`, est_recipients: 1 });
+    expect(campaigns[0]).toMatchObject({ code: expect.stringMatching(new RegExp(`^A[0-9A-F]{5}${TODAY_CODE}$`)), est_recipients: 1 });
   });
 
   it("not enough credit: a text-only message is skipped with a note, Both goes out as push only", async () => {
@@ -226,7 +226,7 @@ describe.skipIf(!dbTestsEnabled)("automatic messages (real database)", () => {
     const refused = await save(ownerId, restaurantId, "miss_you", "sms").then(() => null, (error: unknown) => error);
     expect(String((refused as { message?: string })?.message ?? refused)).toContain("plan_required");
     await asApp(db.app, { restaurantId }, (tx) =>
-      tx`select save_auto_message(${restaurantId}::uuid, ${ownerId}, 'miss_you', false, 'sms', 'Hi', 30, 1, 1)`,
+      tx`select save_auto_message(${restaurantId}::uuid, ${ownerId}, null, 'Off one', 'miss_you', false, 'sms', 'Hi', 30, 1, 1)`,
       { rollback: false },
     );
     // Switched on while on Growth, then moved to Starter: nothing goes out.

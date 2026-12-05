@@ -831,6 +831,15 @@ D24 operator live part 2 (campaign approvals, enquiries, feedback, ideas, SMS ou
 - "Not now" on the card hides the question on that phone. The join form only asks when the birthday is missing.
 - The real card shows the guest's level (New face, Regular, VIP) and visits to the next one, from valid visit stamps in the last 90 days, the same rule as the demo. Only on Growth and Done for you, since levels are a Growth feature.
 
+## Restaurants write their own automatic messages, within a limit per plan (5 December 2026)
+
+- Each restaurant keeps a list of automatic messages (migration 0049). Start from a ready-made one (We miss you, Happy birthday, Almost at your reward, Welcome, Your reward is waiting) or from scratch, and change the name and every word. Several of the same kind are fine, for example We miss you at 21 days and again at 60.
+- Two new triggers: Welcome (1 to 14 days after joining, once; guests who joined long before it was switched on are left alone) and Your reward is waiting (an unused, unexpired reward 3 to 30 days old, once per reward).
+- Each guest's waiting period is counted per message, not per kind.
+- Running at once: Starter 0, Growth 3, Done for you 10 (`plan_limit.max_auto_messages`; my numbers, easy to change). Checked when switching one on, and again every morning, so after a move down only the oldest that fit keep running. Off ones can always be saved.
+- Each day's campaign has its own code: A, five characters of the message's id, then the date.
+- The campaign editor on Starter marks the Growth groups "(Growth)" and does not let them be picked; a link that asks for one falls back to Everyone. The server still checks.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.
