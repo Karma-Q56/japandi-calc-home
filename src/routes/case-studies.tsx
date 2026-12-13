@@ -7,11 +7,11 @@ import { commercial } from "@/lib/patron";
 export const Route = createFileRoute("/case-studies")({
   head: () => ({
     meta: [
-      { title: "Restaurant stories | Patron" },
+      { title: "Restaurant stories | reTable" },
       {
         name: "description",
         content:
-          "Real results from the first South African restaurants using Patron will appear here. See what we will measure.",
+          "Real results from the first South African restaurants using reTable will appear here. See what we will measure.",
       },
     ],
   }),
@@ -61,7 +61,7 @@ function CaseStudies() {
 
       <Closing
         title="Your story next?"
-        text="Come and help us shape Patron."
+        text="Come and help us shape reTable."
         actions={<Cta href="/contact">Talk to us</Cta>}
       />
     </MarketingShell>

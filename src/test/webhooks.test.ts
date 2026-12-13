@@ -107,7 +107,7 @@ describe("inbound SMS opt-outs", () => {
     const reply = state.smsReplies.at(-1)!;
     expect(reply.kind).toBe("stopall");
     expect(reply.restaurantId).toBeNull();
-    expect(reply.body).toBe("You're opted out of all Patron venues.");
+    expect(reply.body).toBe("You're opted out of all reTable venues.");
   });
 
   it("replays the same provider event without a second opt-out", () => {

@@ -22,7 +22,7 @@ import {
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
     meta: [
-      { title: "How it works: from first visit to regular | Patron" },
+      { title: "How it works: from first visit to regular | reTable" },
       {
         name: "description",
         content:

@@ -455,7 +455,7 @@ export function createPrizeOffer(input: {
     id: `special-${crypto.randomUUID()}`,
     restaurantId: input.restaurantId,
     title: input.label,
-    body: "A personal prize from the Patron spin wheel. Show this code at the till.",
+    body: "A personal prize from the reTable spin wheel. Show this code at the till.",
     startsAt: new Date(now).toISOString(),
     endsAt: new Date(now + 30 * 86400000).toISOString(),
     active: true,

@@ -34,13 +34,13 @@ export function refusalCode(error: unknown): string | null {
 }
 
 export const OPS_MESSAGES: Record<string, string> = {
-  not_operator: "Only Patron staff can do this.",
+  not_operator: "Only reTable staff can do this.",
   restaurant_not_found: "That restaurant was not found.",
   campaign_not_found: "That campaign was not found.",
   same_status: "The restaurant already has that status.",
   same_plan: "The restaurant is already on that plan.",
   not_pending: "That campaign is no longer waiting for approval.",
-  owner_must_approve: "Patron's team made this campaign, so only the owner can approve it. You can reject it.",
+  owner_must_approve: "reTable's team made this campaign, so only the owner can approve it. You can reject it.",
   slug_taken: "That web address is already in use.",
   slug_reserved: "That web address is reserved. Try another.",
   bad_status: "Choose a valid status.",

@@ -158,11 +158,11 @@ export interface Restaurant {
   customReward?: CustomRewardConfig;
   /** The short story on the public page. Empty keeps the calm default wording. */
   aboutText?: string;
-  /** The owner's switch that lets the Patron team help inside this restaurant. Off by default. */
+  /** The owner's switch that lets the reTable team help inside this restaurant. Off by default. */
   patronHelp?: PatronHelp;
 }
 
-/** Help from Patron, limited in time. Off until the owner turns it on. */
+/** Help from reTable, limited in time. Off until the owner turns it on. */
 export interface PatronHelp {
   enabled: boolean;
   /** When help stops, as an ISO time. Null when help is off. */
@@ -172,7 +172,7 @@ export interface PatronHelp {
   grantedBy?: string;
 }
 
-/** Page words the Patron team prepared. Never live until the owner uses them. */
+/** Page words the reTable team prepared. Never live until the owner uses them. */
 export interface HelpDraft {
   id: string;
   restaurantId: string;
@@ -180,7 +180,7 @@ export interface HelpDraft {
   about: string;
   summary: string;
   /** Fixed wording so the owner always knows who wrote the draft. */
-  label: "Patron prepared this";
+  label: "reTable prepared this";
   preparedBy: string;
   status: "draft" | "used" | "discarded";
   /** Set when the draft answers a request from the owner. */
@@ -188,14 +188,14 @@ export interface HelpDraft {
   createdAt: string;
 }
 
-/** A job the owner asked Patron to do, with pictures. */
+/** A job the owner asked reTable to do, with pictures. */
 export interface HelpRequest {
   id: string;
   restaurantId: string;
   ask: string;
   photos: FeedbackScreenshot[];
   status: "open" | "answered" | "closed";
-  /** Patron's short answer, shown next to the draft. */
+  /** reTable's short answer, shown next to the draft. */
   reply?: string;
   draftId?: string;
   createdAt: string;
@@ -653,7 +653,7 @@ export type LeadKind = "owner" | "diner" | "other";
 export type IdeaStatus = "new" | "exploring" | "added";
 
 /**
- * One guest ask for a place to join Patron. Kept separate from the contact
+ * One guest ask for a place to join reTable. Kept separate from the contact
  * enquiry so an ask never needs a consent form and stores no contact details.
  */
 export interface Idea {
@@ -801,7 +801,7 @@ export interface DemoSession {
   tillPairedRestaurantId?: string;
   tillPairedLocationId?: string | null;
   staffExpiresAt?: number;
-  /** Set while a Patron operator is helping in a restaurant. */
+  /** Set while a reTable operator is helping in a restaurant. */
   helpMode?: { restaurantId: string; operator: string; until: string };
 }
 /**

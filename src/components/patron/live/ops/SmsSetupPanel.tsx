@@ -6,7 +6,7 @@ import type { SmsSetupStatus } from "@/server/live-ops-sms";
 // The console's SMS setup: is BulkSMS connected, credit left, connect reports and replies,
 // and send a test text. Shown above the live SMS outbox.
 
-/** Below this many BulkSMS credits the console warns, so Patron tops up before texts start failing. */
+/** Below this many BulkSMS credits the console warns, so reTable tops up before texts start failing. */
 export const LOW_BULKSMS_CREDITS = 200;
 
 type Loaded = SmsSetupStatus | { ok: false; message: string } | null;
@@ -71,7 +71,7 @@ export function SmsSetupPanel() {
           </div>
           {setup.credits < LOW_BULKSMS_CREDITS && (
             <p role="alert">
-              BulkSMS credit is low. Every restaurant's texts stop when it runs out, even if they have Patron credit.
+              BulkSMS credit is low. Every restaurant's texts stop when it runs out, even if they have reTable credit.
               Top up on bulksms.com.
             </p>
           )}

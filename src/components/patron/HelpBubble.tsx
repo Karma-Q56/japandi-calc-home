@@ -54,7 +54,7 @@ export function HelpBubble() {
           <div className="help-actions">
             <a
               className="builder-primary"
-              href={whatsappLink("Hi Patron! I have a question.")}
+              href={whatsappLink("Hi reTable! I have a question.")}
               target="_blank"
               rel="noopener noreferrer"
             >

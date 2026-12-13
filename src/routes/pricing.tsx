@@ -20,7 +20,7 @@ import { commercial, plans, rand } from "@/lib/patron";
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Prices: pick a plan for your place | Patron" },
+      { title: "Prices: pick a plan for your place | reTable" },
       {
         name: "description",
         content:

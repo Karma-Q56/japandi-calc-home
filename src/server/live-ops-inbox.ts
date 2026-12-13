@@ -49,7 +49,7 @@ export function inboxRefusalCode(error: unknown): string | null {
 }
 
 export const INBOX_MESSAGES: Record<string, string> = {
-  not_operator: "Only Patron staff can do this.",
+  not_operator: "Only reTable staff can do this.",
   campaign_not_found: "That campaign was not found.",
   not_pending: "That campaign is no longer waiting for approval. Nothing changed.",
   bad_decision: "Choose approve or reject.",
@@ -111,7 +111,7 @@ const rowsOf = <T>(res: unknown): T[] => ((res as { rows?: T[] }).rows ?? []);
 export type PendingCampaignRow = {
   id: string; restaurant_id: string; restaurant_name: string; name: string; message_body: string;
   code: string | null; est_recipients: number; est_cost_cents: number; created_at: string;
-  /** Made by Patron's team inside the account, so only the owner can approve it. */
+  /** Made by reTable's team inside the account, so only the owner can approve it. */
   by_support?: boolean;
 };
 

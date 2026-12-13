@@ -38,9 +38,9 @@ export function LiveOpsRestaurants(props: {
   return (
     <main className="demo-hub page-width">
       <PageHeader
-        eyebrow="Patron's console"
+        eyebrow="reTable's console"
         title="Restaurants"
-        intro="Every restaurant on Patron with its plan and how it is doing. The ones that may need help are at the top."
+        intro="Every restaurant on reTable with its plan and how it is doing. The ones that may need help are at the top."
         actions={
           <a className="builder-primary" href="/ops/restaurants/new">
             Add a restaurant

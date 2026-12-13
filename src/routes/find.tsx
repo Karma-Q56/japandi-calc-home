@@ -30,11 +30,11 @@ export const Route = createFileRoute("/find")({
   }),
   head: () => ({
     meta: [
-      { title: "Find a restaurant | Patron" },
+      { title: "Find a restaurant | reTable" },
       {
         name: "description",
         content:
-          "Find a cafe, bakery, restaurant or takeaway on Patron near you. Open its stamp card and join for free.",
+          "Find a cafe, bakery, restaurant or takeaway on reTable near you. Open its stamp card and join for free.",
       },
     ],
   }),

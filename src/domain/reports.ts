@@ -409,7 +409,7 @@ export function ownerReport(input: {
         ? `No till bills were recorded in this range, so estimated sales use your average menu price of ${averageItemCents > 0 ? `R${(averageItemCents / 100).toFixed(2)}` : "R0"}.`
         : `Estimated sales use real till bills for ${billedVisits} visit${billedVisits === 1 ? "" : "s"} and your average menu price of ${averageItemCents > 0 ? `R${(averageItemCents / 100).toFixed(2)}` : "R0"} for the rest.`,
     `Discount given estimates ${discountCount} redeemed reward${discountCount === 1 ? "" : "s"} or offer${discountCount === 1 ? "" : "s"} at your average menu price. It is not an accounting figure.`,
-    "Is Patron worth it? compares an estimate of extra visits from campaigns and redemptions with the illustrative plan fee and this range's message cost. It is a guide, not a guaranteed return.",
+    "Is reTable worth it? compares an estimate of extra visits from campaigns and redemptions with the illustrative plan fee and this range's message cost. It is a guide, not a guaranteed return.",
   ];
 
   return success({

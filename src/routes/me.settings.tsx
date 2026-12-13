@@ -47,7 +47,7 @@ function GuestSettings() {
           <h1>We couldn’t find that guest.</h1>
           <p>This demo guest may have been reset.</p>
           <a className="builder-primary" href="/">
-            Back to Patron
+            Back to reTable
           </a>
         </section>
       </main>

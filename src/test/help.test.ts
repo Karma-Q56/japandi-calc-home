@@ -35,14 +35,14 @@ function enableHelp(days = 7) {
 
 function openHelp() {
   enableHelp();
-  return startHelpMode({ restaurantId: RESTAURANT, operator: "Thandi from Patron", session: operator });
+  return startHelpMode({ restaurantId: RESTAURANT, operator: "Thandi from reTable", session: operator });
 }
 
 function restaurantNow(id = RESTAURANT) {
   return demoRepo.read().restaurants.find((item) => item.id === id)!;
 }
 
-describe("help from Patron", () => {
+describe("help from reTable", () => {
   it("is off by default and cannot be opened until the owner allows it", () => {
     expect(helpStateFor(RESTAURANT).enabled).toBe(false);
     expect(helpStateFor(RESTAURANT).active).toBe(false);
@@ -95,7 +95,7 @@ describe("help from Patron", () => {
     expect(draft.ok).toBe(true);
     if (!draft.ok) return;
 
-    expect(draft.data.label).toBe("Patron prepared this");
+    expect(draft.data.label).toBe("reTable prepared this");
     expect(draft.data.status).toBe("draft");
     const after = restaurantNow();
     expect(after.theme.tagline).toBe(before.theme.tagline);

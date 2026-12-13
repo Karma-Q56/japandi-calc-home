@@ -40,7 +40,7 @@ function RestaurantsPage() {
           <h1>No guest session yet.</h1>
           <p>Choose a guest from the demo hub first.</p>
           <a className="builder-primary" href="/">
-            Back to Patron
+            Back to reTable
           </a>
         </section>
       </main>

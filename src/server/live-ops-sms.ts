@@ -6,7 +6,7 @@ import { createBulkSmsFromEnv } from "./sms";
 import { BulkSmsSendError, BulkSmsSetupError, type BulkSmsProvider } from "./sms/BulkSmsProvider";
 import { isValidSAMobile, normalizePhone } from "@/lib/phone";
 
-// SMS setup for Patron's own console: is BulkSMS connected, how much credit is left,
+// SMS setup for reTable's own console: is BulkSMS connected, how much credit is left,
 // connect the delivery reports and replies, and send a test text. Operators only.
 
 type Failure = { ok: false; message: string };
@@ -25,7 +25,7 @@ export type SmsSetupStatus =
 const TEST_TEXTS_PER_HOUR = 5;
 
 function refuse(viewer: Viewer | null): Failure | null {
-  if (!viewer || viewer.role !== "operator") return { ok: false, message: "Only Patron's team can do this." };
+  if (!viewer || viewer.role !== "operator") return { ok: false, message: "Only reTable's team can do this." };
   if (getDataMode() !== "live") return { ok: false, message: "SMS setup only works on the live app." };
   return null;
 }
@@ -143,7 +143,7 @@ async function giveBackTestTry(userId: string): Promise<void> {
   });
 }
 
-export const TEST_SMS_BODY = "Patron test message: SMS is working. You do not need to reply.";
+export const TEST_SMS_BODY = "reTable test message: SMS is working. You do not need to reply.";
 
 export async function sendTestSms(
   viewer: Viewer | null,

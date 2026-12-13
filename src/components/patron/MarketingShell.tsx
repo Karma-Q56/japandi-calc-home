@@ -142,7 +142,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mk-footer-word" aria-hidden="true">
-          {APP_NAME.toLowerCase()}.
+          {APP_NAME}.
         </div>
         <p className="mk-footer-bottom">
           <span>© 2026 {APP_NAME}</span>

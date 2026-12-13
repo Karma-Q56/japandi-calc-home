@@ -162,7 +162,7 @@ function LookEditor() {
       )}
       {help.active && !helpingHere && (
         <section className="builder-panel">
-          <h2>Help from Patron</h2>
+          <h2>Help from reTable</h2>
           <p>
             The owner turned help on until {help.expiresAt ? helpDate(help.expiresAt) : "soon"}. Open
             help mode to work on this restaurant. Nothing you do here goes live without the owner.
@@ -172,7 +172,7 @@ function LookEditor() {
               value={operatorName}
               maxLength={60}
               onChange={(event) => setOperatorName(event.target.value)}
-              placeholder="For example: Thandi from Patron"
+              placeholder="For example: Thandi from reTable"
             />
           </FormField>
           <div className="page-actions">
@@ -184,11 +184,11 @@ function LookEditor() {
       )}
       {!help.active && (
         <section className="builder-panel">
-          <h2>Help from Patron</h2>
+          <h2>Help from reTable</h2>
           <p>
             {help.expiresAt
               ? `Help ended on ${helpDate(help.expiresAt)}.`
-              : "This restaurant has not turned on help from Patron."}{" "}
+              : "This restaurant has not turned on help from reTable."}{" "}
             The owner can switch it on in Settings.
           </p>
         </section>

@@ -20,7 +20,7 @@ import { brand, commercial, rand, whatsappLink } from "@/lib/patron";
 export const Route = createFileRoute("/for-business")({
   head: () => ({
     meta: [
-      { title: "For restaurants: bring guests back | Patron" },
+      { title: "For restaurants: bring guests back | reTable" },
       {
         name: "description",
         content:
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/for-business")({
   component: ForBusiness,
 });
 
-const visitMessage = "Hi Patron! I’d like to book a 15 minute visit for my restaurant.";
+const visitMessage = "Hi reTable! I’d like to book a 15 minute visit for my restaurant.";
 
 const steps = [
   {

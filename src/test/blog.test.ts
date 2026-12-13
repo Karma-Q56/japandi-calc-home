@@ -30,7 +30,7 @@ describe("blog data", () => {
   it("shows the comparison with the same prices as the price list", async () => {
     const { plans, rand } = await import("@/lib/patron");
     const table = findBlogPost("loyalty-card-apps-compared")?.sections[0]?.table;
-    const ours = table?.rows.find((row) => row[0] === "Patron");
+    const ours = table?.rows.find((row) => row[0] === "reTable");
     expect(ours?.[1]).toBe(rand(plans[0]!.price));
     expect(ours?.[2]).toBe(rand(plans[1]!.price));
     expect(ours?.[3]).toContain(rand(plans[2]!.price));
@@ -57,7 +57,7 @@ describe("blog rss feed", () => {
     const handler = options.server?.handlers?.["GET"];
     expect(typeof handler).toBe("function");
     // Node 22 provides the global Request the server handlers use.
-    const response = await handler!({ request: new Request("https://patron.example/blog/rss") });
+    const response = await handler!({ request: new Request("https://retable.example/blog/rss") });
     expect(response.headers.get("content-type")).toContain("application/rss+xml");
     const xml = await response.text();
     expect(xml).toContain("<rss version=\"2.0\">");

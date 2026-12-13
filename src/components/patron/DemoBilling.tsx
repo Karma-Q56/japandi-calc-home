@@ -15,7 +15,7 @@ export function DemoBilling() {
   const restaurant = state.restaurants.find((item) => item.id === state.session.restaurantId);
   const planName = restaurant?.plan === "managed" ? "Growth" : restaurant?.plan === "partner" ? "Done for you" : "Starter";
   const limits = planBilling[planName]!;
-  const monthly = limits.monthlyCents === null ? "Set by Patron" : formatRand(limits.monthlyCents);
+  const monthly = limits.monthlyCents === null ? "Set by reTable" : formatRand(limits.monthlyCents);
   const balance = restaurant ? balanceFor(state, restaurant.id) : 0;
   const nextDue = plainDate(new Date(state.now + 12 * DAY_MS).toISOString());
 
@@ -49,7 +49,7 @@ export function DemoBilling() {
 
       <section className="builder-panel">
         <h2>Invoices</h2>
-        <EmptyState title="No invoices" hint="Invoices appear here when Patron sends you one." />
+        <EmptyState title="No invoices" hint="Invoices appear here when reTable sends you one." />
       </section>
     </main>
   );

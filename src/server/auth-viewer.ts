@@ -18,7 +18,7 @@ export type Viewer = {
   /** The number on this login is already on another card, so no card was made. */
   phoneTaken?: boolean;
   /**
-   * Set while Patron's team is working inside a restaurant's account (db/migrations/0050). The
+   * Set while reTable's team is working inside a restaurant's account (db/migrations/0050). The
    * login is a manager of that restaurant until endsAt, then goes back to being an operator.
    */
   support?: { restaurantName: string; endsAt: string };
@@ -68,7 +68,7 @@ export async function ensureViewer(user: AuthUser, email: string): Promise<Viewe
   );
 
   // The row belongs to a different login that used this email. Email addresses are not
-  // checked, so this login gets none of its access. Patron has to link it by hand.
+  // checked, so this login gets none of its access. reTable has to link it by hand.
   if (existing && existing.user_id !== user.id) {
     return {
       userId: user.id,
@@ -166,7 +166,7 @@ export async function ensureViewer(user: AuthUser, email: string): Promise<Viewe
 }
 
 /**
- * A manager login may be Patron's team working in a restaurant. When its time is up it is ended
+ * A manager login may be reTable's team working in a restaurant. When its time is up it is ended
  * here, on the next request, and the login is an operator again. If the check itself fails the
  * login stays a plain manager for this request, which is the safe side.
  */

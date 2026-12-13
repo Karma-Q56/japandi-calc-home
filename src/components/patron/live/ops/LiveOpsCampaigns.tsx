@@ -27,7 +27,7 @@ export function LiveOpsCampaigns({ initial }: { initial: PendingCampaignRow[] })
       <PageHeader
         eyebrow="Operator workspace"
         title="Campaigns waiting for approval."
-        intro="These campaigns are waiting for Patron approval before they can be scheduled. Approve to schedule, or reject to cancel. Nothing sends from this page directly."
+        intro="These campaigns are waiting for reTable approval before they can be scheduled. Approve to schedule, or reject to cancel. Nothing sends from this page directly."
       />
 
       <section className="builder-panel">
@@ -44,7 +44,7 @@ export function LiveOpsCampaigns({ initial }: { initial: PendingCampaignRow[] })
             </span>
             {row.by_support ? (
               <p className="demo-data-note">
-                Patron's team made this inside the restaurant's account, so only the owner can approve it. You can still reject it.
+                reTable's team made this inside the restaurant's account, so only the owner can approve it. You can still reject it.
               </p>
             ) : null}
             <p className="demo-data-note">{row.message_body}</p>

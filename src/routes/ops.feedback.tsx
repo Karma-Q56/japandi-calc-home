@@ -92,7 +92,7 @@ function OpsFeedback() {
   return (
     <main className="opsx-page page-width">
       <PageHeader
-        eyebrow="Patron · Feedback"
+        eyebrow="reTable · Feedback"
         title="What people are telling us."
         intro="Bugs, feature requests and confusion from owners, diners and the public page. Senders see the status of their own note."
       />
@@ -247,7 +247,7 @@ function OpsFeedback() {
                       value={note}
                       maxLength={1000}
                       onChange={(event) => setNote(event.target.value)}
-                      placeholder="Only the Patron team sees this."
+                      placeholder="Only the reTable team sees this."
                     />
                   </label>
                   <div className="page-actions">

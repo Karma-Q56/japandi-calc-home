@@ -95,7 +95,7 @@ export function ledgerWording(entryType: string): string {
     case "refund":
       return "Refund";
     case "adjustment":
-      return "Adjustment by Patron";
+      return "Adjustment by reTable";
     default:
       return "Credit change";
   }

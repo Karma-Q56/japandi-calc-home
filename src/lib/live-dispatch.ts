@@ -54,7 +54,7 @@ export function smsName(restaurantName: string | null | undefined): string {
 
 /**
  * The text a guest receives: the restaurant's name first (every restaurant texts from the same
- * Patron number, so the guest must see who it is from), then the fill-ins, then the STOP line.
+ * reTable number, so the guest must see who it is from), then the fill-ins, then the STOP line.
  */
 export function guestMessage(
   template: string,
@@ -107,7 +107,7 @@ export function guestPush(
   slug: string,
 ): { title: string; body: string; url: string } {
   return {
-    title: restaurantName.trim() || "Patron",
+    title: restaurantName.trim() || "reTable",
     body: renderBody(template, firstNameOf(name)),
     url: `/r/${slug}`,
   };

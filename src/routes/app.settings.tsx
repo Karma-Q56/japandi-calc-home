@@ -73,10 +73,10 @@ function LiveSettings({ initial }: { initial: OwnerSettings | null }) {
     setNotice("");
     try {
       const result = await setOwnerHelpFn({ data: { enabled, days: helpDays } });
-      setNotice(result.ok ? (enabled ? "Help from Patron is on." : "Help from Patron is off.") : result.message);
+      setNotice(result.ok ? (enabled ? "Help from reTable is on." : "Help from reTable is off.") : result.message);
       if (result.ok) setHelpOn(enabled);
     } catch {
-      setNotice("We could not change Help from Patron. Try again.");
+      setNotice("We could not change Help from reTable. Try again.");
     } finally {
       setHelpBusy(false);
     }
@@ -92,7 +92,7 @@ function LiveSettings({ initial }: { initial: OwnerSettings | null }) {
       const result = await requestOwnerCampaignFn({ data: { note: check.note } });
       if (result.ok) {
         setCampaignNote("");
-        setCampaignNotice("Request saved. Patron will read it. Nothing has been sent to your guests.");
+        setCampaignNotice("Request saved. reTable will read it. Nothing has been sent to your guests.");
       } else {
         setCampaignNotice(result.message);
       }
@@ -206,9 +206,9 @@ function LiveSettings({ initial }: { initial: OwnerSettings | null }) {
         />
       </section>
       <section className="builder-panel">
-        <h2>Help from Patron</h2>
+        <h2>Help from reTable</h2>
         <p className="demo-data-note">
-          When this is on, a Patron operator can look at your settings and help you set up for a set time. They can only change what you ask them to change. They cannot send messages or spend your credit.
+          When this is on, a reTable operator can look at your settings and help you set up for a set time. They can only change what you ask them to change. They cannot send messages or spend your credit.
         </p>
         <div className="builder-fields">
           <FormField label="Help stops after" hint="Pick a short window. You can turn it off sooner.">
@@ -225,7 +225,7 @@ function LiveSettings({ initial }: { initial: OwnerSettings | null }) {
             </select>
           </FormField>
         </div>
-        <p className="demo-data-note">{helpOn ? "On now." : "Off. Patron cannot open this restaurant in help mode."}</p>
+        <p className="demo-data-note">{helpOn ? "On now." : "Off. reTable cannot open this restaurant in help mode."}</p>
         {canEdit ? (
           <div className="page-actions">
             <button className="builder-secondary" type="button" onClick={() => setHelp(true)} disabled={helpBusy}>
@@ -242,7 +242,7 @@ function LiveSettings({ initial }: { initial: OwnerSettings | null }) {
       <section className="builder-panel">
         <h2>Done for you campaigns</h2>
         <p className="demo-data-note">
-          Ask Patron to write and run a campaign for you. This only saves your request. Nothing is sent to your guests. Patron will get in touch before anything goes out.
+          Ask reTable to write and run a campaign for you. This only saves your request. Nothing is sent to your guests. reTable will get in touch before anything goes out.
         </p>
         {canEdit ? (
           <>
@@ -363,8 +363,8 @@ function DemoSettingsForm() {
     setNotice(
       result.ok
         ? enabled
-          ? `Patron can help until ${helpDate(result.data.expiresAt ?? "")}.`
-          : "Help from Patron is off."
+          ? `reTable can help until ${helpDate(result.data.expiresAt ?? "")}.`
+          : "Help from reTable is off."
         : result.error.message,
     );
   };
@@ -410,7 +410,7 @@ function DemoSettingsForm() {
       <section className="builder-panel">
         <h2>Enquiries</h2>
         <p className="demo-data-note">
-          Where Patron should send a note when someone fills in the contact form on the website.
+          Where reTable should send a note when someone fills in the contact form on the website.
         </p>
         <div className="builder-fields">
           <FormField
@@ -513,8 +513,8 @@ function DemoSettingsForm() {
       <section className="builder-panel">
         <h2>Done for you campaigns</h2>
         <Switch
-          label="Auto approve Patron's campaign drafts"
-          hint="Off by default. When off, every campaign Patron writes waits for your approval and nothing sends until you say yes."
+          label="Auto approve reTable's campaign drafts"
+          hint="Off by default. When off, every campaign reTable writes waits for your approval and nothing sends until you say yes."
           checked={autoApprove}
           onChange={setAutoApprove}
         />
@@ -523,14 +523,14 @@ function DemoSettingsForm() {
         </p>
       </section>
       <section className="builder-panel">
-        <h2>Help from Patron</h2>
+        <h2>Help from reTable</h2>
         <p className="demo-data-note">
-          When this is on, a Patron operator can work inside {restaurant.name} for a set time.
+          When this is on, a reTable operator can work inside {restaurant.name} for a set time.
           Everything they change is saved as a draft labelled "{HELP_DRAFT_LABEL}". They cannot
           publish, send messages or spend your credit. Guest phone numbers stay masked.
         </p>
         <Switch
-          label="Let Patron help"
+          label="Let reTable help"
           hint="Off by default. Help stops on its own when the time runs out."
           checked={helpOn}
           onChange={setHelpOn}
@@ -557,7 +557,7 @@ function DemoSettingsForm() {
               } left).`
             : help.enabled && help.expiresAt
               ? `Help ended on ${helpDate(help.expiresAt)}. Turn it on again if you want more help.`
-              : "Off. Patron cannot open this restaurant in help mode."}
+              : "Off. reTable cannot open this restaurant in help mode."}
         </p>
         <div className="page-actions">
           <button className="builder-secondary" onClick={() => saveHelp(helpOn)}>

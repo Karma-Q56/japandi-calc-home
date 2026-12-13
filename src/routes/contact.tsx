@@ -31,7 +31,7 @@ export const Route = createFileRoute("/contact")({
   }),
   head: () => ({
     meta: [
-      { title: "Talk to us | Patron" },
+      { title: "Talk to us | reTable" },
       {
         name: "description",
         content:

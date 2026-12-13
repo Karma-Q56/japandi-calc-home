@@ -1,5 +1,5 @@
 // Application configuration - browser-safe constants
-export const APP_NAME = 'Patron';
+export const APP_NAME = 'reTable';
 export const APP_ENV = (import.meta.env as { APP_ENV?: string }).APP_ENV || 'development';
 export const IS_PRODUCTION = APP_ENV === 'production';
 export const IS_STAGING = APP_ENV === 'staging';

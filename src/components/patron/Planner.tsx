@@ -34,7 +34,7 @@ export function Planner({ quietDay: quietDayProp }: { quietDay?: string }) {
   const fee = plannerPlans.find(p => p.name === plan)?.fee ?? 0;
   const r = planRepeatVisits({ spend, visits, lift, margin, fee });
   const reset = () => { setSpend(d.spend); setVisits(d.visits); setLift(d.lift); setMargin(d.margin); setPlan(d.plan); };
-  const message = `Hi Patron! I'd like to talk through my numbers.\nAverage spend: ${rand(spend)}\nVisits per week: ${visits}\nExtra visits to explore: ${lift}%\nMargin: ${margin}%\nPlan: ${plan} (${rand(fee)}/month)\nQuietest day: ${quietDay}\nRestaurant: `;
+  const message = `Hi reTable! I'd like to talk through my numbers.\nAverage spend: ${rand(spend)}\nVisits per week: ${visits}\nExtra visits to explore: ${lift}%\nMargin: ${margin}%\nPlan: ${plan} (${rand(fee)}/month)\nQuietest day: ${quietDay}\nRestaurant: `;
   const fields: Field[] = [
     { id: 'spend', label: 'What one guest spends', value: spend, min: 50, max: 800, step: 10, prefix: 'R', set: setSpend },
     { id: 'visits', label: 'Visits in a normal week', value: visits, min: 25, max: 5000, step: 25, set: setVisits },

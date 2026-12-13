@@ -18,7 +18,7 @@ type CountKey = "needsHelp" | "pendingTopups" | "awaitingApproval";
 type NavLink = { to: string; label: string; count?: CountKey; liveOnly?: boolean };
 
 // Grouped so the console reads in the order the work comes: see how things are, look after
-// restaurants, then the jobs that land in Patron's inbox.
+// restaurants, then the jobs that land in reTable's inbox.
 const GROUPS: { label: string; links: NavLink[] }[] = [
   {
     label: "Restaurants",
@@ -52,7 +52,7 @@ function OpsShell() {
     <div className="opsx">
       <header className="opsx-bar">
         <Link to={mode === "live" ? "/ops/overview" : "/ops/restaurants"} className="opsx-brand">
-          {APP_NAME.toLowerCase()}
+          {APP_NAME}
           <span>.</span> <small>operator</small>
         </Link>
         <nav aria-label="Operator sections">

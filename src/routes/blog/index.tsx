@@ -6,7 +6,7 @@ import { blogPosts, formatDate } from "@/data/blog";
 export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
-      { title: "Notes on loyalty | Patron" },
+      { title: "Notes on loyalty | reTable" },
       {
         name: "description",
         content:
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/blog/")({
       {
         rel: "alternate",
         type: "application/rss+xml",
-        title: "Patron notes RSS",
+        title: "reTable notes RSS",
         href: "/blog/rss",
       },
     ],

@@ -13,7 +13,7 @@ const MAX_MESSAGE = 1000;
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const KINDS: { value: LeadKind; label: string; hint: string }[] = [
-  { value: "owner", label: "I own or manage a place", hint: "Ask about Patron for your place." },
+  { value: "owner", label: "I own or manage a place", hint: "Ask about reTable for your place." },
   { value: "diner", label: "I eat out", hint: "Ask us to add a place you love." },
   { value: "other", label: "Something else", hint: "Any other question." },
 ];
@@ -226,7 +226,7 @@ export function LeadForm({
               <p className="demo-data-note">Demo mode: nothing left this browser and no email was sent.</p>
               <Button variant="quiet" asChild>
                 <a
-                  href={whatsappLink("Hi Patron! I’d like to talk about my restaurant.")}
+                  href={whatsappLink("Hi reTable! I’d like to talk about my restaurant.")}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -409,7 +409,7 @@ export function LeadForm({
                     </dl>
                     <label className="lead-consent">
                       <input type="checkbox" name="consent" required />
-                      I agree Patron may contact me on WhatsApp, by phone or email about this
+                      I agree reTable may contact me on WhatsApp, by phone or email about this
                       enquiry. Consent is recorded with the time.
                     </label>
                   </div>
@@ -419,7 +419,7 @@ export function LeadForm({
               {kind === "diner" && (
                 <>
                   <label>
-                    Which place would you like on Patron?
+                    Which place would you like on reTable?
                     <input
                       name="wanted_place"
                       required
@@ -489,8 +489,8 @@ export function LeadForm({
                 <label className="lead-consent">
                   <input type="checkbox" name="consent" required />
                   {kind === "diner"
-                    ? "I agree Patron may use this answer to decide where to launch next. No marketing messages."
-                    : "I agree Patron may contact me on WhatsApp, by phone or email about this enquiry. Consent is recorded with the time."}
+                    ? "I agree reTable may use this answer to decide where to launch next. No marketing messages."
+                    : "I agree reTable may contact me on WhatsApp, by phone or email about this enquiry. Consent is recorded with the time."}
                 </label>
               )}
 
@@ -554,7 +554,7 @@ export function LeadForm({
                   <p>{error}</p>
                   <Button variant="quiet" asChild>
                     <a
-                      href={whatsappLink("Hi Patron! I’d like to talk about my restaurant.")}
+                      href={whatsappLink("Hi reTable! I’d like to talk about my restaurant.")}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The live operator screens that review rewrote: enquiries, credit (confirm or reject a top up) and
 // the money actions on a restaurant (refunds). The server calls are replaced, so these tests check
-// what the owner of Patron sees and what each button sends.
+// what the owner of reTable sees and what each button sends.
 
 const calls = vi.hoisted(() => ({
   listLeadsFn: vi.fn(),

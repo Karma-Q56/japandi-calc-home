@@ -42,7 +42,7 @@ function Terms() {
         </nav>
         <h2 id="loyalty-cards">Loyalty cards</h2>
         <p>
-          A loyalty card is offered by the restaurant you join, not by Patron. Each restaurant sets
+          A loyalty card is offered by the restaurant you join, not by reTable. Each restaurant sets
           its own stamp target, reward and visit rules. Stamps are only added by restaurant staff
           after a qualifying purchase. Welcome stamps are added once when you join.
         </p>

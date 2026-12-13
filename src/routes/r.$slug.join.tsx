@@ -56,7 +56,7 @@ function JoinPage() {
 }
 
 /**
- * Live joining needs a free Patron login (founder decision, 27 Nov 2026). Phone numbers are
+ * Live joining needs a free reTable login (founder decision, 27 Nov 2026). Phone numbers are
  * not checked yet, see docs/decisions.md.
  */
 function LiveJoin() {
@@ -116,7 +116,7 @@ function LiveJoin() {
             {!viewer ? (
               <>
                 <h1>Join the card at {live.name}.</h1>
-                <p>Your stamps are kept on a free Patron login. It takes about a minute.</p>
+                <p>Your stamps are kept on a free reTable login. It takes about a minute.</p>
                 <div className="join-button-row">
                   <a className="builder-primary" href={`/signup?next=${next}`}>
                     Create a free login
@@ -198,7 +198,7 @@ function PlaceNotFound() {
     <main className="demo-hub page-width">
       <h1>We couldn’t find that place.</h1>
       <p>This join link may be for a paused or renamed venue.</p>
-      <a href="/">Back to Patron</a>
+      <a href="/">Back to reTable</a>
     </main>
   );
 }
@@ -328,7 +328,7 @@ function DemoJoin() {
             <VenueMark name={venueName(restaurant.name)} theme={restaurant.theme} size="sm" />
             <span>{venueName(restaurant.name)}</span>
           </a>
-          <a href="/">Patron home</a>
+          <a href="/">reTable home</a>
         </header>
         <section className="guest-flow">
           <div className="join-back">

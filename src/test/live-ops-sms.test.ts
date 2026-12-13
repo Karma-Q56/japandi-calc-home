@@ -35,7 +35,7 @@ describe("console SMS setup", () => {
     hits.n = 0;
   });
 
-  it("is for Patron's team only", async () => {
+  it("is for reTable's team only", async () => {
     expect(await getSmsSetup(owner, "https://x.example")).toMatchObject({ ok: false });
     expect(await getSmsSetup(null, "https://x.example")).toMatchObject({ ok: false });
     expect(await sendTestSms(owner, "0821234567")).toMatchObject({ ok: false });

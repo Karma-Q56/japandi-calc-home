@@ -864,6 +864,12 @@ Which offers brought guests back (Insights, Offers tab, and each campaign's resu
 - A campaign made while working inside an account waits for the owner. Only the owner can approve it, never Patron (not inside the account, not from the console). Approving a waiting campaign now schedules it (before, approval only recorded who approved). The owner can also cancel a waiting campaign, and rejecting one from the console now gives back the credit it held.
 - Plan income uses today's prices from the site's plan cards (Done for you at its "from" price). Custom plans are not counted.
 
+## The name is reTable (13 December 2026)
+
+- Karma and his partner chose reTable. Every word guests, owners and staff see now says reTable (APP_NAME in src/config/app.ts, brand in src/lib/patron.ts). The wordmark is written "reTable." with a small r.
+- Code names, file names, cookie names and the database stay as they were (patron_*), so nobody is signed out and no data moves.
+- The web address is not bought yet. Placeholder contact details now say retable.example, and the marketing screenshot shows retable.co.za. Change both when the address is real.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.

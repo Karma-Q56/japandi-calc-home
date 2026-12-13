@@ -38,13 +38,13 @@ export const blogPosts: BlogPost[] = [
       "Five loyalty card choices for South African shops, side by side, with monthly prices, free trials and what each one lists.",
     intro: [
       "A digital loyalty card can bring guests back to your shop. Here are five choices for South African shops, side by side.",
-      "We make Patron, so we are not neutral. We took the facts about other companies from their own websites on 29 November 2026. Prices and features change, so check before you decide.",
+      "We make reTable, so we are not neutral. We took the facts about other companies from their own websites on 29 November 2026. Prices and features change, so check before you decide.",
     ],
     sections: [
       {
         heading: "Monthly prices",
         paragraphs: [
-          "Patron costs more than the others to start, has no free plan, and has no guest limit.",
+          "reTable costs more than the others to start, has no free plan, and has no guest limit.",
         ],
         table: {
           label: "Monthly prices of five loyalty card services",
@@ -62,7 +62,7 @@ export const blogPosts: BlogPost[] = [
             ["Preepoints", "R299", "R599", "R999", "250 active a month", "30 day trial"],
             ["Rewardfinity", "R349", "R699", "No third plan", "None listed", "60 day trial"],
             [
-              "Patron",
+              "reTable",
               "R399",
               "R749",
               "R2,999, we run it for you",
@@ -72,7 +72,7 @@ export const blogPosts: BlogPost[] = [
           ],
         },
         after: [
-          "Plans include different things. Patron also charges R300 once for setup, and R0.45 for each SMS (some plans include free ones). Lekka and SME Loyalty list 20% off if you pay yearly.",
+          "Plans include different things. reTable also charges R300 once for setup, and R0.45 for each SMS (some plans include free ones). Lekka and SME Loyalty list 20% off if you pay yearly.",
         ],
       },
       {
@@ -115,7 +115,7 @@ export const blogPosts: BlogPost[] = [
         ],
       },
       {
-        heading: "What Patron offers",
+        heading: "What reTable offers",
         paragraphs: [],
         list: [
           "A card made for you. Your first custom card design comes with setup.",
@@ -138,7 +138,7 @@ export const blogPosts: BlogPost[] = [
             ["Points, with messages that win guests back", "SME Loyalty"],
             ["WhatsApp messages", "Preepoints"],
             ["A long free trial and games", "Rewardfinity"],
-            ["SMS offers, a custom card, or someone to run it for you", "Patron"],
+            ["SMS offers, a custom card, or someone to run it for you", "reTable"],
           ],
         },
       },
@@ -165,7 +165,7 @@ export const blogPosts: BlogPost[] = [
     date: "2026-10-28",
     readMinutes: 4,
     excerpt:
-      "Apps come and go, but a visible card that fills up keeps bringing people back. The research behind the humble punch card, and how Patron puts it on your phone.",
+      "Apps come and go, but a visible card that fills up keeps bringing people back. The research behind the humble punch card, and how reTable puts it on your phone.",
     sections: [
       {
         heading: "You can see the gap",
@@ -177,7 +177,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: "The card without the cardboard",
         paragraphs: [
-          "Patron keeps the card idea and drops the login. A QR code at the till opens the guest's card in their browser in one scan. No app to download, no password to forget, and the stamps sit right there, filling towards the reward you chose.",
+          "reTable keeps the card idea and drops the login. A QR code at the till opens the guest's card in their browser in one scan. No app to download, no password to forget, and the stamps sit right there, filling towards the reward you chose.",
           "The restaurant still sees something the cardboard never gave you: which guests are one stamp away, which ones have not been back in a month, and how many visits a week your card is pulling.",
         ],
       },
@@ -209,7 +209,7 @@ export const blogPosts: BlogPost[] = [
         heading: "Two weeks is a habit",
         paragraphs: [
           "Habits take repetition. Pair the double day with a streak: guests who visit twice a week for a few weeks earn a bonus run of stamps. A missed week pauses the run rather than wiping it, so one bad week does not destroy a regular's progress.",
-          "Patron runs both tools from one cap: a monthly bonus stamp budget the owner sets. When it is used up, the bonus stamps pause until the first of the month, so the give-away stays affordable whatever happens.",
+          "reTable runs both tools from one cap: a monthly bonus stamp budget the owner sets. When it is used up, the bonus stamps pause until the first of the month, so the give-away stays affordable whatever happens.",
         ],
       },
       {
@@ -239,7 +239,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: "The miss you message, done right",
         paragraphs: [
-          "A guest who has not visited in a while is worth one quiet nudge, not a series. Patron's miss you offer waits a fortnight or more after the last visit, shows once, and moves on. Held back offers with a cooldown keep a small venue's SMS bill calm.",
+          "A guest who has not visited in a while is worth one quiet nudge, not a series. reTable's miss you offer waits a fortnight or more after the last visit, shows once, and moves on. Held back offers with a cooldown keep a small venue's SMS bill calm.",
           "Every message still carries a STOP line, the weekly cap and the monthly budget apply, and a guest who replies STOP is out of every send until they say otherwise.",
         ],
       },

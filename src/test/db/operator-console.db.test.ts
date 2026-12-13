@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Patron's console, part two (migration 0050): the overview and health numbers, one restaurant's
+// reTable's console, part two (migration 0050): the overview and health numbers, one restaurant's
 // activity, working inside a restaurant's account, and campaigns made during that work waiting
 // for the owner. Real SQL and row security, as app_user.
 import { readFileSync } from "node:fs";
@@ -111,7 +111,7 @@ const viewerOf = (userId: string, role: Role, restaurantId: string | null, extra
   ...extra,
 });
 
-describe.skipIf(!dbTestsEnabled)("Patron's console (real database)", () => {
+describe.skipIf(!dbTestsEnabled)("reTable's console (real database)", () => {
   let db: DbConnections;
   const fixtures: Fixtures = newFixtures();
 
@@ -259,7 +259,7 @@ describe.skipIf(!dbTestsEnabled)("Patron's console (real database)", () => {
     await startSupport(viewerOf(operatorId, "operator", null), restaurantId, "Set up the first offer");
     const support = viewerOf(operatorId, "manager", restaurantId, { support: { restaurantName: "Test", endsAt: new Date(Date.now() + 3600_000).toISOString() } });
     const created = await createLiveCampaign(support, {
-      name: "Made by Patron",
+      name: "Made by reTable",
       body: "Come in this week for a treat.",
       code: `S${token().slice(0, 8).toUpperCase().replace(/[^A-Z0-9]/g, "2")}`,
       audience: { type: "everyone" },
@@ -272,7 +272,7 @@ describe.skipIf(!dbTestsEnabled)("Patron's console (real database)", () => {
       (await db.owner`select status::text as status from campaign where id = ${created.campaignId}`)[0]!["status"];
     expect(await status()).toBe("pending_approval");
 
-    // Patron's team cannot approve its own work, inside the account or from the console.
+    // reTable's team cannot approve its own work, inside the account or from the console.
     expect(await approveCampaign(support, created.campaignId)).toMatchObject({ ok: false });
     await endSupport(operatorId);
     const fromConsole = await decideCampaign(viewerOf(operatorId, "operator", null), created.campaignId, "approve", "");

@@ -23,12 +23,12 @@ export const ACTIVITY_PAGE_SIZE = 50;
 /** Plain wording for each audit action. Unknown actions fall back to a safe sentence. */
 const ACTIVITY_WORDING: Record<string, string> = {
   restaurant_created: "Your restaurant was set up",
-  restaurant_created_for_owner: "Patron set up your restaurant",
+  restaurant_created_for_owner: "reTable set up your restaurant",
   restaurant_published: "You published your restaurant",
   restaurant_unpublished: "You took your restaurant offline",
   restaurant_listing_changed: "You changed whether your restaurant shows in Find",
-  restaurant_status_changed: "Patron changed your restaurant's status",
-  restaurant_plan_changed: "Patron changed your plan",
+  restaurant_status_changed: "reTable changed your restaurant's status",
+  restaurant_plan_changed: "reTable changed your plan",
   restaurant_details_changed: "You changed your business name or phone number",
   settings_changed: "You changed your settings",
   page_changed: "You changed your public page words or opening hours",
@@ -38,13 +38,13 @@ const ACTIVITY_WORDING: Record<string, string> = {
   logo_removed: "You removed your logo",
   banner_updated: "You changed the banner picture on your page",
   banner_removed: "You removed the banner picture from your page",
-  credit_added: "Patron added credit to your account",
+  credit_added: "reTable added credit to your account",
   low_credit_alert: "Your credit is running low. Top up so your campaigns can send",
-  campaign_approved: "Patron approved a campaign",
-  campaign_rejected: "Patron did not approve a campaign",
+  campaign_approved: "reTable approved a campaign",
+  campaign_rejected: "reTable did not approve a campaign",
   "special.redeemed": "A special was redeemed at the till",
-  feedback_received: "You sent feedback to Patron",
-  idea_received: "You asked for a place on Patron",
+  feedback_received: "You sent feedback to reTable",
+  idea_received: "You asked for a place on reTable",
   sign_in: "Someone signed in at the till",
   stamp: "A stamp was added to a card",
   undo: "A stamp was undone",
@@ -67,11 +67,11 @@ export function activityActor(actorType: string): string {
     case "staff":
       return "Team member";
     case "operator":
-      return "Patron";
+      return "reTable";
     case "customer":
       return "Guest";
     case "system":
-      return "Patron";
+      return "reTable";
     default:
       return "Someone";
   }
@@ -164,7 +164,7 @@ export function checkCampaignNote(note: string): { ok: true; note: string } | { 
   return { ok: true, note: text };
 }
 
-/** Help from Patron days. Only these choices are allowed (see src/domain/help.ts). */
+/** Help from reTable days. Only these choices are allowed (see src/domain/help.ts). */
 export const HELP_DAYS = [1, 7, 14, 30] as const;
 
 export function checkHelpDays(days: number): boolean {
@@ -175,7 +175,7 @@ export function checkIdea(place: string, note: string): { ok: true; place: strin
   const placeText = place.trim();
   const noteText = note.trim();
   if (placeText.length < 1 || placeText.length > 120) {
-    return { ok: false, message: "Tell us which place you would like on Patron (up to 120 characters)." };
+    return { ok: false, message: "Tell us which place you would like on reTable (up to 120 characters)." };
   }
   if (noteText.length > 280) {
     return { ok: false, message: "Keep the note under 280 characters." };

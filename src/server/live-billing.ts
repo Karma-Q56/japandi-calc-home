@@ -53,7 +53,7 @@ export type LiveBilling = {
   activeLocations: number;
   creditBalanceCents: number;
   paymentsOn: boolean;
-  /** True once a monthly card payment has gone through. Patron changes it from then on. */
+  /** True once a monthly card payment has gone through. reTable changes it from then on. */
   hasMonthlyPayment: boolean;
   payments: BillingPayment[];
   invoices: BillingInvoice[];
@@ -219,7 +219,7 @@ export async function createLiveInvoice(
   viewer: Viewer | null,
   input: { restaurantId: string; amountCents: number; description: string; dueDate: string },
 ): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
-  if (!viewer || viewer.role !== "operator") return { ok: false, message: "Only Patron staff can do this." };
+  if (!viewer || viewer.role !== "operator") return { ok: false, message: "Only reTable staff can do this." };
   const id = await withContext(
     { databaseUrl: requireDatabaseUrl(), restaurantId: null, isOperator: false },
     async (transaction) => {
@@ -241,7 +241,7 @@ export type StartPaymentResult =
 
 const PAYMENT_MESSAGES: Record<string, string> = {
   subscription_exists:
-    "Your monthly payment is already set up. To change your plan or stop it, ask Patron.",
+    "Your monthly payment is already set up. To change your plan or stop it, ask reTable.",
   plan_limit_locations: "You have more open locations than that plan allows. Close the extra ones first.",
   bad_amount: "Choose a top up between R100 and R100 000.",
 };
@@ -281,10 +281,10 @@ export async function startLivePayment(
   if (request.kind === "subscription") {
     const plan = planBilling[request.planName];
     if (!plan || plan.monthlyCents === null || (plan.tier !== "starter" && plan.tier !== "managed")) {
-      return { ok: false, message: "That plan cannot be paid online. Ask Patron." };
+      return { ok: false, message: "That plan cannot be paid online. Ask reTable." };
     }
     amountCents = plan.monthlyCents;
-    itemName = `Patron ${request.planName} plan`;
+    itemName = `reTable ${request.planName} plan`;
     planTier = plan.tier;
   } else {
     const topup = request.topupCents;
@@ -292,7 +292,7 @@ export async function startLivePayment(
       return { ok: false, message: "Choose a top up between R100 and R100 000." };
     }
     amountCents = topup;
-    itemName = "Patron SMS credit top up";
+    itemName = "reTable SMS credit top up";
   }
 
   if (!(await withinPaymentLimit(viewer.userId, 20))) return { ok: false, message: TOO_MANY };

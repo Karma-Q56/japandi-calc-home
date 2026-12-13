@@ -7,10 +7,10 @@ export function SupportCard() {
       <h2>Need help?</h2>
       <p>
         Message us on{" "}
-        <a href={whatsappLink("Hi Patron! I need help.")} target="_blank" rel="noopener noreferrer">
+        <a href={whatsappLink("Hi reTable! I need help.")} target="_blank" rel="noopener noreferrer">
           WhatsApp
         </a>{" "}
-        or email <a href={`mailto:${siteDetails.supportEmail}?subject=Patron%20support`}>the {brand.name} team</a>.
+        or email <a href={`mailto:${siteDetails.supportEmail}?subject=reTable%20support`}>the {brand.name} team</a>.
       </p>
       <p className="demo-data-note">
         Contact details are placeholders in this preview. {siteDetails.supportHours}.

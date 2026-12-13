@@ -35,10 +35,10 @@ describe("validateLocation", () => {
 describe("locationErrorMessage", () => {
   it("gives the plan wording for one branch and for several", () => {
     expect(locationErrorMessage("plan_limit_locations", 1)).toBe(
-      "Your plan includes 1 branch. Ask Patron to change your plan.",
+      "Your plan includes 1 branch. Ask reTable to change your plan.",
     );
     expect(locationErrorMessage("plan_limit_locations", 3)).toBe(
-      "Your plan includes 3 branches. Ask Patron to change your plan.",
+      "Your plan includes 3 branches. Ask reTable to change your plan.",
     );
   });
 

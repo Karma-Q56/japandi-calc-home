@@ -2944,7 +2944,7 @@ body {
   }
 }
 
-/* Patron demo foundations: builder, restaurant themes, guest and print flows */
+/* reTable demo foundations: builder, restaurant themes, guest and print flows */
 .demo-hub {
   padding-block: 42px 88px;
 }
@@ -3639,7 +3639,7 @@ body {
 .menu-owner-row.is-hidden {
   opacity: 0.5;
 }
-/* Help from Patron: one clear banner, drafts the owner can read at a glance. */
+/* Help from reTable: one clear banner, drafts the owner can read at a glance. */
 .help-banner {
   display: grid;
   gap: 8px;

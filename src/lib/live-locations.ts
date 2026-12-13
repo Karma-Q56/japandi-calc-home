@@ -39,8 +39,8 @@ export function locationErrorMessage(code: string | null, maxBranches?: number):
   switch (code) {
     case "plan_limit_locations":
       return maxBranches === 1
-        ? "Your plan includes 1 branch. Ask Patron to change your plan."
-        : `Your plan includes ${maxBranches ?? "this many"} branches. Ask Patron to change your plan.`;
+        ? "Your plan includes 1 branch. Ask reTable to change your plan."
+        : `Your plan includes ${maxBranches ?? "this many"} branches. Ask reTable to change your plan.`;
     case "main_location":
       return "The main branch cannot be turned off. Make another branch the main one first.";
     case "invalid_value":

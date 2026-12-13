@@ -53,9 +53,9 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
 
   const planLimit = billing.maxLocations;
   const freeSms = planBilling[billing.planName]?.includedSmsCredit ?? 0;
-  const monthly = billing.monthlyCents === null ? "Set by Patron" : formatRand(billing.monthlyCents);
+  const monthly = billing.monthlyCents === null ? "Set by reTable" : formatRand(billing.monthlyCents);
   // Only Starter and Growth are paid online, and only until a monthly payment exists.
-  // Done for you is invoiced. A running monthly payment is changed by Patron, never by paying twice.
+  // Done for you is invoiced. A running monthly payment is changed by reTable, never by paying twice.
   const payOnline = billing.planCode === "starter" || billing.planCode === "managed";
   const onlinePlans = ["Starter", "Growth"] as const;
 
@@ -153,7 +153,7 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
             </button>
           </>
         ) : (
-          <p>Online payments are not switched on yet. Ask Patron how to pay by bank transfer.</p>
+          <p>Online payments are not switched on yet. Ask reTable how to pay by bank transfer.</p>
         )}
       </section>
 
@@ -161,7 +161,7 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
         <section className="builder-panel">
           <h2>Monthly plan</h2>
           {billing.hasMonthlyPayment ? (
-            <p>Your monthly payment is set up. To change your plan or stop it, ask Patron.</p>
+            <p>Your monthly payment is set up. To change your plan or stop it, ask reTable.</p>
           ) : (
             <>
               <p>Pay for your plan by card each month. Your plan switches as soon as the first payment goes through.</p>
@@ -202,7 +202,7 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
       <section className="builder-panel">
         <h2>Invoices</h2>
         {billing.invoices.length === 0 ? (
-          <EmptyState title="No invoices" hint="Invoices from Patron will show here." />
+          <EmptyState title="No invoices" hint="Invoices from reTable will show here." />
         ) : (
           <ul>
             {billing.invoices.map((invoice) => (

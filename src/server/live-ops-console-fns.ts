@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-// Server functions for Patron's console home page, restaurant health and support access
+// Server functions for reTable's console home page, restaurant health and support access
 // (db/migrations/0050). Who is asking always comes from the server session.
 
 const SIGN_IN_AGAIN = { ok: false as const, message: "Sign in again." };

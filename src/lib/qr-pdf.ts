@@ -97,7 +97,7 @@ export function qrPdfDocument(input: QrPdfInput): string {
     `BT /F1 18 Tf ${fr} ${fg} ${fb} rg 1 0 0 1 52 362 Tm (${pdfText(input.heading ?? "Join our regulars.")}) Tj ET`,
     `BT /F1 12 Tf ${fr} ${fg} ${fb} rg 1 0 0 1 52 336 Tm (${pdfText(input.line ?? `Scan to collect stamps and enjoy ${input.reward}.`)}) Tj ET`,
     `BT /F2 14 Tf ${fr} ${fg} ${fb} rg 1 0 0 1 52 304 Tm (${pdfText(input.label)}) Tj ET`,
-    `BT /F1 9 Tf ${fr} ${fg} ${fb} rg 1 0 0 1 52 60 Tm (${pdfText("Patron loyalty card. No app needed. Ask staff if the code will not scan.")}) Tj ET`,
+    `BT /F1 9 Tf ${fr} ${fg} ${fb} rg 1 0 0 1 52 60 Tm (${pdfText("reTable loyalty card. No app needed. Ask staff if the code will not scan.")}) Tj ET`,
   ];
 
   const content = [

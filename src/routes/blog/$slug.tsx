@@ -8,14 +8,14 @@ import {
   type BlogSection,
 } from "@/data/blog";
 
-const RSS_LINK = [{ rel: "alternate", type: "application/rss+xml", title: "Patron notes RSS", href: "/blog/rss" }];
+const RSS_LINK = [{ rel: "alternate", type: "application/rss+xml", title: "reTable notes RSS", href: "/blog/rss" }];
 
 export const Route = createFileRoute("/blog/$slug")({
   head: ({ params }) => {
     const post = findBlogPost(params.slug);
     const meta = post
-      ? [{ title: `${post.title} | Patron` }, { name: "description", content: post.excerpt }]
-      : [{ title: "Notes on loyalty | Patron" }];
+      ? [{ title: `${post.title} | reTable` }, { name: "description", content: post.excerpt }]
+      : [{ title: "Notes on loyalty | reTable" }];
     return { meta, links: RSS_LINK };
   },
   component: BlogPost,
@@ -102,7 +102,7 @@ function BlogPost() {
         ))}
         <div className="page-cta-row">
           <a className="builder-primary" href="/find">
-            Find a place on Patron
+            Find a place on reTable
           </a>
           <a className="builder-secondary" href="/contact">
             Talk to us

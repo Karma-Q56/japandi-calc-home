@@ -47,13 +47,13 @@ const MAX_SUBURB = 120;
 /**
  * Everyone can send an idea. There is no consent box by design: an idea keeps
  * the place, the suburb and an optional note only. The guest gives no phone or
- * email, and Patron promises not to publish any name that was given.
+ * email, and reTable promises not to publish any name that was given.
  */
 export function submitIdea(input: IdeaInput): ApiResult<{ id: string; asks: number }> {
   if (clean(input.website)) return failure("INVALID", "Something went wrong. Please try again.");
   const place = clean(input.place);
   const suburb = clean(input.suburb);
-  if (!place) return failure("INVALID", "Tell us which place you would like on Patron.");
+  if (!place) return failure("INVALID", "Tell us which place you would like on reTable.");
   if (place.length > MAX_PLACE) return failure("INVALID", "Keep the place name under 120 characters.");
   if (!suburb) return failure("INVALID", "Add the suburb so we know where to look.");
   if (suburb.length > MAX_SUBURB) return failure("INVALID", "Keep the suburb under 120 characters.");
@@ -158,7 +158,7 @@ export function listIdeas(input: {
   filters?: IdeaFilters | undefined;
 }): ApiResult<IdeaInbox> {
   if (input.session.role !== "operator") {
-    return failure("FORBIDDEN", "Only the Patron team can read ideas.");
+    return failure("FORBIDDEN", "Only the reTable team can read ideas.");
   }
   const all = demoRepo.read().ideas.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const counts: Record<IdeaStatus, number> = { new: 0, exploring: 0, added: 0 };
@@ -182,7 +182,7 @@ export function updateIdea(input: {
   session: { role: string };
 }): ApiResult<Idea> {
   if (input.session.role !== "operator") {
-    return failure("FORBIDDEN", "Only the Patron team can change an idea.");
+    return failure("FORBIDDEN", "Only the reTable team can change an idea.");
   }
   const state = demoRepo.read();
   const existing = state.ideas.find((idea) => idea.id === input.id);

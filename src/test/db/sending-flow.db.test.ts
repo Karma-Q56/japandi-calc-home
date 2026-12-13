@@ -338,7 +338,7 @@ describe.skipIf(!dbTestsEnabled)("sending flow (real database)", () => {
       expect(run.claimed).toBeGreaterThanOrEqual(1);
       const mine = sent.filter((message) => message.body.includes(": Hi Thandi"));
       expect(mine).toHaveLength(1);
-      // The restaurant name comes first: every restaurant texts from the same Patron number.
+      // The restaurant name comes first: every restaurant texts from the same reTable number.
       expect(mine[0]!.body).toMatch(/^[^:]+: Hi Thandi, come back soon\./);
       expect(mine[0]!.body.endsWith(`: Hi Thandi, come back soon.${STOP_FOOTER}`)).toBe(true);
       expect(sent.some((message) => message.body.includes("{first_name}"))).toBe(false);

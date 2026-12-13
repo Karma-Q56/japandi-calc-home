@@ -58,7 +58,7 @@ export function VenuePage({
       <div className="page-width vn-topbar">
         <BackLink to="/find" label="Find a restaurant" className="vn-back" />
         <a href="/" className="vn-home-link">
-          Patron
+          reTable
         </a>
       </div>
 

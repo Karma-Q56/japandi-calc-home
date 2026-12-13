@@ -22,10 +22,10 @@ export const Route = createFileRoute("/signup")({
   loader: async () => getDataModeFn(),
   head: () => ({
     meta: [
-      { title: "Create your account | Patron" },
+      { title: "Create your account | reTable" },
       {
         name: "description",
-        content: "One account for every loyalty card, stamp and reward on Patron.",
+        content: "One account for every loyalty card, stamp and reward on reTable.",
       },
     ],
   }),

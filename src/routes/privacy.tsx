@@ -60,8 +60,8 @@ function Privacy() {
           till adds it, so the restaurant can learn its most loved dishes.
         </p>
         <p>
-          Only the restaurant you joined can see these three. No other venue on Patron sees
-          them, and Patron does not sell them. Your birthday is never shared with anyone else.
+          Only the restaurant you joined can see these three. No other venue on reTable sees
+          them, and reTable does not sell them. Your birthday is never shared with anyone else.
         </p>
         <h2 id="consent">Loyalty and campaign consent</h2>
         <p>
@@ -81,7 +81,7 @@ function Privacy() {
           You can send a note from the feedback page or from your diner settings. We keep the
           category, your message, any contact detail you choose to leave and the date. Notes are
           kept for twelve months, then removed. A picture, if you attach one, is visible only to
-          the Patron team and to you. We do not use your feedback for marketing.
+          the reTable team and to you. We do not use your feedback for marketing.
         </p>
         <h2 id="your-data">Your data</h2>
         <p>
@@ -93,7 +93,7 @@ function Privacy() {
         <h2 id="asks">Asking for a place</h2>
         <p>
           On the ask for a place page you may send us the name of a cafe, bakery or restaurant
-          you want on Patron. That page keeps only the place name, the suburb and an optional
+          you want on reTable. That page keeps only the place name, the suburb and an optional
           note. It does not ask for a phone number or an email, so the ask cannot be used to
           contact you. A first name is optional and never published, and we contact the
           restaurant, not the guest.
@@ -101,7 +101,7 @@ function Privacy() {
         <h2 id="third-parties">Third parties</h2>
         <p>
           The live build sends SMS through a messaging service, which receives the destination number and
-          message body. Patron never sells guest lists. Restaurants only see their own guests.
+          message body. reTable never sells guest lists. Restaurants only see their own guests.
         </p>
       </section>
       <p className="legal-more">

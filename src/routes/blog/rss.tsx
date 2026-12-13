@@ -31,7 +31,7 @@ export const Route = createFileRoute("/blog/rss")({
           `<?xml version="1.0" encoding="UTF-8"?>`,
           `<rss version="2.0">`,
           `<channel>`,
-          `  <title>Patron notes on loyalty</title>`,
+          `  <title>reTable notes on loyalty</title>`,
           `  <link>${escape(origin)}/blog</link>`,
           `  <description>Short notes for restaurant owners on loyalty, quiet days and guest messages.</description>`,
           `  <language>en-za</language>`,

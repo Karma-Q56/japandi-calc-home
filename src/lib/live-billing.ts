@@ -92,7 +92,7 @@ export function monthlyPaymentLine(subscription: SubscriptionView | null, paused
       return "Your campaigns are paused because a monthly payment did not go through. Your till and loyalty card keep working.";
     }
     const by = subscription.graceEndsAt ? ` by ${plainDate(subscription.graceEndsAt)}` : "";
-    return `Your last payment did not go through. Please fix it${by} or your campaigns will pause. PayFast tries again on its own. If your card changed, update it on PayFast or ask Patron.`;
+    return `Your last payment did not go through. Please fix it${by} or your campaigns will pause. PayFast tries again on its own. If your card changed, update it on PayFast or ask reTable.`;
   }
   return subscription.nextDueAt
     ? `Active. Next payment due ${plainDate(subscription.nextDueAt)}.`

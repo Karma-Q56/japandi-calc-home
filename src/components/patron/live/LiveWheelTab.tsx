@@ -128,7 +128,7 @@ function WheelEditor({ initial }: { initial: OwnerWheel }) {
         <h2>Spin wheel</h2>
         <Helper>
           A little game for guests who keep coming back. Spins come from visits, never from spending, and every result
-          is drawn by Patron, not by the guest's phone.
+          is drawn by reTable, not by the guest's phone.
         </Helper>
         <div className="builder-fields">
           <Switch

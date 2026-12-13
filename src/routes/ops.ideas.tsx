@@ -27,7 +27,7 @@ export const Route = createFileRoute("/ops/ideas")({
     return { mode, live: await listIdeasFn({ data: { status: "", limit: 50, offset: 0 } }) };
   },
   head: () => ({
-    meta: [{ title: "Ideas inbox | Patron" }],
+    meta: [{ title: "Ideas inbox | reTable" }],
   }),
   component: withChildren(LiveOrDemoIdeas),
 });
@@ -95,13 +95,13 @@ function OpsIdeas() {
       <PageHeader
         eyebrow="Operator workspace"
         title="Ideas from guests."
-        intro="Places diners want on Patron next, counted and grouped by suburb. There are no contact details here by design; the ask page does not collect them."
+        intro="Places diners want on reTable next, counted and grouped by suburb. There are no contact details here by design; the ask page does not collect them."
       />
 
       <StatGrid>
         <StatCard value={inbox.counts.new} label="New" hint="Nobody has looked at them yet." />
-        <StatCard value={inbox.counts.exploring} label="Exploring" hint="The Patron team is talking to the place." />
-        <StatCard value={inbox.counts.added} label="Added" hint="The place has joined Patron." />
+        <StatCard value={inbox.counts.exploring} label="Exploring" hint="The reTable team is talking to the place." />
+        <StatCard value={inbox.counts.added} label="Added" hint="The place has joined reTable." />
         <StatCard value={inbox.total} label="Shown" hint="After the filters below." />
       </StatGrid>
 
@@ -217,7 +217,7 @@ function OpsIdeas() {
                 />
               </dl>
 
-              <FormField label="Notes for the team" hint="Only the Patron team can see this. Saved with the idea.">
+              <FormField label="Notes for the team" hint="Only the reTable team can see this. Saved with the idea.">
                 <textarea
                   rows={4}
                   value={notes}

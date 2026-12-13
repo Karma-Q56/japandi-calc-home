@@ -112,7 +112,7 @@ function OwnerShell() {
     : undefined;
   const viewerName =
     signedInName ??
-    (isLive && data.support ? "Patron's team" : !isLive && state.session.role === "manager" ? "Manager" : "Owner");
+    (isLive && data.support ? "reTable's team" : !isLive && state.session.role === "manager" ? "Manager" : "Owner");
   const brand = (
     <div className="ox-brand">
       <VenueMark
@@ -378,7 +378,7 @@ function LiveUnavailable() {
       <PageHeader
         eyebrow="Live mode"
         title="This login is not linked to a restaurant."
-        intro="Ask Patron to link your owner account to a restaurant, then sign in again."
+        intro="Ask reTable to link your owner account to a restaurant, then sign in again."
       />
       <section className="builder-panel">
         <p>No restaurant was found for this account.</p>
@@ -431,7 +431,7 @@ function OverviewBody({ data, top, firstDay }: { data: Overview; top: ReactNode;
     <main className="demo-hub page-width home-fresh">
       <PageHeader
         eyebrow="Overview"
-        title={firstDay ? "Welcome to Patron." : "Your week at a glance"}
+        title={firstDay ? "Welcome to reTable." : "Your week at a glance"}
         intro={firstDay ? "Let's get your restaurant ready for its first guest." : undefined}
         actions={
           <>

@@ -1,5 +1,5 @@
 /*
- * One theme for every screen people see: owner, guest, till and Patron's own console.
+ * One theme for every screen people see: owner, guest, till and reTable's own console.
  * It uses the website's colours and fonts (marketing.css): warm paper, plum ink,
  * tomato for the main action, sunny yellow for what is open or picked, soft pink,
  * green and lilac for groups. Loaded last, so these tokens are the last word.
@@ -786,7 +786,7 @@ body {
   background: var(--theme-tint);
 }
 
-/* ---------- Patron logo on the dashboards ---------- */
+/* ---------- reTable logo on the dashboards ---------- */
 
 :root .gx-brand-wordmark,
 :root .ox-patron {
@@ -1849,7 +1849,7 @@ body {
 }
 
 /* =====================================================================
-   Form layout system (owner, guest and Patron screens)
+   Form layout system (owner, guest and reTable screens)
    One set of rules so every form reads the same way:
    1. A label sits above its box, a hint sits below it, always.
    2. Boxes in one row start at the same line and have the same height.

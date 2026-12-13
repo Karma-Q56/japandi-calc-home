@@ -16,7 +16,7 @@ function DemoStatus() {
         <span className="eyebrow-line" />
         Progress · Demo data
       </p>
-      <h1>Where Patron stands.</h1>
+      <h1>Where reTable stands.</h1>
       <p className="demo-intro">
         Every milestone and screen, with a link that signs in as the right demo person. Developer
         notes are hidden in pitch-demo mode (`?pitch=1`).
@@ -48,7 +48,7 @@ function DemoStatus() {
         </section>
       ))}
       <p>
-        <a href="/">Back to Patron</a>
+        <a href="/">Back to reTable</a>
       </p>
     </main>
   );
