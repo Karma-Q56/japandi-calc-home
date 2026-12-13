@@ -457,7 +457,7 @@ export function spinRulesText(
     "• No purchase is required to earn spins. Spins have no cash value and cannot be bought, sold or transferred.",
     `• Prizes are personal, single-use offers, valid for 30 days, and are limited by a weekly prize budget of R${(config.weeklyBudgetCents / 100).toFixed(2)}.`,
     "• Odds depend on the wheel segments published below; some segments may be unavailable once their cap or the weekly budget is reached.",
-    "• The venue's decision is final. This promotion is run by the venue, not by Patron.",
+    "• The venue's decision is final. This promotion is run by the venue, not by reTable.",
     ...config.segments.map(
       (segment) => `• ${segment.label}, weight ${segment.weight}${segment.cap ? `, max ${segment.cap.max} per ${segment.cap.period}` : ""}.`,
     ),

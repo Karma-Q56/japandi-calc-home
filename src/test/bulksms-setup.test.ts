@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { BulkSmsProvider, BulkSmsSendError, BulkSmsSetupError, bulkSmsReference } from "@/server/sms/BulkSmsProvider";
 
-const ORIGIN = "https://patron.example";
+const ORIGIN = "https://retable.example";
 
 type Hook = { id: number; name: string; url: string; triggerScope: string; active: boolean };
 

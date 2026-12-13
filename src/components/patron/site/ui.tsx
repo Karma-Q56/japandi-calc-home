@@ -74,7 +74,7 @@ export function PageHero({
   );
 }
 
-/** The kinds of places on Patron, each opening Find with that kind picked. */
+/** The kinds of places on reTable, each opening Find with that kind picked. */
 const cravings = [
   { type: "cafe", label: "Coffee", Picture: CoffeeArt },
   { type: "bakery", label: "Fresh baking", Picture: CroissantArt },

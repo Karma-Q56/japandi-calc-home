@@ -13,11 +13,11 @@ import type { FeedbackCategory } from "@/data/types";
 export const Route = createFileRoute("/feedback")({
   head: () => ({
     meta: [
-      { title: "Send feedback | Patron" },
+      { title: "Send feedback | reTable" },
       {
         name: "description",
         content:
-          "Tell the Patron team about a bug, a feature you want, or something that confused you. No sign in needed.",
+          "Tell the reTable team about a bug, a feature you want, or something that confused you. No sign in needed.",
       },
     ],
   }),
@@ -66,14 +66,14 @@ function PublicFeedback() {
             Thank <span className="editorial">you.</span>
           </h1>
           <p>
-            Your note is with the Patron team. If you asked us to contact you, we will reply
+            Your note is with the reTable team. If you asked us to contact you, we will reply
             to the detail you left.
           </p>
           <p className="demo-data-note">
             Demo mode: the note stays in this browser and nothing was sent.
           </p>
           <a className="builder-secondary" href="/find">
-            Browse places on Patron
+            Browse places on reTable
           </a>
         </main>
       </MarketingShell>

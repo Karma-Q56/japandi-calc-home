@@ -6,7 +6,7 @@ import type { LeadRow } from "@/server/live-ops-inbox";
 import { leadStatusLabel } from "@/lib/live-ops-inbox";
 
 // Live operator enquiries: a list with a status filter and a search, and a detail panel with
-// every answer the visitor gave, a status, and a private note. The note is for Patron only.
+// every answer the visitor gave, a status, and a private note. The note is for reTable only.
 // An enquiry is a prospect asking to be contacted, so their contact details are shown.
 
 const STATUSES = ["new", "replied", "contacted", "demo_booked", "won", "lost", "closed"] as const;
@@ -181,7 +181,7 @@ export function LiveOpsLeads({ initial }: { initial: LeadRow[] }) {
               ))}
             </select>
           </FormField>
-          <FormField label="Private note" hint="Only Patron staff see this. Up to 1000 characters.">
+          <FormField label="Private note" hint="Only reTable staff see this. Up to 1000 characters.">
             <textarea value={draftNotes} maxLength={1000} rows={4} onChange={(event) => setDraftNotes(event.target.value)} />
           </FormField>
           <button className="builder-primary" disabled={busy} onClick={() => void save()}>

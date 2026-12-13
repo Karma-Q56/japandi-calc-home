@@ -5,7 +5,7 @@ self.addEventListener("push", (event) => {
   } catch {
     payload = { body: event.data ? event.data.text() : "You have a new update." };
   }
-  const title = typeof payload.title === "string" ? payload.title : "Patron";
+  const title = typeof payload.title === "string" ? payload.title : "reTable";
   const options = {
     body: typeof payload.body === "string" ? payload.body : "You have a new update.",
     icon: "/favicon.svg",

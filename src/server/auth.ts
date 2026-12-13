@@ -75,7 +75,7 @@ export function createAuth(database: AuthDatabase): Auth {
   const googleSecret = process.env["GOOGLE_CLIENT_SECRET"];
 
   return betterAuth({
-    appName: "Patron",
+    appName: "reTable",
     baseURL,
     secret,
     trustedOrigins: [baseURL],
@@ -99,7 +99,7 @@ export function createAuth(database: AuthDatabase): Auth {
       sendResetPassword: async ({ user, url }) => {
         await sendAuthEmail({
           to: user.email,
-          subject: "Reset your Patron password",
+          subject: "Reset your reTable password",
           text: `Use this link to choose a new password. It expires in one hour.\n\n${url}`,
         });
       },

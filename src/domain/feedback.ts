@@ -193,7 +193,7 @@ export function listFeedback(input: {
   filters?: FeedbackFilters;
 }): ApiResult<FeedbackInbox> {
   if (input.session.role !== "operator") {
-    return failure("FORBIDDEN", "Only the Patron team can read every note.");
+    return failure("FORBIDDEN", "Only the reTable team can read every note.");
   }
   const all = demoRepo
     .read()
@@ -241,7 +241,7 @@ export function updateFeedback(input: {
   session: { role: string };
 }): ApiResult<Feedback> {
   if (input.session.role !== "operator") {
-    return failure("FORBIDDEN", "Only the Patron team can change a note.");
+    return failure("FORBIDDEN", "Only the reTable team can change a note.");
   }
   const state = demoRepo.read();
   const existing = state.feedback.find((item) => item.id === input.id);

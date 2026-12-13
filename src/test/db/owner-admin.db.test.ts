@@ -205,7 +205,7 @@ describe.skipIf(!dbTestsEnabled)("owner admin (real database, as app_user)", () 
     expect(Number(row!["asks"])).toBeGreaterThanOrEqual(2);
   });
 
-  it("switches Help from Patron on for a set number of days and off again", async () => {
+  it("switches Help from reTable on for a set number of days and off again", async () => {
     const { restaurantId, user } = await ownedRestaurant("owner");
     await asApp(db.app, { operator: false }, (tx) => tx`select set_owner_help(${user}, true, 7)`, { rollback: false });
     const [on] = await db.owner`select patron_help_enabled, patron_help_expires_at from restaurant where id = ${restaurantId}`;

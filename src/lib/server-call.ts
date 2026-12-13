@@ -4,7 +4,7 @@
 
 export const CHECK_THE_BOXES =
   "Something in the boxes is not allowed. Check the numbers and words, then try again.";
-export const NO_ANSWER = "We could not reach Patron. Check your connection and try again.";
+export const NO_ANSWER = "We could not reach reTable. Check your connection and try again.";
 
 export function plainProblem(error: unknown): string {
   const text = error instanceof Error ? error.message : "";

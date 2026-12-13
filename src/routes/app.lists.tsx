@@ -24,7 +24,7 @@ export const Route = createFileRoute("/app/lists")({
     return { mode, live: await getListsFn() };
   },
   head: () => ({
-    meta: [{ title: "Saved lists | Patron" }],
+    meta: [{ title: "Saved lists | reTable" }],
   }),
   component: ListsPage,
 });

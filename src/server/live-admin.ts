@@ -138,7 +138,7 @@ export async function saveOwnerSettings(viewer: Viewer | null, input: SettingsIn
   }
 }
 
-/** Turn Help from Patron on for 1, 7, 14 or 30 days, or off. Owner or manager only. */
+/** Turn Help from reTable on for 1, 7, 14 or 30 days, or off. Owner or manager only. */
 export async function setOwnerHelp(viewer: Viewer | null, enabled: boolean, days: number): Promise<AdminResult> {
   if (getDataMode() !== "live" || !ownerOnly(viewer)) return refused("not_allowed");
   if (enabled && !checkHelpDays(days)) return { ok: false, message: "Choose 1, 7, 14 or 30 days." };
@@ -153,7 +153,7 @@ export async function setOwnerHelp(viewer: Viewer | null, enabled: boolean, days
   }
 }
 
-/** Ask Patron to run a done-for-you campaign. Saves a request only; nothing is sent. */
+/** Ask reTable to run a done-for-you campaign. Saves a request only; nothing is sent. */
 export async function requestOwnerCampaign(viewer: Viewer | null, note: string): Promise<AdminResult> {
   if (getDataMode() !== "live" || !ownerOnly(viewer)) return refused("not_allowed");
   const check = checkCampaignNote(note);

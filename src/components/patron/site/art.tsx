@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from "react";
 
 /**
- * Patron's own food drawings, made in code so they stay sharp at every size.
+ * reTable's own food drawings, made in code so they stay sharp at every size.
  * They are decoration only: the words beside them always say the same thing.
  * Each drawing has soft shading and a shine so it reads as food, not clip art.
  */

@@ -7,7 +7,7 @@ export const Route = createFileRoute("/reset-password")({
   validateSearch: (search: Record<string, unknown>) => ({
     token: typeof search["token"] === "string" ? search["token"] : "",
   }),
-  head: () => ({ meta: [{ title: "Choose a new password | Patron" }] }),
+  head: () => ({ meta: [{ title: "Choose a new password | reTable" }] }),
   component: ResetPassword,
 });
 

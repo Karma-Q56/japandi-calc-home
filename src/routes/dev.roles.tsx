@@ -31,7 +31,7 @@ export const Route = createFileRoute("/dev/roles")({
   },
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
-    meta: [{ title: "Developer roles | Patron" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Developer roles | reTable" }, { name: "robots", content: "noindex" }],
   }),
   component: DeveloperRoles,
 });

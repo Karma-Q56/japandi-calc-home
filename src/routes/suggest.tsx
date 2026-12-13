@@ -7,11 +7,11 @@ import { getDataModeFn } from "@/server/live";
 export const Route = createFileRoute("/suggest")({
   head: () => ({
     meta: [
-      { title: "Ask for a place | Patron" },
+      { title: "Ask for a place | reTable" },
       {
         name: "description",
         content:
-          "Tell us which cafe, bakery or restaurant should join Patron next. No sign in, no contact details, just the ask.",
+          "Tell us which cafe, bakery or restaurant should join reTable next. No sign in, no contact details, just the ask.",
       },
     ],
   }),
@@ -71,10 +71,10 @@ function Suggest() {
           <p className="demo-data-note">Demo mode: the ask stays in this browser and nothing was sent.</p>
           <p className="demo-data-note">
             This page keeps the place, the suburb and an optional note. You gave no phone number or email, so
-            Patron cannot message you about it.
+            reTable cannot message you about it.
           </p>
           <a className="builder-secondary" href="/find">
-            Browse places already on Patron
+            Browse places already on reTable
           </a>
         </main>
       </MarketingShell>
@@ -88,7 +88,7 @@ function Suggest() {
           <span className="eyebrow-line" /> Ask for a place
         </span>
         <h1>
-          Which place should join <span className="editorial">Patron next?</span>
+          Which place should join <span className="editorial">reTable next?</span>
         </h1>
         <p>
           It takes a few seconds. We count each ask and talk to the places people want most.
@@ -96,7 +96,7 @@ function Suggest() {
       </section>
       <form onSubmit={submit} className="page-width form-inner lead-form" noValidate>
         <label>
-          Which place would you like on Patron?
+          Which place would you like on reTable?
           <input
             value={place}
             onChange={(event) => setPlace(event.target.value)}

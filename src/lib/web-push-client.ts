@@ -54,7 +54,7 @@ export async function showLocalPushTest(): Promise<void> {
     throw new Error("Enable notifications first.");
   }
   const registration = await navigator.serviceWorker.ready;
-  await registration.showNotification("Patron test notification", {
+  await registration.showNotification("reTable test notification", {
     body: "Notifications are enabled for this device.",
     icon: "/favicon.svg",
     data: { url: "/me/settings#messages" },

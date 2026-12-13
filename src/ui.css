@@ -5172,7 +5172,7 @@ details.preset-rule > summary + * {
   font-size: 14px;
 }
 
-/* ---------- Patron's console: menu groups, counts, health lists, weekly visits, timeline ---------- */
+/* ---------- reTable's console: menu groups, counts, health lists, weekly visits, timeline ---------- */
 .opsx-group {
   display: inline-flex;
   gap: 4px;

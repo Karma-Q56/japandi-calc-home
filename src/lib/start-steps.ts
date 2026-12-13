@@ -1,6 +1,6 @@
 // The owner's "get your first guest stamped" steps. One list for the demo and live screens.
 // Every step is worked out from real data, so it ticks itself when the owner does the thing.
-// The goal is the first stamp at the till: that is when Patron starts working for them.
+// The goal is the first stamp at the till: that is when reTable starts working for them.
 
 export type StartFacts = {
   hasMenu: boolean;

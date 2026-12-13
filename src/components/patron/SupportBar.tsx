@@ -2,7 +2,7 @@ import { useState } from "react";
 import { safely } from "@/lib/server-call";
 import { endSupportFn } from "@/server/live-ops-console-fns";
 
-// Shown at the top of every owner screen while Patron's team is working inside the account,
+// Shown at the top of every owner screen while reTable's team is working inside the account,
 // so it is always clear whose dashboard this is and how to get back.
 
 const time = (iso: string) =>
@@ -26,11 +26,11 @@ export function SupportBar(props: { restaurantName: string; endsAt: string; rest
   return (
     <div className="builder-panel ops-support-bar" role="status" data-testid="support-bar">
       <p>
-        <strong>You are working in {props.restaurantName} as Patron's team</strong> until {time(props.endsAt)}.
+        <strong>You are working in {props.restaurantName} as reTable's team</strong> until {time(props.endsAt)}.
         Campaigns you make wait for the owner's OK, and guests' numbers stay hidden.
       </p>
       <button type="button" className="builder-primary" disabled={busy} onClick={() => void leave()}>
-        Back to Patron's console
+        Back to reTable's console
       </button>
       {message ? <p role="alert">{message}</p> : null}
     </div>

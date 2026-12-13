@@ -13,12 +13,12 @@ import { logAudit } from "./audit";
 import { failure, success, type ApiResult } from "./demo";
 import { ABOUT_LIMIT, TAGLINE_LIMIT } from "./page";
 
-/** Help from Patron runs for a week unless the owner picks another length. */
+/** Help from reTable runs for a week unless the owner picks another length. */
 export const HELP_DEFAULT_DAYS = 7;
 export const HELP_DAY_CHOICES = [1, 7, 14, 30] as const;
 export const HELP_DAYS_MAX = 30;
 /** The exact words the owner sees on every draft. Do not reword in a hurry. */
-export const HELP_DRAFT_LABEL = "Patron prepared this";
+export const HELP_DRAFT_LABEL = "reTable prepared this";
 export const HELP_SUMMARY_LIMIT = 140;
 export const HELP_REPLY_LIMIT = 300;
 export const HELP_ASK_MIN = 10;
@@ -99,7 +99,7 @@ export function setHelpAccess(input: {
   const restaurant = restaurantFor(input.restaurantId);
   if (!restaurant) return failure("NOT_FOUND", "Restaurant not found.");
   if (!canManage(input.session, restaurant.id)) {
-    return failure("FORBIDDEN", "Only the owner can change help from Patron.");
+    return failure("FORBIDDEN", "Only the owner can change help from reTable.");
   }
   const now = clock.now();
   const days = Math.min(
@@ -157,19 +157,19 @@ function requireHelp(
   session: DemoSession,
 ): ApiResult<{ operator: string; until: string }> {
   if (session.role !== "operator") {
-    return failure("FORBIDDEN", "Only the Patron team can work in help mode.");
+    return failure("FORBIDDEN", "Only the reTable team can work in help mode.");
   }
   const mode = helpModeNow();
   if (mode.active && mode.restaurantId === restaurantId) {
-    return success({ operator: mode.operator ?? "Patron", until: mode.until ?? "" });
+    return success({ operator: mode.operator ?? "reTable", until: mode.until ?? "" });
   }
   if (mode.ended && mode.restaurantId === restaurantId) {
     return failure(
       "FORBIDDEN",
-      `Help from Patron for this restaurant has ended. The owner has to turn it on again.`,
+      `Help from reTable for this restaurant has ended. The owner has to turn it on again.`,
     );
   }
-  return failure("FORBIDDEN", "This restaurant has not opened help mode for Patron.");
+  return failure("FORBIDDEN", "This restaurant has not opened help mode for reTable.");
 }
 
 /** An operator opens help mode only while the owner's switch is on. */
@@ -179,15 +179,15 @@ export function startHelpMode(input: {
   session: DemoSession;
 }): ApiResult<{ restaurantId: string; operator: string; until: string }> {
   if (input.session.role !== "operator") {
-    return failure("FORBIDDEN", "Only the Patron team can open help mode.");
+    return failure("FORBIDDEN", "Only the reTable team can open help mode.");
   }
   const access = helpStateFor(input.restaurantId);
   if (!access.active || !access.expiresAt) {
     return failure(
       "FORBIDDEN",
       access.expiresAt
-        ? `Help from Patron ended on ${helpDate(access.expiresAt)}. Ask the owner to turn it on again.`
-        : "This restaurant has not turned on help from Patron.",
+        ? `Help from reTable ended on ${helpDate(access.expiresAt)}. Ask the owner to turn it on again.`
+        : "This restaurant has not turned on help from reTable.",
     );
   }
   const operator = input.operator.trim().slice(0, 60);
@@ -212,11 +212,11 @@ export function stopHelpMode(input: { session: DemoSession }): ApiResult<null> {
   const mode = helpModeNow();
   if (!mode.restaurantId) return success(null);
   if (input.session.role !== "operator") {
-    return failure("FORBIDDEN", "Only the Patron team can close their help session.");
+    return failure("FORBIDDEN", "Only the reTable team can close their help session.");
   }
   updateDemo((state) => ({ ...state, session: withoutHelpMode(state.session) }));
   logAudit({
-    actor: mode.operator ?? "Patron",
+    actor: mode.operator ?? "reTable",
     action: "help_stop",
     restaurantId: mode.restaurantId,
   });
@@ -330,7 +330,7 @@ export function applyDraft(input: { draftId: string; session: DemoSession }): Ap
   const draft = state.helpDrafts.find((item) => item.id === input.draftId);
   if (!draft) return failure("NOT_FOUND", "Draft not found.");
   if (!canManage(input.session, draft.restaurantId)) {
-    return failure("FORBIDDEN", "Only the owner can use a draft from Patron.");
+    return failure("FORBIDDEN", "Only the owner can use a draft from reTable.");
   }
   if (draft.status !== "draft") {
     return failure("INVALID", "That draft has already been used or thrown away.");
@@ -362,7 +362,7 @@ export function discardDraft(input: { draftId: string; session: DemoSession }): 
   const draft = demoRepo.read().helpDrafts.find((item) => item.id === input.draftId);
   if (!draft) return failure("NOT_FOUND", "Draft not found.");
   if (!canManage(input.session, draft.restaurantId)) {
-    return failure("FORBIDDEN", "Only the owner can throw away a draft from Patron.");
+    return failure("FORBIDDEN", "Only the owner can throw away a draft from reTable.");
   }
   if (draft.status !== "draft") {
     return failure("INVALID", "That draft has already been used or thrown away.");
@@ -405,7 +405,7 @@ export function askRequest(input: {
   session: DemoSession;
 }): ApiResult<HelpRequest> {
   if (!canManage(input.session, input.restaurantId)) {
-    return failure("FORBIDDEN", "Only the owner can ask Patron for work.");
+    return failure("FORBIDDEN", "Only the owner can ask reTable for work.");
   }
   const ask = input.ask.trim();
   if (ask.length < HELP_ASK_MIN || ask.length > HELP_ASK_LIMIT) {
@@ -437,7 +437,7 @@ export function askRequest(input: {
   return success(request);
 }
 
-/** Patron answers a request with a draft and a short note. */
+/** reTable answers a request with a draft and a short note. */
 export function answerRequest(input: {
   requestId: string;
   reply: string;

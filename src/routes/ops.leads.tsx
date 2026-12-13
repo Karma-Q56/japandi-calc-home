@@ -241,7 +241,7 @@ function OpsLeads() {
                 />
               </dl>
 
-              <FormField label="Notes for the team" hint="Only the Patron team can see this. Saved with the enquiry.">
+              <FormField label="Notes for the team" hint="Only the reTable team can see this. Saved with the enquiry.">
                 <textarea
                   rows={4}
                   value={notes}

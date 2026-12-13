@@ -15,7 +15,7 @@ export const Route = createFileRoute("/login")({
   loader: async () => getDataModeFn(),
   head: () => ({
     meta: [
-      { title: "Log in | Patron" },
+      { title: "Log in | reTable" },
       {
         name: "description",
         content:

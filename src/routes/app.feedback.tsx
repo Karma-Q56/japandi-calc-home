@@ -67,7 +67,7 @@ function LiveFeedback({ initial }: { initial: OwnerFeedbackItem[] | null }) {
       setNotice(result.message);
       return;
     }
-    setNotice("Thank you. Your note is with the Patron team.");
+    setNotice("Thank you. Your note is with the reTable team.");
     setMessage("");
     setPast(await listOwnerFeedbackFn());
   };
@@ -89,7 +89,7 @@ function LiveFeedback({ initial }: { initial: OwnerFeedbackItem[] | null }) {
       <PageHeader
         eyebrow="Feedback"
         title="Tell us what to fix."
-        intro="A bug, a feature you want, or something that confused you. We read every note. This is separate from guest ideas, which asks for a place to join Patron."
+        intro="A bug, a feature you want, or something that confused you. We read every note. This is separate from guest ideas, which asks for a place to join reTable."
       />
       <section className="builder-panel">
         <h2>Write a note</h2>
@@ -121,7 +121,7 @@ function LiveFeedback({ initial }: { initial: OwnerFeedbackItem[] | null }) {
           <button className="builder-primary" onClick={send} disabled={sending}>
             Send feedback
           </button>
-          <Helper>Your note is kept with your restaurant. Only the Patron team reads it.</Helper>
+          <Helper>Your note is kept with your restaurant. Only the reTable team reads it.</Helper>
         </div>
         {notice && (
           <p role="status" className="demo-data-note">
@@ -249,7 +249,7 @@ function DemoFeedback() {
     }
     setAsk("");
     setAskPhotos([]);
-    setRequestNotice("Asked. Your request is in the Patron queue.");
+    setRequestNotice("Asked. Your request is in the reTable queue.");
   };
 
   const applyDraft = (draftId: string) => {
@@ -278,7 +278,7 @@ function DemoFeedback() {
       setNotice(result.error.message);
       return;
     }
-    setNotice("Thank you. Your note is with the Patron team.");
+    setNotice("Thank you. Your note is with the reTable team.");
     setMessage("");
     setContact("");
     setContactOk(false);
@@ -290,12 +290,12 @@ function DemoFeedback() {
       <PageHeader
         eyebrow={`Feedback · ${restaurant.name}`}
         title="Tell us what to fix."
-        intro="A bug, a feature you want, or something that confused you. We read every note. This is separate from guest ideas, which asks for a place to join Patron."
+        intro="A bug, a feature you want, or something that confused you. We read every note. This is separate from guest ideas, which asks for a place to join reTable."
       />
       <section className="builder-panel">
         <h2>Requests</h2>
         <p className="demo-data-note">
-          Ask the Patron team for a piece of work and attach up to {HELP_PHOTOS_MAX} pictures.
+          Ask the reTable team for a piece of work and attach up to {HELP_PHOTOS_MAX} pictures.
           An answer arrives as a draft labelled "{HELP_DRAFT_LABEL}". Nothing goes live until you
           use it.
         </p>
@@ -338,7 +338,7 @@ function DemoFeedback() {
             Send request
           </button>
           <Helper>
-            Pictures are seen only by you and the Patron team. Guest phone numbers stay masked.
+            Pictures are seen only by you and the reTable team. Guest phone numbers stay masked.
           </Helper>
         </div>
         {requestNotice && (
@@ -371,7 +371,7 @@ function DemoFeedback() {
                         ))}
                       </div>
                     )}
-                    {item.reply && <small>Patron said: {item.reply}</small>}
+                    {item.reply && <small>reTable said: {item.reply}</small>}
                     {draft && draft.status === "draft" && (
                       <div className="help-draft">
                         <small>{draft.label}</small>
@@ -398,7 +398,7 @@ function DemoFeedback() {
                       ? "Draft ready"
                       : item.status === "closed"
                         ? "Closed"
-                        : "With Patron"}
+                        : "With reTable"}
                   </Badge>
                 </article>
               );
@@ -441,7 +441,7 @@ function DemoFeedback() {
         />
         {shot && (
           <p className="builder-hint">
-            {shot.name} attached. Pictures are seen only by you and the Patron team.
+            {shot.name} attached. Pictures are seen only by you and the reTable team.
           </p>
         )}
         <label className="builder-check">

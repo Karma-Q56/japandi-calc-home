@@ -8,7 +8,7 @@ import { planBilling } from "@/config/plans";
 import { sitePlans } from "@/data/pricing";
 import { healthFlags, healthScore, type HealthFlag } from "@/lib/ops-health";
 
-// Patron's console, part two (db/migrations/0050): the home page numbers, the health of every
+// reTable's console, part two (db/migrations/0050): the home page numbers, the health of every
 // restaurant, what one restaurant has been doing, and working inside a restaurant's account.
 //
 // SECURITY:
@@ -19,7 +19,7 @@ import { healthFlags, healthScore, type HealthFlag } from "@/lib/ops-health";
 type Failure = { ok: false; message: string };
 
 function refuse(viewer: Viewer | null): Failure | null {
-  if (!viewer || viewer.role !== "operator") return { ok: false, message: "Only Patron's team can see this." };
+  if (!viewer || viewer.role !== "operator") return { ok: false, message: "Only reTable's team can see this." };
   if (getDataMode() !== "live") return { ok: false, message: "The console's live numbers need the live app." };
   return null;
 }
@@ -65,7 +65,7 @@ export interface PlatformOverview {
   attempted7: number;
   awaitingApproval: number;
   openSupport: number;
-  /** BulkSMS credit left on Patron's own account, or null when it could not be read. */
+  /** BulkSMS credit left on reTable's own account, or null when it could not be read. */
   bulkSmsCredits: number | null;
   /** How many restaurants have a flag, and how many are urgent. */
   needingAttention: number;
@@ -377,7 +377,7 @@ export async function loadRestaurantActivity(
   }
 }
 
-/** Patron's team starts working inside a restaurant's account (as its manager, up to 4 hours). */
+/** reTable's team starts working inside a restaurant's account (as its manager, up to 4 hours). */
 export async function startSupport(
   viewer: Viewer | null,
   restaurantId: string,

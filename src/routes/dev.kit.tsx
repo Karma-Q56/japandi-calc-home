@@ -29,7 +29,7 @@ export const Route = createFileRoute("/dev/kit")({
     if (mode === "live") throw redirect({ to: "/login" });
   },
   head: () => ({
-    meta: [{ title: "Design kit | Patron" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Design kit | reTable" }, { name: "robots", content: "noindex" }],
   }),
   component: DevKit,
 });
@@ -45,7 +45,7 @@ function DevKit() {
   return (
     <main className="dev-kit page-width">
       <header>
-        <KitBackLink to="/" label="Back to Patron" />
+        <KitBackLink to="/" label="Back to reTable" />
       </header>
       <PageHeader
         label="Design system"

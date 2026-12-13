@@ -10,7 +10,7 @@ export type SectionTab<T extends string = string> = {
 };
 
 /**
- * The one tab bar used across Patron.
+ * The one tab bar used across reTable.
  *
  * - When every tab has an address it is a list of links, and the open one has aria-current="page".
  * - When no tab has an address it is a tab list of buttons with aria-selected, and the arrow,

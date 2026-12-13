@@ -290,7 +290,7 @@ export function optOutAllForCustomer(customerId: string, source = "inbound_stopa
   const state = demoRepo.read();
   const memberships = state.memberships.filter((item) => item.customerId === customerId);
   if (memberships.length === 0) return failure("NOT_FOUND", "Membership not found.");
-  const wording = getConsentWording("marketing_sms", "Patron");
+  const wording = getConsentWording("marketing_sms", "reTable");
   const now = new Date(state.now).toISOString();
   const events: ConsentEvent[] = memberships.map((membership) => ({
     id: crypto.randomUUID(),

@@ -86,7 +86,7 @@ export async function revealPhone(
   customerId: string,
 ): Promise<{ ok: true; phone: string } | { ok: false; message: string }> {
   if (!canManage(viewer)) return { ok: false, message: "Only this restaurant can reveal a number." };
-  if (viewer.support) return { ok: false, message: "Patron's team cannot see guests' numbers." };
+  if (viewer.support) return { ok: false, message: "reTable's team cannot see guests' numbers." };
   return withContext(
     { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
     async (transaction) => {
@@ -114,7 +114,7 @@ export async function approveCampaign(
   campaignId: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!canManage(viewer)) return { ok: false, message: "Only this restaurant can approve a campaign." };
-  // Campaigns made by Patron's team wait for the owner. Patron never approves its own work.
+  // Campaigns made by reTable's team wait for the owner. reTable never approves its own work.
   if (viewer.support || viewer.role !== "owner") {
     return { ok: false, message: "Only the owner can approve this campaign." };
   }

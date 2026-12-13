@@ -1,6 +1,6 @@
 /**
  * Shared dashboard building blocks for the owner dashboard, diner app,
- * staff till and Patron admin. Everything sits on the same global tokens
+ * staff till and reTable admin. Everything sits on the same global tokens
  * (cream, terracotta) and the builder-*, stat-*, restaurant-table and
  * status-pill styles in src/ui.css, so pages stay consistent.
  */

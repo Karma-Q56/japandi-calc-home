@@ -4,7 +4,7 @@ import { formatRandFromCents, planLabel } from "@/lib/live-ops-restaurants";
 import { changeAgainst, consoleTodos, LOW_BULKSMS_CREDITS } from "@/lib/ops-health";
 import type { PlatformOverview } from "@/server/live-ops-console";
 
-// Patron's console home page: how the whole platform is doing, and what needs a look today.
+// reTable's console home page: how the whole platform is doing, and what needs a look today.
 // Every number comes from operator_platform_overview and operator_restaurant_health (0050).
 
 const PLANS = ["starter", "managed", "partner", "custom"] as const;
@@ -19,9 +19,9 @@ export function LiveOpsOverview({ overview }: { overview: PlatformOverview }) {
   return (
     <main className="demo-hub page-width">
       <PageHeader
-        eyebrow="Patron's console"
+        eyebrow="reTable's console"
         title="Overview"
-        intro="How every restaurant on Patron is doing. Numbers cover the last 30 days and are compared with the 30 days before, unless it says otherwise."
+        intro="How every restaurant on reTable is doing. Numbers cover the last 30 days and are compared with the 30 days before, unless it says otherwise."
       />
 
       <section className="builder-panel" aria-labelledby="ops-today">
@@ -144,7 +144,7 @@ export function LiveOpsOverview({ overview }: { overview: PlatformOverview }) {
         <StatCard
           value={overview.bulkSmsCredits === null ? "Not known" : overview.bulkSmsCredits}
           label="BulkSMS credits left"
-          hint={overview.bulkSmsCredits === null ? "BulkSMS did not answer. Check the SMS outbox page." : "Patron's own account. Top it up in the BulkSMS portal."}
+          hint={overview.bulkSmsCredits === null ? "BulkSMS did not answer. Check the SMS outbox page." : "reTable's own account. Top it up in the BulkSMS portal."}
           tone={overview.bulkSmsCredits !== null && overview.bulkSmsCredits < LOW_BULKSMS_CREDITS ? "bad" : undefined}
         />
       </StatGrid>

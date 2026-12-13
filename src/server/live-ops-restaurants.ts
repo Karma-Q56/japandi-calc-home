@@ -62,7 +62,7 @@ export function opsRefusalCode(error: unknown): string | null {
 }
 
 export const RESTAURANT_MESSAGES: Record<string, string> = {
-  not_operator: "Only Patron staff can do this.",
+  not_operator: "Only reTable staff can do this.",
   restaurant_not_found: "That restaurant was not found.",
   invoice_not_found: "That invoice was not found.",
   not_pending: "That top up is no longer waiting. Nothing changed.",

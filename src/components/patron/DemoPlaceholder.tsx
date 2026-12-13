@@ -25,7 +25,7 @@ export function DemoPlaceholder({
       </section>
       <p className="demo-data-note">
         This preview is part of {APP_NAME}.{' '}
-        <Link to="/">Return to Patron →</Link>
+        <Link to="/">Return to reTable →</Link>
       </p>
     </main>
   );

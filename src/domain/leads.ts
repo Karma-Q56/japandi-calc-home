@@ -61,7 +61,7 @@ export function submitEnquiry(input: EnquiryInput): ApiResult<{ id: string; refe
     if (!contactName) return failure("INVALID", "Tell us your name.");
     if (!phone) return failure("INVALID", "Add a phone or WhatsApp number.");
   } else if (input.kind === "diner") {
-    if (!restaurantName) return failure("INVALID", "Tell us which place you would like on Patron.");
+    if (!restaurantName) return failure("INVALID", "Tell us which place you would like on reTable.");
     if (!clean(input.suburb)) return failure("INVALID", "Add the suburb so we can find the right place.");
   } else {
     if (!contactName) return failure("INVALID", "Tell us your name.");
@@ -136,7 +136,7 @@ export function listEnquiries(input: {
   filters?: EnquiryFilters | undefined;
 }): ApiResult<EnquiryInbox> {
   if (input.session.role !== "operator") {
-    return failure("FORBIDDEN", "Only the Patron team can read enquiries.");
+    return failure("FORBIDDEN", "Only the reTable team can read enquiries.");
   }
   const leads = demoRepo.read().leads.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const counts: Record<LeadStatus, number> = { new: 0, replied: 0, closed: 0 };
@@ -174,7 +174,7 @@ export function updateEnquiry(input: {
   session: { role: string };
 }): ApiResult<Lead> {
   if (input.session.role !== "operator") {
-    return failure("FORBIDDEN", "Only the Patron team can change an enquiry.");
+    return failure("FORBIDDEN", "Only the reTable team can change an enquiry.");
   }
   const state = demoRepo.read();
   const existing = state.leads.find((lead) => lead.id === input.id);

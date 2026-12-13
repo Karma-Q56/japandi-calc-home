@@ -43,7 +43,7 @@ export function LiveSpecialsTab({ specials }: { specials: LiveSpecial[] | null }
   const [busy, setBusy] = useState(false);
 
   if (!specials) {
-    return <EmptyState title="Specials are not ready" hint="Ask the Patron team to switch this restaurant to live." />;
+    return <EmptyState title="Specials are not ready" hint="Ask the reTable team to switch this restaurant to live." />;
   }
 
   const update = <K extends keyof LiveSpecialInput>(key: K, value: LiveSpecialInput[K]) =>

@@ -229,7 +229,7 @@ export function revealPhone(input: {
   const scoped = requireScope(input.session.role, input.session.restaurantId, input.restaurantId);
   if (!scoped.ok) return scoped;
   if (input.session.role === "operator" || operatorPhoneLock(input.restaurantId)) {
-    return failure("FORBIDDEN", "Guest phone numbers stay masked while Patron is helping.");
+    return failure("FORBIDDEN", "Guest phone numbers stay masked while reTable is helping.");
   }
   const customer = demoRepo.read().customers.find((c) => c.id === input.customerId);
   if (!customer) return failure("NOT_FOUND", "Guest not found.");
@@ -253,7 +253,7 @@ export function exportCsv(input: {
   const scoped = requireScope(input.session.role, input.session.restaurantId, input.restaurantId);
   if (!scoped.ok) return scoped;
   if (input.session.role === "operator" || operatorPhoneLock(input.restaurantId)) {
-    return failure("FORBIDDEN", "The guest list cannot be exported while Patron is helping.");
+    return failure("FORBIDDEN", "The guest list cannot be exported while reTable is helping.");
   }
   const state = demoRepo.read();
   const lines = ["name,phone,joined,last_visit,stamps,sms_opted_in,visits"];

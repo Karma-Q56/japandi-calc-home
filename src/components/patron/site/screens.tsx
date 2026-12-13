@@ -75,7 +75,7 @@ export function ScanScreen() {
         <QrCode size={18} aria-hidden="true" />
         <span>
           <b>Open The Daily Grind card</b>
-          <small>patron.co.za</small>
+          <small>retable.co.za</small>
         </span>
       </span>
       <div className="mk-scan-sign">

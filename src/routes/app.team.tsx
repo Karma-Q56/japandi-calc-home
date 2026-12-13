@@ -230,7 +230,7 @@ function DemoTeam() {
         </p>
       )}
       <p>
-        <a href="/">Back to Patron</a>
+        <a href="/">Back to reTable</a>
       </p>
     </main>
   );

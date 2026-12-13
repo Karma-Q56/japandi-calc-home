@@ -206,8 +206,8 @@ export class BulkSmsProvider implements SmsProvider {
     const base = `${origin.replace(/\/$/, "")}/api/webhooks/sms/bulksms`;
     const secret = encodeURIComponent(this.config.webhookSecret);
     return [
-      { scope: "SENT", name: "Patron delivery reports", url: `${base}?secret=${secret}` },
-      { scope: "RECEIVED", name: "Patron replies", url: `${base}?kind=inbound&secret=${secret}` },
+      { scope: "SENT", name: "reTable delivery reports", url: `${base}?secret=${secret}` },
+      { scope: "RECEIVED", name: "reTable replies", url: `${base}?kind=inbound&secret=${secret}` },
     ];
   }
 

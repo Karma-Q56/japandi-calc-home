@@ -56,7 +56,7 @@ describe("PayFast signature", () => {
   });
 
   it("parses form encoding with plus signs", () => {
-    expect(parseItnBody("item_name=Patron+Growth")).toEqual([["item_name", "Patron Growth"]]);
+    expect(parseItnBody("item_name=reTable+Growth")).toEqual([["item_name", "reTable Growth"]]);
   });
 
   it("refuses an ITN with no signature", () => {
@@ -71,7 +71,7 @@ describe("checkout", () => {
       paymentId: "p1",
       kind: "subscription",
       amountCents: 120000,
-      itemName: "Patron Growth plan",
+      itemName: "reTable Growth plan",
       restaurantId: "r1",
       ownerEmail: "owner@example.com",
       returnUrl: "https://x/app/billing?paid=1",

@@ -29,9 +29,9 @@ const baseFields = (overrides: Record<string, string> = {}): Array<[string, stri
 
 describe("PayFast signature encoding", () => {
   it("writes brackets, apostrophes and exclamation marks the way PHP urlencode does", () => {
-    const fields: Array<[string, string]> = [["item_name", "Patron's (Growth) plan!"]];
+    const fields: Array<[string, string]> = [["item_name", "reTable's (Growth) plan!"]];
     const expected = createHash("md5")
-      .update("item_name=Patron%27s+%28Growth%29+plan%21&passphrase=secret+pass")
+      .update("item_name=reTable%27s+%28Growth%29+plan%21&passphrase=secret+pass")
       .digest("hex");
     expect(payfastSignature(fields, "secret pass")).toBe(expected);
   });
@@ -118,7 +118,7 @@ describe("checkout fields", () => {
   const request = {
     paymentId: PAYMENT_ID,
     amountCents: 120000,
-    itemName: "Patron Growth plan",
+    itemName: "reTable Growth plan",
     restaurantId: "22222222-2222-4222-8222-222222222222",
     ownerEmail: "owner@example.com",
     returnUrl: "https://x/app/billing?paid=1",

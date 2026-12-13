@@ -135,7 +135,7 @@ export async function runLiveDispatch(
   });
   if (batch.length === 0) return result;
 
-  // Every restaurant texts from the same Patron number, so each text starts with the restaurant's name.
+  // Every restaurant texts from the same reTable number, so each text starts with the restaurant's name.
   const names = await restaurantNamesFor(databaseUrl, batch.map((row) => row.message_id));
 
   const sms = provider ?? liveSmsProvider(env);

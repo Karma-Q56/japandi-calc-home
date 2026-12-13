@@ -1,7 +1,7 @@
 import { siteDetails } from "@/config/site-details";
 import { commercial, sitePlans } from "@/data/pricing";
 
-export const brand = { name: 'patron', location: siteDetails.location.split(',')[0] ?? 'Johannesburg' };
+export const brand = { name: 'reTable', location: siteDetails.location.split(',')[0] ?? 'Johannesburg' };
 
 // Kept for older imports. The source of truth is src/config/site-details.ts.
 export const contact = { whatsappNumber: siteDetails.whatsappNumber };

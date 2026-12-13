@@ -23,7 +23,7 @@ export const Route = createFileRoute("/for-diners")({
   },
   head: () => ({
     meta: [
-      { title: "For diners: your stamp card on your phone | Patron" },
+      { title: "For diners: your stamp card on your phone | reTable" },
       {
         name: "description",
         content:

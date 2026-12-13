@@ -91,7 +91,7 @@ export function DemoHome({ restaurantId }: { restaurantId: string }) {
     <main className="demo-hub page-width home-fresh">
       <PageHeader
         eyebrow="Overview"
-        title={firstDay ? "Welcome to Patron." : "Welcome back."}
+        title={firstDay ? "Welcome to reTable." : "Welcome back."}
         intro={
           firstDay
             ? `Let's get ${restaurant.name} ready for its first guest.`

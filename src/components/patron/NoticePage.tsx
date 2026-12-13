@@ -3,7 +3,7 @@ import { PatronBrand } from "@/lib/patron-brand";
 import { CoffeeArt } from "@/components/patron/site/art";
 
 /**
- * A short notice in Patron's look: page not found, offline, an expired link and
+ * A short notice in reTable's look: page not found, offline, an expired link and
  * similar. One centred card with a small drawing, the message and a way back.
  */
 export function NoticePage({
@@ -29,7 +29,7 @@ export function NoticePage({
         <div className="notice-actions">
           {actions ?? (
             <a className="builder-primary" href="/">
-              Back to Patron
+              Back to reTable
             </a>
           )}
         </div>

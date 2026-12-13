@@ -86,10 +86,10 @@ describe("plain words in the console", () => {
   });
 
   it("never shows a raw log code", () => {
-    expect(activityLabel("support_started")).toBe("Patron's team started working in the account");
+    expect(activityLabel("support_started")).toBe("reTable's team started working in the account");
     expect(activityLabel("some_new_thing")).toBe("Some new thing");
     expect(activityLabel("campaign.redeemed")).toBe("A campaign code was used at the till");
-    expect(actorLabel("support")).toBe("Patron's team");
+    expect(actorLabel("support")).toBe("reTable's team");
     expect(actorLabel("weird")).toBe("Someone");
   });
 

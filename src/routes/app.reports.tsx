@@ -390,7 +390,7 @@ function ReportsBody({
       </section>
 
       <section className="builder-panel reports-worth">
-        <h2>Is Patron worth it?</h2>
+        <h2>Is reTable worth it?</h2>
         <div className="reports-worth-grid">
           <div>
             <strong>{report.worth.additionalVisits}</strong>

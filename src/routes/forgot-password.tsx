@@ -7,7 +7,7 @@ import { getDataModeFn } from "@/server/live";
 export const Route = createFileRoute("/forgot-password")({
   loader: async () => getDataModeFn(),
   head: () => ({
-    meta: [{ title: "Forgot your password | Patron" }],
+    meta: [{ title: "Forgot your password | reTable" }],
   }),
   component: ForgotPassword,
 });

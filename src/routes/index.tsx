@@ -30,13 +30,13 @@ import dish from "@/assets/dish.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Patron: free treats from places you love" },
+      { title: "reTable: free treats from places you love" },
       {
         name: "description",
         content:
           "A stamp card on your phone for local cafes, bakeries and restaurants. No app and no paper. Restaurants use it to bring guests back.",
       },
-      { property: "og:title", content: "Patron: free treats from places you love" },
+      { property: "og:title", content: "reTable: free treats from places you love" },
       {
         property: "og:description",
         content: "Eat out and earn treats. Run a restaurant and bring guests back.",

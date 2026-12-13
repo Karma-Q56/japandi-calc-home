@@ -61,7 +61,7 @@ export function BirthdayPrompt() {
             onDay={setDay}
             onMonth={setMonth}
             label=""
-            hint="Day and month only, never the year. Restaurants on Patron can spoil you on your birthday."
+            hint="Day and month only, never the year. Restaurants on reTable can spoil you on your birthday."
           />
           <div className="row-actions">
             <button type="button" className="builder-secondary" disabled={busy} onClick={() => void save()}>

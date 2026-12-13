@@ -165,7 +165,7 @@ export async function createLiveCampaign(
           ) as id
         `);
         const id = row.rows[0]?.id ?? null;
-        // Made by Patron's team inside the account: it waits for the owner's OK before it sends.
+        // Made by reTable's team inside the account: it waits for the owner's OK before it sends.
         if (id && viewer.support) {
           await transaction.execute(sql`
             update campaign set status = 'pending_approval', requires_approval = true

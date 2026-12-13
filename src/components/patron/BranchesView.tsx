@@ -267,7 +267,7 @@ export function BranchesView({
       </form>
       {!editingId && atLimit ? (
         <p role="note">
-          Your plan includes {maxBranches} branch{maxBranches === 1 ? "" : "es"}. Turn one off first, or ask Patron to change your plan.
+          Your plan includes {maxBranches} branch{maxBranches === 1 ? "" : "es"}. Turn one off first, or ask reTable to change your plan.
         </p>
       ) : null}
       {message ? <p role="status">{message}</p> : null}

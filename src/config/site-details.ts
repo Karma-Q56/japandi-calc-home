@@ -8,7 +8,7 @@
  */
 export const siteDetails = {
   /** Demo address only. Use a monitored inbox before launch. */
-  supportEmail: "hello@patron.example",
+  supportEmail: "hello@retable.example",
   /** Demo number only, digits with country code. Replace with the real WhatsApp business number. */
   whatsappNumber: "27000000000",
   /** Demo switchboard number. Replace or remove before launch. */
@@ -18,7 +18,7 @@ export const siteDetails = {
   /** Where the team works from. */
   location: "Johannesburg, South Africa",
   /** For privacy and deletion requests. Demo address only. */
-  privacyEmail: "privacy@patron.example",
+  privacyEmail: "privacy@retable.example",
 } as const;
 
 export const siteDetailsPlaceholders = [

@@ -5,7 +5,7 @@ import { Closing, Cta, FaqList, PageHero, SectionHead } from "@/components/patro
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "Questions and answers | Patron" },
+      { title: "Questions and answers | reTable" },
       {
         name: "description",
         content:
@@ -23,7 +23,7 @@ const dinerFaqs: Array<[string, string]> = [
   ],
   [
     "How do I join?",
-    "Make one free Patron account with your name and phone number. Then join each place with a tap.",
+    "Make one free reTable account with your name and phone number. Then join each place with a tap.",
   ],
   [
     "How do I get stamps?",
@@ -49,7 +49,7 @@ const ownerFaqs: Array<[string, string]> = [
     "Only your staff, using your till and their own PIN. Other restaurants cannot see your guests.",
   ],
   [
-    "How much is Patron?",
+    "How much is reTable?",
     "Plans are R399, R749 and R2,999 a month. Setup is R300 once. Starter and Growth are free for the first 30 days. There is no long contract.",
   ],
   [

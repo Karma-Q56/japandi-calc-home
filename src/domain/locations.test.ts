@@ -77,7 +77,7 @@ describe("demo branches: add", () => {
     const result = createBranch(RESTAURANT, ADDRESS, "owner");
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(result.error.message).toBe("Your plan includes 1 branch. Ask Patron to change your plan.");
+    expect(result.error.message).toBe("Your plan includes 1 branch. Ask reTable to change your plan.");
     expect(branchesFor(RESTAURANT).filter((l) => l.active)).toHaveLength(2);
   });
 

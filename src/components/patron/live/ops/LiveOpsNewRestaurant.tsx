@@ -28,7 +28,7 @@ export function LiveOpsNewRestaurant() {
 
   return (
     <main className="demo-hub page-width">
-      <PageHeader eyebrow="Operator workspace" title="Add a restaurant" intro="The restaurant starts as a draft. Its owner needs an existing Patron account with this email." />
+      <PageHeader eyebrow="Operator workspace" title="Add a restaurant" intro="The restaurant starts as a draft. Its owner needs an existing reTable account with this email." />
       {message ? <p role="status">{message}</p> : null}
       <FormField label="Owner email">
         <input type="email" value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} />

@@ -191,7 +191,7 @@ export function LiveOpsRestaurantDetail(props: { detail: Detail; children?: Reac
           columns={[
             { key: "when", header: "Date", cell: (row) => dateLabel(row.created_at) },
             { key: "action", header: "What happened", cell: (row) => row.action.replace(/_/g, " ") },
-            { key: "actor", header: "By", cell: (row) => (row.actor_type === "operator" ? "Patron staff" : "Restaurant") },
+            { key: "actor", header: "By", cell: (row) => (row.actor_type === "operator" ? "reTable staff" : "Restaurant") },
           ]}
         />
       )}

@@ -127,7 +127,7 @@ export function handleInboundWebhook(input: {
   if (isStopAll) {
     const all = optOutAllForCustomer(customer.id, "inbound_stopall");
     if (!all.ok) return success({ deduped: false as const, unknownMember: true as const });
-    const body = "You're opted out of all Patron venues.";
+    const body = "You're opted out of all reTable venues.";
     recordReply({
       restaurantId: null,
       toPhoneE164: input.fromPhoneE164,

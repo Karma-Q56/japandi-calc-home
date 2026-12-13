@@ -28,7 +28,7 @@ export function LivePage({ page }: { page: OwnerPage | null }) {
         <PageHeader
           eyebrow="Your page"
           title="This login is not linked to a restaurant."
-          intro="Ask Patron to link your owner account to a restaurant, then sign in again."
+          intro="Ask reTable to link your owner account to a restaurant, then sign in again."
         />
       </main>
     );

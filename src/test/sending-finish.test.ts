@@ -146,7 +146,7 @@ describe("push helpers", () => {
       body: "Hi Thandi, a free coffee.",
       url: "/r/smoke-cafe",
     });
-    expect(guestPush("Hi {first_name}, hello.", "", "  ", "x").title).toBe("Patron");
+    expect(guestPush("Hi {first_name}, hello.", "", "  ", "x").title).toBe("reTable");
   });
 
   it("push reaches its own count, Both reaches either, and only text costs credit", () => {

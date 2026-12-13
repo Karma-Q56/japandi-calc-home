@@ -22,7 +22,7 @@ export const Route = createFileRoute("/app/ideas")({
     return { mode, live: await listOwnerIdeasFn() };
   },
   head: () => ({
-    meta: [{ title: "Ideas | Patron" }],
+    meta: [{ title: "Ideas | reTable" }],
   }),
   component: OwnerIdeas,
 });
@@ -68,8 +68,8 @@ function LiveIdeas({ initial }: { initial: OwnerIdeaBoardItem[] | null }) {
     <main className="demo-hub page-width">
       <PageHeader
         eyebrow="Ideas"
-        title="Where guests want Patron next."
-        intro="Diners ask for places to join Patron. This board shows the asks in your suburb as counts only, with no guest names. Tell us a place you would like to see in your area."
+        title="Where guests want reTable next."
+        intro="Diners ask for places to join reTable. This board shows the asks in your suburb as counts only, with no guest names. Tell us a place you would like to see in your area."
       />
       <section className="builder-panel">
         <h2>Ask for a place</h2>
@@ -149,8 +149,8 @@ function DemoIdeas() {
     <main className="demo-hub page-width">
       <PageHeader
         eyebrow={`${restaurant.name} · Ideas`}
-        title="Where guests want Patron next."
-        intro="Diners asked for places to join Patron. This board shows the asks in your suburb only, with no guest names, as a signal for who to chat to. Your own venue is not counted here."
+        title="Where guests want reTable next."
+        intro="Diners asked for places to join reTable. This board shows the asks in your suburb only, with no guest names, as a signal for who to chat to. Your own venue is not counted here."
       />
       {total > 0 && (
         <p className="demo-data-note" role="status">
@@ -183,7 +183,7 @@ function DemoIdeas() {
           </ul>
           <p className="demo-data-note">
             A place guests keep asking for is worth a conversation: they want loyalty traffic you are already
-            building. Patron staff see the full notes on the operator ideas page.
+            building. reTable staff see the full notes on the operator ideas page.
           </p>
         </section>
       )}

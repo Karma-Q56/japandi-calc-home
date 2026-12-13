@@ -11,7 +11,7 @@ export const DEMO_ACCOUNTS: Array<{
   { id: "diner", label: "Diner", text: "Cards, stamps, rewards and offers." },
   { id: "owner", label: "Owner", text: "Dashboard, guests, loyalty and campaigns." },
   { id: "staff", label: "Staff", text: "The till: scan, stamp, redeem and undo." },
-  { id: "admin", label: "Admin", text: "Patron's own venue and credit console." },
+  { id: "admin", label: "Admin", text: "reTable's own venue and credit console." },
 ];
 
 /**

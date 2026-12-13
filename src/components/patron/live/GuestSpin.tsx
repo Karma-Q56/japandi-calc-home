@@ -141,7 +141,7 @@ export function GuestSpin({ slug, state }: { slug: string; state: GuestSpinState
       <details className="spin-rules">
         <summary>How spins and prizes work</summary>
         <p className="gx-note">
-          The prize is chosen by Patron when you spin, at random from the prizes on the wheel. No purchase is needed to
+          The prize is chosen by reTable when you spin, at random from the prizes on the wheel. No purchase is needed to
           earn spins.
         </p>
       </details>

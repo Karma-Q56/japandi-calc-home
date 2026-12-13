@@ -1,4 +1,4 @@
-// How Patron's console spots a restaurant that needs help, and plain words for its activity log.
+// How reTable's console spots a restaurant that needs help, and plain words for its activity log.
 // Pure functions: the numbers come from operator_restaurant_health (db/migrations/0050).
 
 import { formatRandFromCents } from "@/lib/live-ops-restaurants";
@@ -36,7 +36,7 @@ export type HealthFlagKey =
 export interface HealthFlag {
   key: HealthFlagKey;
   label: string;
-  /** What Patron can do about it, in a few words. */
+  /** What reTable can do about it, in a few words. */
   hint: string;
   /** 2 is urgent, 1 is worth a look. */
   weight: 1 | 2;
@@ -129,7 +129,7 @@ const ACTIVITY_LABELS: Record<string, string> = {
   subscription_renewed: "Monthly payment received",
   subscription_payment_failed: "Monthly payment failed",
   subscription_cancelled: "Monthly plan cancelled",
-  subscription_set_by_operator: "Monthly plan changed by Patron",
+  subscription_set_by_operator: "Monthly plan changed by reTable",
   invoice_marked_paid: "Invoice paid",
   invoice_voided: "Invoice cancelled",
   low_credit_alert: "Low credit warning sent",
@@ -146,17 +146,17 @@ const ACTIVITY_LABELS: Record<string, string> = {
   phone_reveal: "Viewed a guest's number",
   consent_withdrawn: "A guest stopped messages",
   birthday_added: "A guest added their birthday",
-  support_started: "Patron's team started working in the account",
-  support_ended: "Patron's team finished working in the account",
+  support_started: "reTable's team started working in the account",
+  support_ended: "reTable's team finished working in the account",
 };
 
 const ACTOR_LABELS: Record<string, string> = {
   owner: "Owner",
   staff: "Staff",
-  operator: "Patron",
+  operator: "reTable",
   system: "Automatic",
   customer: "Guest",
-  support: "Patron's team",
+  support: "reTable's team",
 };
 
 /** Plain words for one activity log entry. Unknown actions are tidied, never shown raw. */
@@ -170,7 +170,7 @@ export function actorLabel(actorType: string): string {
   return ACTOR_LABELS[actorType] ?? "Someone";
 }
 
-/** Below this many credits on Patron's own BulkSMS account, the console warns. */
+/** Below this many credits on reTable's own BulkSMS account, the console warns. */
 export const LOW_BULKSMS_CREDITS = 200;
 
 type TodoInput = Pick<
@@ -180,7 +180,7 @@ type TodoInput = Pick<
 
 export type Todo = { key: string; text: string; href: string; urgent: boolean };
 
-/** The jobs waiting for Patron's team, most urgent first. Empty when nothing is waiting. */
+/** The jobs waiting for reTable's team, most urgent first. Empty when nothing is waiting. */
 export function consoleTodos(overview: TodoInput): Todo[] {
   const todos: Todo[] = [];
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -188,7 +188,7 @@ export function consoleTodos(overview: TodoInput): Todo[] {
     todos.push({ key: "past-due", text: `${plural(overview.pastDue, "restaurant has", "restaurants have")} an overdue monthly payment`, href: "/ops/restaurants?show=help", urgent: true });
   }
   if (overview.bulkSmsCredits !== null && overview.bulkSmsCredits < LOW_BULKSMS_CREDITS) {
-    todos.push({ key: "bulksms", text: `Patron's BulkSMS account has ${overview.bulkSmsCredits} credits left. Texts stop when it runs out.`, href: "/ops/outbox", urgent: true });
+    todos.push({ key: "bulksms", text: `reTable's BulkSMS account has ${overview.bulkSmsCredits} credits left. Texts stop when it runs out.`, href: "/ops/outbox", urgent: true });
   }
   if (overview.attempted7 >= 20 && overview.failed7 / overview.attempted7 > 0.1) {
     todos.push({ key: "failures", text: `${Math.round((overview.failed7 / overview.attempted7) * 100)}% of messages failed in the last 7 days`, href: "/ops/outbox", urgent: true });
@@ -203,7 +203,7 @@ export function consoleTodos(overview: TodoInput): Todo[] {
     todos.push({ key: "invoices", text: `${plural(overview.openInvoices, "invoice is", "invoices are")} not paid yet (${formatRandFromCents(overview.openInvoicesCents)})`, href: "/ops/credit", urgent: false });
   }
   if (overview.openSupport > 0) {
-    todos.push({ key: "support", text: `${plural(overview.openSupport, "person from Patron is", "people from Patron are")} working inside a restaurant's account right now`, href: "/ops/restaurants", urgent: false });
+    todos.push({ key: "support", text: `${plural(overview.openSupport, "person from reTable is", "people from reTable are")} working inside a restaurant's account right now`, href: "/ops/restaurants", urgent: false });
   }
   return todos.sort((a, b) => Number(b.urgent) - Number(a.urgent));
 }

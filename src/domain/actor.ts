@@ -12,5 +12,5 @@ export function publishedBy(): string {
       state.staff.find((item) => item.id === state.session.staffId)?.displayName ?? "Manager"
     );
   }
-  return "Patron team";
+  return "reTable team";
 }

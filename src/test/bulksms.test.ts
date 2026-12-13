@@ -6,7 +6,7 @@ function provider(fetchImpl: typeof fetch) {
     tokenId: "id",
     tokenSecret: "secret",
     webhookSecret: "hook-secret",
-    defaultFrom: "Patron",
+    defaultFrom: "reTable",
     randPerCredit: 0.2,
     fetchImpl,
   });
@@ -29,7 +29,7 @@ describe("BulkSmsProvider", () => {
     expect(String(url)).toBe("https://api.bulksms.com/v1/messages");
     expect((init!.headers as Record<string, string>)["Authorization"]).toBe(`Basic ${btoa("id:secret")}`);
     const sent = JSON.parse(String(init!.body));
-    expect(sent).toMatchObject({ to: "+27821234567", from: "Patron", userSuppliedId: "msg1" });
+    expect(sent).toMatchObject({ to: "+27821234567", from: "reTable", userSuppliedId: "msg1" });
   });
 
   it("does not leak the response body when sending fails", async () => {
