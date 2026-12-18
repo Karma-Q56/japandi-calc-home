@@ -38,10 +38,10 @@ function CaseStudies() {
       <PageHero
         tone="blush"
         title="No made up stories here."
-        text={`We are looking for our first ${commercial.foundingSpots} restaurants in Johannesburg. Their real results will show here after a few months.`}
+        text="Real results from restaurants on reTable will show here once they have had a few months to see what works."
         actions={
           <>
-            <Cta href="/contact">Be one of the first</Cta>
+            <Cta href="/contact">Talk to us</Cta>
             <Cta href="/pricing" tone="line">
               See prices
             </Cta>

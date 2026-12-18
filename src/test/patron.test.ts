@@ -21,13 +21,8 @@ describe('website prices', () => {
   it('charges R300 once for setup and R0.45 for an SMS', () => {
     expect([commercial.setup, commercial.smsPrice, commercial.newDesign]).toEqual([300, 0.45, 250]);
   });
-  it('offers the first three restaurants a lower price for three months', () => {
-    expect([commercial.foundingSpots, commercial.discountMonths, commercial.foundingSetup]).toEqual([3, 3, 150]);
-    expect(commercial.foundingMonthly).toEqual([299, 559, 2249]);
-  });
-  it('keeps founding prices below the normal ones', () => {
-    commercial.foundingMonthly.forEach((price, index) => expect(price).toBeLessThan(plans[index]!.price));
-    expect(commercial.foundingSetup).toBeLessThan(commercial.setup);
+  it('has no founding offer for the first restaurants any more', () => {
+    expect(Object.keys(commercial)).toEqual(['setup', 'smsPrice', 'newDesign']);
   });
   it('shows the same monthly prices in the compare table', () => {
     expect(pricing.compareRows[0]).toEqual(['Price a month', 'R0', ...plans.map((plan) => rand(plan.price))]);
