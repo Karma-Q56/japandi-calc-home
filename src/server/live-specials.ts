@@ -1,4 +1,6 @@
 import { sql } from "drizzle-orm";
+import { restaurantRules } from "./live-plan";
+import { lockedMessage } from "@/config/plan-rules";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
 import { getDataMode } from "./db/mode";
@@ -134,6 +136,9 @@ export async function saveSpecial(
   const v = valid.value;
   const restaurantId = viewer.restaurantId;
   const userId = viewer.userId;
+  if (v.active && !(await restaurantRules(restaurantId)).rules.specials) {
+    return { ok: false, message: lockedMessage("Specials", (plan) => plan.specials) };
+  }
   return withContext({ databaseUrl: databaseUrl(), restaurantId, isOperator: false }, async (tx) => {
     if (id) {
       const updated = await tx.execute<{ id: string }>(sql`
@@ -176,6 +181,9 @@ export async function setSpecialActive(
     return { ok: false, message: "Only this restaurant can edit its specials." };
   }
   const restaurantId = viewer.restaurantId;
+  if (active && !(await restaurantRules(restaurantId)).rules.specials) {
+    return { ok: false, message: lockedMessage("Specials", (plan) => plan.specials) };
+  }
   return withContext({ databaseUrl: databaseUrl(), restaurantId, isOperator: false }, async (tx) => {
     const updated = await tx.execute<{ id: string }>(sql`
       update special set active = ${active}

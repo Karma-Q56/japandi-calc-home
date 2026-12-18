@@ -1,3 +1,4 @@
+import { APP_NAME } from "@/config/app";
 import { followSlugRedirect } from "@/server/live-slug-fns";
 import { BirthdayPrompt } from "@/components/patron/BirthdayPrompt";
 import { tierLabel } from "@/domain/loyalty";
@@ -613,6 +614,11 @@ function LiveGuestCard({
       {specials && specials.length > 0 && <GuestSpecials specials={specials} />}
       {extras && extras.challenges.length > 0 && <GuestChallenges challenges={extras.challenges} />}
       {extras?.referralCode && <ReferralShare slug={slug} code={extras.referralCode} />}
+      {card.poweredBy ? (
+        <p className="demo-data-note powered-by">
+          Powered by <a href="/">{APP_NAME}</a>
+        </p>
+      ) : null}
     </GuestShell>
   );
 }

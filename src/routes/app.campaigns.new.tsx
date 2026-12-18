@@ -82,13 +82,19 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [onStarter, setOnStarter] = useState(false);
+  const [allowed, setAllowed] = useState<{ sms: boolean; push: boolean; name: string }>({ sms: true, push: true, name: "" });
 
   // Starter sends to everyone or to guests you miss; the other groups come with Growth.
+  // Texts come with Growth and up, phone alerts with Starter and up (the server checks the same).
   useEffect(() => {
     let cancelled = false;
     void getMyPlanFn()
       .then((result) => {
-        if (cancelled || result.plan !== "starter") return;
+        if (cancelled || !result.rules) return;
+        const rules = result.rules;
+        setAllowed({ sms: rules.sms, push: rules.push, name: rules.name });
+        if (!rules.sms) setChannel("push");
+        if (result.plan !== "starter") return;
         setOnStarter(true);
         setSegment((current) => (STARTER_SEGMENTS.includes(current) ? current : "everyone"));
       })
@@ -219,21 +225,33 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
           )}
           <FormField label="How it goes out">
             <div className="cmp-options" role="radiogroup" aria-label="How it goes out">
-              {CHANNEL_CHOICES.map((choice) => (
-                <button
-                  key={choice.channel}
-                  type="button"
-                  role="radio"
-                  aria-checked={channel === choice.channel}
-                  className={`cmp-option${channel === choice.channel ? " is-on" : ""}`}
-                  onClick={() => setChannel(choice.channel)}
-                >
-                  <b>{choice.title}</b>
-                  <span>{choice.hint}</span>
-                </button>
-              ))}
+              {CHANNEL_CHOICES.map((choice) => {
+                const locked = (choice.channel !== "push" && !allowed.sms) || (choice.channel !== "sms" && !allowed.push);
+                return (
+                  <button
+                    key={choice.channel}
+                    type="button"
+                    role="radio"
+                    aria-checked={channel === choice.channel}
+                    disabled={locked}
+                    className={`cmp-option${channel === choice.channel ? " is-on" : ""}`}
+                    onClick={() => setChannel(choice.channel)}
+                  >
+                    <b>{choice.title}</b>
+                    <span>{locked ? (choice.channel === "push" ? "Comes with Starter and up" : "Texts come with Growth and up") : choice.hint}</span>
+                  </button>
+                );
+              })}
             </div>
           </FormField>
+          {!allowed.sms ? (
+            <p className="demo-data-note">
+              {allowed.push
+                ? `Texts come with Growth and up. On ${allowed.name} you send offers as phone alerts.`
+                : `On ${allowed.name}, offers go out by email, which is coming soon. Phone alerts come with Starter, texts with Growth.`}{" "}
+              <a href="/app/billing">See plans</a>
+            </p>
+          ) : null}
           <p className="demo-data-note">
             {counts === null || recipients === null
               ? "Count the guests this audience reaches before you continue."

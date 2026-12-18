@@ -520,12 +520,36 @@ export const createTillPairingFn = createServerFn({ method: "POST" })
     return createPairingCode(viewer, data?.locationId ?? null);
   });
 
+/** The till phones paired now and the plan's limit. Owner only. */
+export const getTillDevicesFn = createServerFn({ method: "GET" }).handler(async () => {
+  const [{ readViewer }, { listTillDevices }] = await Promise.all([import("./auth-viewer"), import("./live-till")]);
+  const viewer = await readViewer();
+  if (!viewer) return { ok: false as const, message: "Sign in again." };
+  return listTillDevices(viewer);
+});
+
+/** Remove a paired till phone. Owner only. */
+export const removeTillDeviceFn = createServerFn({ method: "POST" })
+  .validator(z.object({ deviceId: uuidSchema }))
+  .handler(async ({ data }) => {
+    const [{ readViewer }, { removeTillDevice }] = await Promise.all([import("./auth-viewer"), import("./live-till")]);
+    const viewer = await readViewer();
+    if (!viewer) return { ok: false as const, message: "Sign in again." };
+    return removeTillDevice(viewer, data.deviceId);
+  });
+
 /** Pair this browser as a till. Single use, rate limited per IP. */
 export const pairTillFn = createServerFn({ method: "POST" })
   .validator(z.object({ code: z.string().trim().min(1).max(40) }))
   .handler(async ({ data }) => {
     const { pairTill } = await import("./live-till");
-    return pairTill(data.code, requestIpHash());
+    let agent = "";
+    try {
+      agent = getRequestHeaders().get("user-agent") ?? "";
+    } catch {
+      agent = "";
+    }
+    return pairTill(data.code, requestIpHash(), agent);
   });
 
 export const getTillStateFn = createServerFn({ method: "GET" }).handler(async () => {

@@ -870,6 +870,20 @@ Which offers brought guests back (Insights, Offers tab, and each campaign's resu
 - Code names, file names, cookie names and the database stay as they were (patron_*), so nobody is signed out and no data moves.
 - The web address is not bought yet. Placeholder contact details now say retable.example, and the marketing screenshot shows retable.co.za. Change both when the address is real.
 
+## Plans from Free up, and till phone limits (18 December 2026)
+
+- No free trial. Instead a small Free plan: the standard reTable card, up to 50 guests, page and menu, the till, the guest list, email offers, 1 till phone and 1 branch, and "Powered by reTable" on the card. No setup fee. Owners who sign themselves up start on Free.
+- Past 50 guests on Free nothing stops at the till. The owner sees a note on every screen asking them to move up.
+- Starter (R399) adds the owner's own card design and logo, no guest limit, specials, phone alert offers, 2 till phones. No SMS on Starter.
+- Growth (R749) adds SMS from reTable's shared number (200 free a month), every guest group, up to 3 automatic messages, the spin wheel, challenges, bring a friend, levels, bonus stamps, offer results, 5 till phones, 3 branches.
+- Done for you (R2,999) adds the done for you work, 600 free SMS, up to 10 automatic messages, 10 till phones, 5 branches, and its own SMS number on request at cost.
+- Email offers are on every plan (Karma, 18 Dec). They are not built yet: they wait on the domain and Resend.
+- What each plan includes lives in src/config/plan-rules.ts. The database keeps its own copy of the numbers it enforces (plan_limit: branches, till phones, automatic messages, texts). A test checks the website, the rules and the database agree.
+- Till phones: every paired phone is a row (till_device). Pairing goes through pair_till, which refuses at the plan's limit before using the code. Owners see and remove phones on the Team page; a removed phone stops on its next action. Phones paired before this change have to pair again once.
+- Moving down a plan switches off what the new plan lacks: Growth tools (as before), specials on Free, waiting text campaigns (credit given back), and till phones over the limit (the ones used longest ago go first).
+- Lekka was looked at again for what comes with each plan, not its prices. Taken from it: a free plan capped by guests, the guest list and visit history even on free. Not taken: charging per staff login (we limit till phones instead).
+- Not populating the site with restaurants from other sites. reTable stays focused on restaurants' own systems before any guest-facing marketplace.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.

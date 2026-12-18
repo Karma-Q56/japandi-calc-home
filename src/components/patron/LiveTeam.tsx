@@ -3,12 +3,15 @@ import {
   addStaffFn,
   createTillPairingFn,
   getTeamFn,
+  getTillDevicesFn,
+  removeTillDeviceFn,
   resetStaffPinFn,
   setStaffActiveFn,
 } from "@/server/live";
 import { getBranchesFn, setStaffBranchFn } from "@/server/live-locations-fns";
 import type { BranchRow } from "@/server/live-locations";
-import type { LiveStaffRow } from "@/server/live-till";
+import type { LiveStaffRow, LiveTillDevice } from "@/server/live-till";
+import { planRules } from "@/config/plan-rules";
 import { branchLabel } from "@/lib/live-locations";
 import { ConfirmDialog, EmptyState, FormField, PageHeader, StatCard, StatGrid } from "@/components/patron/dash";
 
@@ -26,6 +29,20 @@ export function LiveTeam() {
   const [busy, setBusy] = useState(false);
   const [branches, setBranches] = useState<BranchRow[]>([]);
   const [pairingBranch, setPairingBranch] = useState("");
+  const [devices, setDevices] = useState<{ list: LiveTillDevice[]; limit: number | null; plan: string } | null>(null);
+
+  const loadDevices = async () => {
+    const result = await getTillDevicesFn();
+    if (result.ok) setDevices({ list: result.devices, limit: result.limit, plan: result.plan });
+  };
+
+  const removeDevice = async (device: LiveTillDevice) => {
+    setBusy(true);
+    const result = await removeTillDeviceFn({ data: { deviceId: device.id } });
+    setBusy(false);
+    setNotice(result.ok ? `${device.label} removed. It needs a new pairing code to stamp again.` : result.message);
+    await loadDevices();
+  };
 
   const load = async () => {
     const result = await getTeamFn();
@@ -39,6 +56,7 @@ export function LiveTeam() {
 
   useEffect(() => {
     void load();
+    void loadDevices();
     void getBranchesFn().then((state) => {
       const active = (state?.branches ?? []).filter((branch) => branch.active);
       setBranches(active);
@@ -225,6 +243,41 @@ export function LiveTeam() {
           Add staff
         </button>
       </section>
+      <section className="builder-panel" aria-labelledby="till-phones">
+        <h2 id="till-phones">Till phones</h2>
+        {devices ? (
+          <p>
+            {devices.list.length} of {devices.limit ?? "unlimited"} paired on {planRules(devices.plan).name}.{" "}
+            {devices.limit !== null && devices.list.length >= devices.limit
+              ? "Remove one before pairing another, or change your plan on the Billing page."
+              : "Phones that stamp guests at the till."}
+          </p>
+        ) : null}
+        {devices && devices.list.length === 0 ? (
+          <EmptyState title="No till phones yet" hint="Make a pairing code below and type it on the phone at your till." />
+        ) : (
+          <ul className="team-device-list">
+            {(devices?.list ?? []).map((device) => (
+              <li key={device.id}>
+                <span>
+                  <strong>{device.label}</strong>
+                  <small>
+                    {device.branch ? `${device.branch}. ` : ""}Paired {shortDate(device.pairedAt)}. Last used {device.lastSeenAt ? shortDate(device.lastSeenAt) : "never"}.
+                  </small>
+                </span>
+                <ConfirmDialog
+                  label="Remove"
+                  question={`Remove ${device.label}? It stops stamping straight away and needs a new pairing code to stamp again.`}
+                  confirmLabel="Remove phone"
+                  buttonClass="builder-secondary"
+                  disabled={busy}
+                  onConfirm={() => void removeDevice(device)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="builder-panel">
         <h2>Pair a till</h2>
         <p>Codes are 8 letters or numbers, valid for 10 minutes and can be used once.</p>
@@ -268,3 +321,6 @@ export function LiveTeam() {
     </main>
   );
 }
+
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "short" }).format(new Date(iso));

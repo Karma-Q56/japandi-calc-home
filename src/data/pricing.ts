@@ -1,8 +1,10 @@
-// What the public website says about prices (29 November 2026).
+// What the public website says about prices (29 November 2026, plans reworked 18 December 2026).
+// What each plan allows in the app lives in src/config/plan-rules.ts. Keep the two saying the same.
 // Plain data, browser safe. Very simple wording and no long dashes.
 // The app's own billing amounts live in src/config/plans.ts and are changed separately.
 
 export type SitePlanName = "Starter" | "Growth" | "Done for you";
+// Free is not in sitePlans: it is shown on its own (freePlan) and is never paid for.
 
 export interface SitePlan {
   name: SitePlanName;
@@ -13,7 +15,7 @@ export interface SitePlan {
   /** The one line that says what kind of help this is. */
   promise: string;
   description: string;
-  /** Said under the price when the first month costs nothing. */
+  /** A short line under the price. */
   trial?: string;
   /** "Everything in ..., plus:" on the higher plans. */
   plus?: string;
@@ -27,26 +29,25 @@ export const sitePlans: readonly SitePlan[] = [
   {
     name: "Starter",
     price: 399,
-    trial: "First 30 days free",
+    trial: "R300 setup once, with your card designed by us",
     promise: "You run it.",
-    description: "Everything you need to bring guests back.",
+    description: "Your own card, and a way to reach your guests.",
+    plus: "Everything in Free, plus:",
     features: [
-      "Digital stamp card with your own custom design",
-      "Guests scan your QR code to join. No app to download",
-      "Your own page with your menu and specials",
-      "Staff add stamps at the till with their own PIN",
-      "Rewards: a free item, % off or rand off",
-      "A birthday treat for your guests",
-      "Your guest list, and who you have not seen in a while",
-      "Send offers by phone alert, email and SMS, to everyone or to guests you miss",
+      "Your own custom card design and logo",
+      "No limit on guests",
+      "Specials on your page",
+      "Send offers as phone alerts and email, to everyone or to guests you miss",
+      "Your logo in the middle of your QR code",
       "Basic numbers: visits, new guests and rewards",
+      "2 till phones paired at once",
       "1 branch",
     ],
     highlights: [
       "Your own custom card design",
-      "QR code, menu and specials page",
-      "Offers by phone alert, email and SMS",
-      "1 branch",
+      "No limit on guests",
+      "Offers by phone alert and email",
+      "2 till phones, 1 branch",
     ],
     cta: "Choose Starter",
   },
@@ -54,13 +55,14 @@ export const sitePlans: readonly SitePlan[] = [
     name: "Growth",
     price: 749,
     tag: "Best value",
-    trial: "First 30 days free",
+    trial: "R300 setup once, with your card designed by us",
     promise: "It works while you cook.",
-    description: "Messages send themselves and bring guests back.",
+    description: "Texts reach everyone, and messages send themselves.",
     plus: "Everything in Starter, plus:",
     features: [
-      "Automatic messages: we miss you, birthdays and almost at your reward. Switch them on once",
+      "Send offers by SMS too, from reTable's number, so they reach guests without the app",
       "200 free SMS every month",
+      "Automatic messages: we miss you, birthdays and almost at your reward. Up to 3 on at once",
       "Send offers to the right people: new guests, guests close to a reward, birthday month or your own lists",
       "See which offers brought guests back",
       "Spin to win wheel",
@@ -68,13 +70,14 @@ export const sitePlans: readonly SitePlan[] = [
       "Rewards when a guest brings a friend",
       "Bonus stamps and guest levels, like Regular and VIP",
       "See what your guests order",
+      "5 till phones paired at once",
       "Up to 3 branches",
     ],
     highlights: [
+      "Offers by SMS, with 200 free every month",
       "Messages that send themselves",
-      "200 free SMS every month",
       "Spin wheel, challenges and bring a friend",
-      "Up to 3 branches",
+      "5 till phones, up to 3 branches",
     ],
     cta: "Choose Growth",
   },
@@ -84,6 +87,7 @@ export const sitePlans: readonly SitePlan[] = [
     promise: "We run it for you.",
     description: "You look after the food.",
     plus: "Everything in Growth, plus:",
+    trial: "R300 setup once. Paid by invoice",
     features: [
       "We write and send up to 4 offers a month. Nothing goes out until you say yes",
       "600 free SMS every month (instead of 200)",
@@ -93,44 +97,71 @@ export const sitePlans: readonly SitePlan[] = [
       "A new card design every 3 months",
       "We train your new staff",
       "You are first in line for help on WhatsApp",
+      "Your own SMS number if you want one. You pay what it costs us",
+      "10 till phones paired at once",
       "Up to 5 branches",
     ],
     highlights: [
       "We write and send up to 4 offers a month",
       "600 free SMS every month",
       "A monthly report and a 30 minute talk",
-      "Up to 5 branches",
+      "10 till phones, up to 5 branches",
     ],
     cta: "Talk to us",
   },
 ];
 
-/** true is yes, false is no, text is shown as it is. Order: Starter, Growth, Done for you. */
+/** The Free plan: small on purpose, so the paid plans are clearly worth it. No setup fee. */
+export const freePlan = {
+  name: "Free",
+  price: 0,
+  promise: "Try the card.",
+  description: "A stamp card for your first 50 guests.",
+  features: [
+    "The standard reTable stamp card",
+    "Up to 50 guests",
+    "Guests scan your QR code to join. No app to download",
+    "Your own page with your menu",
+    "Staff add stamps at the till with their own PIN",
+    "A reward when the card is full",
+    "Your guest list and visit history",
+    "Send offers by email",
+    "1 till phone, 1 branch",
+  ],
+  note: "No bank card and no setup fee. Guests over 50 can still join, and you move up when you are ready.",
+  cta: "Start free",
+} as const;
+
+/** true is yes, false is no, text is shown as it is. Order: Free, Starter, Growth, Done for you. */
 export type CompareCell = boolean | string;
 
-export const compareRows: ReadonlyArray<readonly [string, CompareCell, CompareCell, CompareCell]> =
+export const compareRows: ReadonlyArray<readonly [string, CompareCell, CompareCell, CompareCell, CompareCell]> =
   [
-    ["Price a month", "R399", "R749", "R2,999"],
-    ["Free trial", "30 days", "30 days", false],
-    ["Custom card design to start", true, true, true],
-    ["QR sign up, page, menu and specials", true, true, true],
-    ["Staff till with PINs", true, true, true],
-    ["Guests and staff", "No limit", "No limit", "No limit"],
-    ["Birthday treat", true, true, true],
-    ["Phone alerts and email", "Free", "Free", "Free"],
-    ["Free SMS a month", "None", "200", "600"],
-    ["Extra SMS", "R0.45 each", "R0.45 each", "R0.45 each"],
-    ["Send to guests you miss", true, true, true],
-    ["Send to other groups and lists", false, true, true],
-    ["Automatic messages", false, true, "We set them up"],
-    ["See which offers brought guests back", false, true, "Yes, and we explain it"],
-    ["Wheel, challenges and bring a friend", false, true, true],
-    ["Bonus stamps and guest levels", false, true, true],
-    ["See what guests order", false, true, true],
-    ["We write and send your offers", false, false, "Up to 4 a month"],
-    ["We update your menu", false, false, true],
-    ["New card design every 3 months", false, false, true],
-    ["Branches", "1", "Up to 3", "Up to 5"],
+    ["Price a month", "R0", "R399", "R749", "R2,999"],
+    ["Setup", "None", "R300 once", "R300 once", "R300 once"],
+    ["Guests", "Up to 50", "No limit", "No limit", "No limit"],
+    ["Card design", "Standard reTable card", "Your own design", "Your own design", "New design every 3 months"],
+    ["QR sign up, page and menu", true, true, true, true],
+    ["Specials", false, true, true, true],
+    ["Staff with their own PIN", "No limit", "No limit", "No limit", "No limit"],
+    ["Till phones paired at once", "1", "2", "5", "10"],
+    ["Guest list and visit history", true, true, true, true],
+    ["Offers by email", "Free", "Free", "Free", "Free"],
+    ["Offers by phone alert", false, "Free", "Free", "Free"],
+    ["Offers by SMS", false, false, "R0.45 each", "R0.45 each"],
+    ["Free SMS a month", false, false, "200", "600"],
+    ["Your own SMS number", false, false, false, "At cost"],
+    ["Send to everyone or guests you miss", true, true, true, true],
+    ["Send to other groups and lists", false, false, true, true],
+    ["Automatic messages", false, false, "Up to 3", "Up to 10, set up by us"],
+    ["See which offers brought guests back", false, false, true, "Yes, and we explain it"],
+    ["Wheel, challenges and bring a friend", false, false, true, true],
+    ["Bonus stamps and guest levels", false, false, true, true],
+    ["See what guests order", false, false, true, true],
+    ["We write and send your offers", false, false, false, "Up to 4 a month"],
+    ["We update your menu", false, false, false, true],
+    ["Branches", "1", "1", "Up to 3", "Up to 5"],
+    ["Card says Powered by reTable", true, false, false, false],
   ];
 
 export const moreBranches = "Need more than 5 branches? Talk to us.";
@@ -147,7 +178,7 @@ export const featureGroups: readonly FeatureGroup[] = [
     title: "Bring guests in",
     text: "Make joining quick.",
     items: [
-      { title: "Your own stamp card", text: "A custom design in your colours." },
+      { title: "Your own stamp card", text: "A custom design in your colours, from Starter." },
       { title: "A QR code to join", text: "Guests scan it. No app to download." },
       { title: "Your own page", text: "Your menu, hours and specials in one place." },
       { title: "Bring a friend", text: "Reward guests who bring someone new.", from: "Growth" },
@@ -169,7 +200,7 @@ export const featureGroups: readonly FeatureGroup[] = [
     items: [
       {
         title: "Offers",
-        text: "By phone alert, email and SMS, to everyone or to guests you miss.",
+        text: "By email on every plan, phone alerts from Starter, SMS from Growth.",
       },
       { title: "A birthday treat", text: "Something small on their day." },
       {
@@ -199,7 +230,7 @@ export const featureGroups: readonly FeatureGroup[] = [
     title: "At the till",
     text: "Quick, even when it is busy.",
     items: [
-      { title: "A PIN for each staff member", text: "Add as many staff as you need." },
+      { title: "A PIN for each staff member", text: "Add as many staff as you need. Till phones: 1 on Free, 2 on Starter, 5 on Growth, 10 on Done for you." },
       { title: "Your choice of reward", text: "A free item, % off or rand off." },
       { title: "Fewer mistakes", text: "It stops double stamps, and mistakes can be undone." },
       {
@@ -268,13 +299,13 @@ export const channels: ReadonlyArray<{ name: string; price: string; note: string
   {
     name: "Phone alerts",
     price: "Free",
-    note: "Reaches guests who switch alerts on. On iPhone they first add the card to their home screen.",
+    note: "From Starter. Reaches guests who switch alerts on. On iPhone they first add the card to their home screen.",
   },
-  { name: "Email", price: "Free", note: "Reaches guests who said yes." },
+  { name: "Email", price: "Free", note: "Every plan, Free too. Reaches guests who said yes." },
   {
     name: "SMS",
     price: "R0.45 each",
-    note: "Reaches guests who said yes, even without data. A long message counts as 2.",
+    note: "From Growth. Reaches guests who said yes, even without data. A long message counts as 2.",
   },
 ];
 
@@ -289,12 +320,22 @@ export const messageRules = [
 export const priceQuestions: ReadonlyArray<readonly [string, string]> = [
   ["Is there a contract?", "No. You pay month by month. Tell us when you want to stop."],
   [
-    "Is there a free trial?",
-    "Yes. Starter and Growth are free for the first 30 days. Setup is still R300. Free SMS start with your first paid month. If you stop after the trial, you pay nothing more.",
+    "Is there a free plan?",
+    "Yes. Free covers your first 50 guests with the standard reTable card, your page and menu, the till and email offers. There is no free trial of the paid plans.",
   ],
-  ["Is there a free plan?", "No."],
-  ["Do you charge for each staff member?", "No. Add as many as you need."],
-  ["Is there a limit on guests?", "No."],
+  [
+    "What happens when I pass 50 guests on Free?",
+    "Nothing stops at the till. New guests can still join and collect stamps. We ask you to move up to Starter, which has no limit on guests.",
+  ],
+  [
+    "Do you charge for each staff member?",
+    "No. Add as many staff as you need. What the plans limit is how many till phones are paired at once: 1 on Free, 2 on Starter, 5 on Growth and 10 on Done for you.",
+  ],
+  ["Is there a limit on guests?", "Only on Free, which covers 50. Starter and up have no limit."],
+  [
+    "Can I send SMS on Starter?",
+    "No. Starter sends offers as phone alerts and email, which are free. SMS start on Growth, from reTable's number. On Done for you you can have your own number, at what it costs us.",
+  ],
   [
     "Do guests need an app?",
     "No. They make a free login once, and the card opens in their phone's browser.",

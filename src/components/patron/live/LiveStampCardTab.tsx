@@ -14,6 +14,10 @@ import type { LiveLoyaltySettings } from "@/server/live-loyalty";
 import type { LiveRewardKind } from "@/lib/live-loyalty";
 import { rewardGiveLine, rewardGuestLine, type RewardValue } from "@/lib/reward-copy";
 import { validateLogoFile } from "@/lib/logo-stamp";
+import { PlanLockNote } from "@/components/patron/PlanLockNote";
+import type { PlanRules } from "@/config/plan-rules";
+
+const hasCustomCard = (rules: PlanRules) => rules.customCard;
 import { bytesToBase64, convertLogo } from "@/lib/logo-convert";
 
 function LogoPanel({ initialVersion }: { initialVersion: number | null }) {
@@ -69,6 +73,7 @@ function LogoPanel({ initialVersion }: { initialVersion: number | null }) {
   return (
     <section className="builder-panel" aria-label="Logo">
       <h2>Logo</h2>
+      <PlanLockNote has={hasCustomCard} text="Free uses the standard reTable card. Your own logo comes with Starter and up." />
       <Helper>PNG, JPG or SVG, up to 300 KB. Your logo shows on your page and on the QR code.</Helper>
       {version !== null && (
         <div className="logo-panel-current">
@@ -125,6 +130,7 @@ function DesignPanel({ page }: { page: OwnerPage }) {
   return (
     <section className="builder-panel" aria-label="Card design">
       <h2>Card design</h2>
+      <PlanLockNote has={hasCustomCard} text="Free uses the standard reTable card. Your own design comes with Starter and up." />
       <Helper>
         Colours, stamp shape and background for the card your guests keep. The line under your name is on
         Your page.

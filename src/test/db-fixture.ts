@@ -85,12 +85,17 @@ export const newFixtures = (): Fixtures => ({ restaurants: [], customers: [], us
 export async function makeRestaurant(
   owner: Sql,
   fixtures: Fixtures,
-  values: { name?: string; status?: "draft" | "active" | "paused" | "closed" } = {},
+  values: {
+    name?: string;
+    status?: "draft" | "active" | "paused" | "closed";
+    plan?: "free" | "starter" | "managed" | "partner" | "custom";
+  } = {},
 ): Promise<{ id: string; slug: string }> {
   const slug = `t-${token().slice(0, 24)}`;
+  // Tests made before the Free plan expect Starter, so that stays the fixture's default.
   const [row] = await owner`
-    insert into restaurant (slug, name, status)
-    values (${slug}, ${values.name ?? "Test restaurant"}, ${values.status ?? "draft"})
+    insert into restaurant (slug, name, status, plan)
+    values (${slug}, ${values.name ?? "Test restaurant"}, ${values.status ?? "draft"}, ${values.plan ?? "starter"})
     returning id
   `;
   fixtures.restaurants.push(row!["id"] as string);

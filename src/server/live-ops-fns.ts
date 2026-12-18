@@ -21,7 +21,7 @@ export const setRestaurantStatusFn = createServerFn({ method: "POST" })
 
 /** Change a restaurant's plan. */
 export const setRestaurantPlanFn = createServerFn({ method: "POST" })
-  .validator(z.object({ restaurantId: uuid, plan: z.enum(["starter", "managed", "partner", "custom"]), reason }))
+  .validator(z.object({ restaurantId: uuid, plan: z.enum(["free", "starter", "managed", "partner", "custom"]), reason }))
   .handler(async ({ data }) => {
     const [{ readViewer }, { setRestaurantPlan }] = await Promise.all([
       import("./auth-viewer"),

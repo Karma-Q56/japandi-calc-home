@@ -20,6 +20,8 @@ import {
 } from "@/server/live";
 import { getBillingBannerFn } from "@/server/live-billing-fns";
 import { SupportBar } from "@/components/patron/SupportBar";
+import { GuestCapNote } from "@/components/patron/GuestCapNote";
+import { getGuestCapFn } from "@/server/live-plan-fns";
 import { BillingBanner } from "@/components/patron/BillingBanner";
 import {
   OwnerSideNav,
@@ -68,19 +70,20 @@ export const Route = createFileRoute("/app")({
   loader: async () => {
     const { mode } = await getDataModeFn();
     if (mode !== "live") {
-      return { mode, live: null, needsSetup: false, published: true, banner: null, start: null, support: null };
+      return { mode, live: null, needsSetup: false, published: true, banner: null, start: null, support: null, guestCap: null };
     }
     const viewer = await getViewerFn();
     const needsSetup = viewer?.role === "guest" && viewer.restaurantId === null;
-    if (needsSetup) return { mode, live: null, needsSetup, published: false, banner: null, start: null, support: null };
-    const [live, mine, banner, start] = await Promise.all([
+    if (needsSetup) return { mode, live: null, needsSetup, published: false, banner: null, start: null, support: null, guestCap: null };
+    const [live, mine, banner, start, guestCap] = await Promise.all([
       getOwnerOverviewFn(),
       getMyRestaurantFn(),
       getBillingBannerFn(),
       getStartFn().catch(() => null),
+      getGuestCapFn().catch(() => null),
     ]);
     const support = viewer?.support ? { ...viewer.support, restaurantId: viewer.restaurantId } : null;
-    return { mode, live, needsSetup, published: mine?.published ?? false, banner, start, support };
+    return { mode, live, needsSetup, published: mine?.published ?? false, banner, start, support, guestCap };
   },
   component: markOutletComponent(OwnerShell),
 });
@@ -180,6 +183,9 @@ function OwnerShell() {
         </header>
         <OwnerMobileNav venueSwitcher={venuePicker} />
         <OwnerSectionTabs live={isLive} />
+        {isLive && data.guestCap ? (
+          <GuestCapNote plan={data.guestCap.plan} guests={data.guestCap.guests} limit={data.guestCap.limit} />
+        ) : null}
         {isLive && data.banner && data.banner.kind !== "none" ? (
           <BillingBanner kind={data.banner.kind} graceEndsAt={data.banner.graceEndsAt} />
         ) : null}

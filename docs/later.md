@@ -22,7 +22,7 @@ The public website describes these, so they must work before anyone can read it.
 - [ ] Comparison blog post: lawyer check, check the other companies' prices again, then mark it reviewed.
 - [ ] Each restaurant texts from its own number or sender name, not one shared number. Karma will move provider if needed (5 Dec).
 - [ ] Card payments switched on with the chosen gateway (PayFast or Paystack), then one real payment.
-- [ ] Free trial: either build it or take it off the pricing table, the pricing questions and the owner sign up ("Start your free month.").
+- [x] Free trial taken off everywhere; a small Free plan instead (18 Dec).
 - [ ] Email working (password reset first, then email offers). Waits on the name and a sending service.
 - [ ] Terms and privacy pages: replace the draft wording ("needs lawyer review") and get the consent wording checked.
 - [ ] The final name and a real web address instead of patron-production.patron-app.workers.dev.

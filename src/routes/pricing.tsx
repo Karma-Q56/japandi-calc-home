@@ -9,6 +9,7 @@ import {
   compareRows,
   designChoices,
   designNote,
+  freePlan,
   messageRules,
   moreBranches,
   priceQuestions,
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/pricing")({
       {
         name: "description",
         content:
-          "Starter R399, Growth R749 and Done for you R2,999 a month, with R300 once for setup. 30 days free on Starter and Growth.",
+          "Free for your first 50 guests. Starter R399, Growth R749 and Done for you R2,999 a month, with R300 once for setup.",
       },
     ],
   }),
@@ -51,7 +52,7 @@ function Pricing() {
       <PageHero
         tone="mint"
         title="Pick how much help you want."
-        text="Try Starter or Growth free for 30 days. Then pay by the month, with no long contract. Your guests pay nothing."
+        text="Start free with your first 50 guests. Move up when you want your own card, phone alerts or SMS. No long contract, and your guests pay nothing."
         actions={
           <>
             <Cta href="#plans">See the plans</Cta>
@@ -65,6 +66,26 @@ function Pricing() {
       <section className="mk-section" id="plans">
         <div className="mk-wrap">
           <PriceCards headingLevel="h2" />
+          <article className="mk-free-plan" aria-labelledby="free-plan">
+            <div>
+              <h2 id="free-plan">
+                {freePlan.name}: R0. <span>{freePlan.promise}</span>
+              </h2>
+              <p>{freePlan.description}</p>
+              <ul className="mk-ticks">
+                {freePlan.features.map((item) => (
+                  <li key={item}>
+                    <Check aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <p className="mk-small">{freePlan.note}</p>
+            </div>
+            <Cta href="/signup?as=owner&plan=Free" tone="line">
+              {freePlan.cta}
+            </Cta>
+          </article>
         </div>
       </section>
 
@@ -76,6 +97,7 @@ function Pricing() {
               <thead>
                 <tr>
                   <th scope="col">What you get</th>
+                  <th scope="col">{freePlan.name}</th>
                   {plans.map((plan) => (
                     <th scope="col" key={plan.name}>
                       {plan.name}

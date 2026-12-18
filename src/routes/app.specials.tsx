@@ -6,6 +6,10 @@ import { requireRole } from "@/data/session";
 import type { Campaign, Offer } from "@/data/types";
 import { useDemoState } from "@/data/useDemoState";
 import { Badge, DataTable, EmptyState, PageHeader, StatCard, StatGrid } from "@/components/patron/dash";
+import { PlanLockNote } from "@/components/patron/PlanLockNote";
+import type { PlanRules } from "@/config/plan-rules";
+
+const hasSpecials = (rules: PlanRules) => rules.specials;
 import { campaignBadge } from "@/components/patron/campaign-badge";
 import { Tabs } from "@/components/patron/kit";
 import { getDataModeFn } from "@/server/live";
@@ -85,6 +89,7 @@ function LiveSpecialsPage({
         title="Specials"
         intro="A special is a deal a guest can use at the till. Public and members-only specials have one code. Targeted ones give each guest their own code."
       />
+      <PlanLockNote has={hasSpecials} text="Specials come with Starter and up." />
       <Tabs
         label="Campaign sections"
         value={tab}

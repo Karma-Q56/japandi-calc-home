@@ -2,6 +2,7 @@
 // Pure functions: the numbers come from operator_restaurant_health (db/migrations/0050).
 
 import { formatRandFromCents } from "@/lib/live-ops-restaurants";
+import { planRules } from "@/config/plan-rules";
 import type { PlatformOverview } from "@/server/live-ops-console";
 
 const DAY = 86_400_000;
@@ -49,7 +50,7 @@ export function healthFlags(input: RestaurantHealthInput, now = Date.now()): Hea
   const flags: HealthFlag[] = [];
   if (input.status === "closed") return flags;
   const age = now - Date.parse(input.createdAt);
-  const growth = input.plan !== "starter";
+  const growth = planRules(input.plan).growthTools;
 
   if (input.status === "draft") {
     if (age > 7 * DAY) {
