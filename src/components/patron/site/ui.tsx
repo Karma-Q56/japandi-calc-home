@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import { Check } from "lucide-react";
 import { planLink, plans, rand } from "@/lib/patron";
+import { freePlan } from "@/data/pricing";
 import { BowlArt, BurgerArt, CakeArt, CoffeeArt, CroissantArt, GiftArt } from "./art";
 
 export function SectionHead({ title, text }: { title: ReactNode; text?: ReactNode }) {
@@ -74,7 +75,7 @@ export function PageHero({
   );
 }
 
-/** The kinds of places on reTable, each opening Find with that kind picked. */
+/** The kinds of places on reTable. Not links while the Find page is hidden (18 December 2026). */
 const cravings = [
   { type: "cafe", label: "Coffee", Picture: CoffeeArt },
   { type: "bakery", label: "Fresh baking", Picture: CroissantArt },
@@ -87,12 +88,12 @@ export function Cravings() {
     <ul className="w-cravings">
       {cravings.map(({ type, label, Picture }) => (
         <li key={type}>
-          <a href={`/find?type=${type}`}>
+          <span className="w-craving-tile">
             <span className="w-plate">
               <Picture />
             </span>
             <span className="w-craving-name">{label}</span>
-          </a>
+          </span>
         </li>
       ))}
     </ul>
@@ -296,18 +297,29 @@ export function FaqList({ items }: { items: ReadonlyArray<readonly [string, stri
   );
 }
 
-/** The three plans. `short` shows only the main lines, for pages that are not about price. */
-export function PriceCards({
-  headingLevel = "h3",
-  short = false,
-}: {
-  headingLevel?: "h2" | "h3";
-  short?: boolean;
-}) {
+/**
+ * The four plans, Free first. Every card shows only its main lines; the compare table on the
+ * pricing page has the rest.
+ */
+export function PriceCards({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3"; short?: boolean }) {
   const Heading = headingLevel;
+  const cards = [
+    {
+      name: freePlan.name,
+      tag: undefined,
+      promise: freePlan.promise,
+      description: freePlan.description,
+      price: freePlan.price,
+      trial: freePlan.trial,
+      cta: freePlan.cta,
+      plus: "You get:",
+      highlights: freePlan.highlights,
+    },
+    ...plans,
+  ];
   return (
     <div className="mk-prices">
-      {plans.map((plan) => (
+      {cards.map((plan) => (
         <article className={`mk-price${plan.tag ? " is-pick" : ""}`} key={plan.name}>
           <div className="mk-price-head">
             <Heading>{plan.name}</Heading>
@@ -325,7 +337,7 @@ export function PriceCards({
           </a>
           <p className="mk-price-plus">{plan.plus ?? "You get:"}</p>
           <ul>
-            {(short ? plan.highlights : plan.features).map((feature) => (
+            {plan.highlights.map((feature) => (
               <li key={feature}>
                 <Check aria-hidden="true" />
                 {feature}

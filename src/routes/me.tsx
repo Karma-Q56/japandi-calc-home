@@ -138,10 +138,7 @@ function LiveMyCardsPage({ data }: { data: LiveCardsData | null }) {
       ) : (
         <section className="gx-panel">
           <h2>No cards yet.</h2>
-          <p>Join a restaurant by scanning its QR code or opening its page.</p>
-          <a className="builder-primary" href="/for-diners#find-a-restaurant">
-            Find a restaurant
-          </a>
+          <p>Join a restaurant by scanning the reTable QR code at its counter.</p>
         </section>
       )}
       <GuestAccount mode="live" />
@@ -257,17 +254,9 @@ function DemoMyCards() {
       ) : (
         <section className="gx-panel">
           <h2>No cards yet.</h2>
-          <p>Join a restaurant by scanning its QR code or opening its page.</p>
-          <a className="builder-primary" href="/for-diners#find-a-restaurant">
-            Find a restaurant
-          </a>
+          <p>Join a restaurant by scanning the reTable QR code at its counter.</p>
         </section>
       )}
-      <p style={{ marginTop: 16 }}>
-        <Link className="builder-secondary" to="/find">
-          Scan a QR to join a place
-        </Link>
-      </p>
       <section className="gx-panel">
         <div className="guest-section-heading">
           <h2>Demo data</h2>

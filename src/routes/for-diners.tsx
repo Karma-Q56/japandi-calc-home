@@ -91,9 +91,9 @@ function ForDiners() {
         text="Keep all your stamp cards on your phone. No app. No paper cards to lose."
         actions={
           <>
-            <Cta href="/find">Find a place</Cta>
-            <Cta href="#how-it-works" tone="line">
-              How it works
+            <Cta href="#how-it-works">How it works</Cta>
+            <Cta href="/suggest" tone="line">
+              Ask for a place
             </Cta>
           </>
         }
@@ -116,6 +116,8 @@ function ForDiners() {
 
       <TryIt />
 
+      {/* Places near you waits until the Find page comes back. The demo still shows example places. */}
+      {!live && (
       <section className="mk-section" id="find-a-restaurant">
         <div className="mk-wrap">
           <SectionHead
@@ -128,13 +130,11 @@ function ForDiners() {
           />
           {!live && <VenueGrid />}
           <div className="mk-actions">
-            <Cta href="/find">Search all places</Cta>
-            <Cta href="/suggest" tone="line">
-              Ask for a place
-            </Cta>
+            <Cta href="/suggest">Ask for a place</Cta>
           </div>
         </div>
       </section>
+      )}
 
       <section className="mk-section">
         <div className="mk-wrap mk-faq-grid">
@@ -145,8 +145,8 @@ function ForDiners() {
 
       <Closing
         title="Go get stamped."
-        text="Find a place near you and start your card."
-        actions={<Cta href="/find">Find a place</Cta>}
+        text="Scan the reTable QR code at the counter and your card starts."
+        actions={<Cta href="/suggest">Ask for a place</Cta>}
       />
     </MarketingShell>
   );

@@ -29,7 +29,7 @@ export const sitePlans: readonly SitePlan[] = [
   {
     name: "Starter",
     price: 399,
-    trial: "R300 setup once, with your card designed by us",
+    trial: "Plus R300 setup once",
     promise: "You run it.",
     description: "Your own card, and a way to reach your guests.",
     plus: "Everything in Free, plus:",
@@ -44,9 +44,10 @@ export const sitePlans: readonly SitePlan[] = [
       "1 branch",
     ],
     highlights: [
-      "Your own custom card design",
+      "Your own card design and logo",
       "No limit on guests",
       "Offers by phone alert and email",
+      "Specials on your page",
       "2 till phones, 1 branch",
     ],
     cta: "Choose Starter",
@@ -55,7 +56,7 @@ export const sitePlans: readonly SitePlan[] = [
     name: "Growth",
     price: 749,
     tag: "Best value",
-    trial: "R300 setup once, with your card designed by us",
+    trial: "Plus R300 setup once",
     promise: "It works while you cook.",
     description: "Texts reach everyone, and messages send themselves.",
     plus: "Everything in Starter, plus:",
@@ -74,9 +75,10 @@ export const sitePlans: readonly SitePlan[] = [
       "Up to 3 branches",
     ],
     highlights: [
-      "Offers by SMS, with 200 free every month",
+      "Offers by SMS, 200 free a month",
       "Messages that send themselves",
-      "Spin wheel, challenges and bring a friend",
+      "Spin wheel, challenges, bring a friend",
+      "See which offers brought guests back",
       "5 till phones, up to 3 branches",
     ],
     cta: "Choose Growth",
@@ -87,7 +89,7 @@ export const sitePlans: readonly SitePlan[] = [
     promise: "We run it for you.",
     description: "You look after the food.",
     plus: "Everything in Growth, plus:",
-    trial: "R300 setup once. Paid by invoice",
+    trial: "Plus R300 setup once",
     features: [
       "We write and send up to 4 offers a month. Nothing goes out until you say yes",
       "600 free SMS every month (instead of 200)",
@@ -103,8 +105,9 @@ export const sitePlans: readonly SitePlan[] = [
     ],
     highlights: [
       "We write and send up to 4 offers a month",
-      "600 free SMS every month",
+      "600 free SMS a month",
       "A monthly report and a 30 minute talk",
+      "Your own SMS number if you want one",
       "10 till phones, up to 5 branches",
     ],
     cta: "Talk to us",
@@ -128,41 +131,76 @@ export const freePlan = {
     "Send offers by email",
     "1 till phone, 1 branch",
   ],
+  highlights: [
+    "The standard reTable card",
+    "Up to 50 guests",
+    "Page with your menu",
+    "Offers by email",
+    "1 till phone, 1 branch",
+  ],
+  trial: "No setup fee",
   note: "No bank card and no setup fee. Guests over 50 can still join, and you move up when you are ready.",
   cta: "Start free",
 } as const;
 
 /** true is yes, false is no, text is shown as it is. Order: Free, Starter, Growth, Done for you. */
 export type CompareCell = boolean | string;
+export type CompareRow = readonly [string, CompareCell, CompareCell, CompareCell, CompareCell];
 
-export const compareRows: ReadonlyArray<readonly [string, CompareCell, CompareCell, CompareCell, CompareCell]> =
-  [
-    ["Price a month", "R0", "R399", "R749", "R2,999"],
-    ["Setup", "None", "R300 once", "R300 once", "R300 once"],
-    ["Guests", "Up to 50", "No limit", "No limit", "No limit"],
-    ["Card design", "Standard reTable card", "Your own design", "Your own design", "New design every 3 months"],
-    ["QR sign up, page and menu", true, true, true, true],
-    ["Specials", false, true, true, true],
-    ["Staff with their own PIN", "No limit", "No limit", "No limit", "No limit"],
-    ["Till phones paired at once", "1", "2", "5", "10"],
-    ["Guest list and visit history", true, true, true, true],
-    ["Offers by email", "Free", "Free", "Free", "Free"],
-    ["Offers by phone alert", false, "Free", "Free", "Free"],
-    ["Offers by SMS", false, false, "R0.45 each", "R0.45 each"],
-    ["Free SMS a month", false, false, "200", "600"],
-    ["Your own SMS number", false, false, false, "At cost"],
-    ["Send to everyone or guests you miss", true, true, true, true],
-    ["Send to other groups and lists", false, false, true, true],
-    ["Automatic messages", false, false, "Up to 3", "Up to 10, set up by us"],
-    ["See which offers brought guests back", false, false, true, "Yes, and we explain it"],
-    ["Wheel, challenges and bring a friend", false, false, true, true],
-    ["Bonus stamps and guest levels", false, false, true, true],
-    ["See what guests order", false, false, true, true],
-    ["We write and send your offers", false, false, false, "Up to 4 a month"],
-    ["We update your menu", false, false, false, true],
-    ["Branches", "1", "1", "Up to 3", "Up to 5"],
-    ["Card says Powered by reTable", true, false, false, false],
-  ];
+/** The compare table, in groups so it is easy to scan. */
+export const compareGroups: ReadonlyArray<{ title: string; rows: readonly CompareRow[] }> = [
+  {
+    title: "The basics",
+    rows: [
+      ["Price a month", "R0", "R399", "R749", "R2,999"],
+      ["Setup", "None", "R300 once", "R300 once", "R300 once"],
+      ["Guests", "Up to 50", "No limit", "No limit", "No limit"],
+      ["Branches", "1", "1", "Up to 3", "Up to 5"],
+    ],
+  },
+  {
+    title: "Your card and the till",
+    rows: [
+      ["Card design", "Standard reTable card", "Your own design and logo", "Your own design and logo", "New design every 3 months"],
+      ["Page with your menu", true, true, true, true],
+      ["Specials", false, true, true, true],
+      ["Staff with their own PIN", "No limit", "No limit", "No limit", "No limit"],
+      ["Till phones paired at once", "1", "2", "5", "10"],
+      ["Card says Powered by reTable", true, false, false, false],
+    ],
+  },
+  {
+    title: "Offers to your guests",
+    rows: [
+      ["Email", "Free", "Free", "Free", "Free"],
+      ["Phone alerts", false, "Free", "Free", "Free"],
+      ["SMS", false, false, "R0.45 each, 200 free a month", "R0.45 each, 600 free a month"],
+      ["Your own SMS number", false, false, false, "At cost"],
+      ["Who you can send to", "Everyone, or guests you miss", "Everyone, or guests you miss", "Any group or list", "Any group or list"],
+      ["Automatic messages", false, false, "Up to 3", "Up to 10, set up by us"],
+    ],
+  },
+  {
+    title: "Tools that bring guests back",
+    rows: [
+      ["Which offers brought guests back", false, false, true, "Yes, and we explain it"],
+      ["Spin wheel, challenges, bring a friend", false, false, true, true],
+      ["Bonus stamps and guest levels", false, false, true, true],
+      ["What guests order", false, false, true, true],
+    ],
+  },
+  {
+    title: "Help from us",
+    rows: [
+      ["We write and send your offers", false, false, false, "Up to 4 a month"],
+      ["We update your menu", false, false, false, true],
+      ["A monthly report and a talk", false, false, false, true],
+    ],
+  },
+];
+
+/** Every compare row in one list. */
+export const compareRows: readonly CompareRow[] = compareGroups.flatMap((group) => group.rows);
 
 export const moreBranches = "Need more than 5 branches? Talk to us.";
 

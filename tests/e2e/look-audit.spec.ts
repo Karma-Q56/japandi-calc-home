@@ -79,7 +79,6 @@ async function findGuest(page: Page) {
 }
 
 const publicScreens: Screen[] = [
-  "/find",
   "/login",
   "/signup",
   "/forgot-password",

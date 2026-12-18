@@ -216,7 +216,7 @@ export function PublicTemplate({
     return (
       <main className="pt pt--minimal" data-template="minimal">
         <div className="pt-min-wrap">
-          <BackLink to="/find" label="Find a restaurant" className="pt-back" />
+          <BackLink to="/" label="Back to reTable" className="pt-back" />
           <Masthead restaurant={restaurant} open={open} />
           <section className="pt-min-hero">
             <span className="pt-kicker">{restaurant.suburb} · Johannesburg</span>
@@ -268,7 +268,7 @@ export function PublicTemplate({
   if (template === "menu-first") {
     return (
       <main className="pt pt--menu-first" data-template="menu-first">
-        <BackLink to="/find" label="Find a restaurant" className="pt-back" />
+        <BackLink to="/" label="Back to reTable" className="pt-back" />
         <Masthead restaurant={restaurant} open={open} />
         <section className="pt-mf-head">
           <div>
@@ -298,7 +298,7 @@ export function PublicTemplate({
   if (template === "hero") {
     return (
       <main className="pt pt--hero" data-template="hero">
-        <BackLink to="/find" label="Find a restaurant" className="pt-back" />
+        <BackLink to="/" label="Back to reTable" className="pt-back" />
         <Masthead restaurant={restaurant} open={open} />
         <section
           className={`pt-hero-photo${restaurant.theme.coverPhoto ? " has-uploaded-photo" : ""}`}
@@ -353,7 +353,7 @@ export function PublicTemplate({
   // Classic is the default: a restaurant that customises nothing still looks finished.
   return (
     <main className="pt pt--classic" data-template="classic">
-      <BackLink to="/find" label="Find a restaurant" className="pt-back" />
+      <BackLink to="/" label="Back to reTable" className="pt-back" />
       <Masthead restaurant={restaurant} open={open} />
       <div className="pt-wrap">
         <section className="pt-classic-hero">
