@@ -312,11 +312,6 @@ export const commercial = {
   smsPrice: 0.45,
   /** A new custom card design made by us after the first one. */
   newDesign: 250,
-  foundingSpots: 3,
-  discountMonths: 3,
-  foundingSetup: 150,
-  /** Founding monthly prices, same order as the plans. */
-  foundingMonthly: [299, 559, 2249],
 } as const;
 
 export const setupIncludes = [

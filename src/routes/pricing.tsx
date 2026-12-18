@@ -189,28 +189,6 @@ function Pricing() {
         </div>
       </section>
 
-      <section className="mk-section mk-band" id="founding">
-        <div className="mk-wrap">
-          <SectionHead
-            title={`Our first ${commercial.foundingSpots} restaurants.`}
-            text={`Setup for ${rand(commercial.foundingSetup)}. Then these prices for your first ${commercial.discountMonths} months.`}
-          />
-          <dl className="mk-founding">
-            {plans.map((plan, index) => (
-              <div key={plan.name}>
-                <dt>{plan.name}</dt>
-                <dd>
-                  <strong>{rand(commercial.foundingMonthly[index]!)}</strong> a month
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mk-actions">
-            <Cta href="/contact">Ask for a place</Cta>
-          </div>
-        </div>
-      </section>
-
       <section className="mk-section" id="questions">
         <div className="mk-wrap mk-faq-grid">
           <SectionHead title="About paying." />

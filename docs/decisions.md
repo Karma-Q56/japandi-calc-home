@@ -890,6 +890,11 @@ Which offers brought guests back (Insights, Offers tab, and each campaign's resu
 - The Find a restaurant page is hidden: /find sends visitors to the home page, and nothing links to it. The page stays in the code for later. Links that pointed to it now go to How it works, Ask for a place or the home page. The food tiles on the home page are no longer links.
 - Plan cards: Free is the first of four cards, and every card shows only its main lines. The compare table has everything, in groups, with equal plan columns. On a computer the plan names stay at the top while you scroll the table; on a phone the table scrolls sideways with the row names fixed on the left and the plan names repeated under each group.
 
+## No founding offer (18 December 2026)
+
+- Karma asked for the "our first 3 restaurants" founding offer to go. It is gone from the pricing page, the business page, the FAQ and the case studies page, and the founding prices are gone from the pricing data. Every restaurant pays the normal prices.
+- The last free trial lines (FAQ and the help bubble) now describe the Free plan instead.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.

@@ -112,32 +112,17 @@ function ForBusiness() {
           <PriceCards short />
           <div className="mk-notes">
             <p>
-              Setup is {rand(commercial.setup)} once. It includes your page, a custom card design,
-              your QR code and showing your team the till.
+              Free has no setup fee. On the paid plans, setup is {rand(commercial.setup)} once. It
+              includes your page, a custom card design, your QR code and showing your team the till.
             </p>
             <p>
-              Phone alerts and email are free. An SMS is R{commercial.smsPrice.toFixed(2)}, and the
-              two higher plans include free ones.
+              Email and phone alerts are free. SMS come with Growth and Done for you, at R
+              {commercial.smsPrice.toFixed(2)} each, with free ones every month.
             </p>
           </div>
           <div className="mk-actions">
             <Cta href="/pricing" tone="line">
               See everything in each plan
-            </Cta>
-          </div>
-        </div>
-      </section>
-
-      <section className="mk-section" id="founding">
-        <div className="mk-wrap">
-          <SectionHead
-            title={`We want our first ${commercial.foundingSpots} restaurants.`}
-            text={`Setup for ${rand(commercial.foundingSetup)}, then a lower monthly price for your first ${commercial.discountMonths} months. You tell us honestly what works. We only share your story if you are happy.`}
-          />
-          <div className="mk-actions">
-            <Cta href="#visit">Join the first {commercial.foundingSpots}</Cta>
-            <Cta href="/case-studies" tone="line">
-              What we will measure
             </Cta>
           </div>
         </div>
