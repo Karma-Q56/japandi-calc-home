@@ -210,7 +210,8 @@ describe.skipIf(!dbTestsEnabled)("spin wheel weekly limits (real database, as ap
 
     it("stops the wheel when only a try again slot is left, instead of giving guests nothing", async () => {
       const r = await setup({
-        prizes: [prize("Free coffee", 1, "free_item", { weeklyCap: 1 }), prize("Try again", 9, "nothing")],
+        // The coffee is likely, so the test never depends on luck (it used to fail about 1 run in 25).
+        prizes: [prize("Free coffee", 9, "free_item", { weeklyCap: 1 }), prize("Try again", 1, "nothing")],
       });
       const g = await addGuest(r.id, 30);
       // Keep spinning until the coffee is won (it is the only way to use the limit up).
