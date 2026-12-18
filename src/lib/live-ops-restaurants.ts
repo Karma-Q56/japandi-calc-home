@@ -32,6 +32,8 @@ export function statusLabel(status: string): string {
  */
 export function planLabel(plan: string): string {
   switch (plan) {
+    case "free":
+      return "Free";
     case "starter":
       return "Starter";
     case "managed":

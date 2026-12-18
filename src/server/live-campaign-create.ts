@@ -1,5 +1,6 @@
 import type { MessageTopic } from "@/config/message-topics";
-import { STARTER_AUDIENCES, growthOnly, restaurantOnStarter } from "./live-plan";
+import { STARTER_AUDIENCES, growthOnly, restaurantRules } from "./live-plan";
+import { lockedMessage } from "@/config/plan-rules";
 import { sql } from "drizzle-orm";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
@@ -143,7 +144,15 @@ export async function createLiveCampaign(
   if (!LIVE_CHANNELS.includes(channel)) return { ok: false, message: REFUSALS["invalid_channel"]! };
   const audience = input.audience as { type: AudienceType };
   if (!audience || typeof audience.type !== "string") return { ok: false, message: "Pick a valid audience." };
-  if (!STARTER_AUDIENCES.includes(audience.type) && (await restaurantOnStarter(viewer.restaurantId))) {
+  // What the plan allows: texts from Growth up, phone alerts from Starter up, every group from Growth up.
+  const { rules } = await restaurantRules(viewer.restaurantId);
+  if (channel !== "push" && !rules.sms) {
+    return { ok: false, message: lockedMessage("Offers by text", (plan) => plan.sms) };
+  }
+  if (channel !== "sms" && !rules.push) {
+    return { ok: false, message: lockedMessage("Offers as phone alerts", (plan) => plan.push) };
+  }
+  if (!STARTER_AUDIENCES.includes(audience.type) && !rules.growthTools) {
     return { ok: false, message: growthOnly("Offers to new guests, guests close to a reward, birthday months and your own lists") };
   }
 

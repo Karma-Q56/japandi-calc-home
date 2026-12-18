@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
+import { restaurantRules } from "./live-plan";
+import { lockedMessage } from "@/config/plan-rules";
 import { adminErrorMessage, ADMIN_REFUSAL_CODES } from "@/lib/live-admin";
 import {
   DEFAULT_THEME,
@@ -134,6 +136,9 @@ export async function saveOwnerDesign(viewer: Viewer | null, theme: Theme): Prom
   const clean = themeForSave(theme);
   const problem = validateDesign(clean);
   if (problem) return { ok: false, message: problem };
+  if (!(await restaurantRules(viewer.restaurantId)).rules.customCard) {
+    return { ok: false, message: lockedMessage("Your own card design and logo", (plan) => plan.customCard) };
+  }
   try {
     await withContext(
       { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },

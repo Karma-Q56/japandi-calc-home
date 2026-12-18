@@ -9,6 +9,7 @@ import {
   generatePairingCode,
   generatePin,
   isPairingCodeUsable,
+  loadTillState,
   lookupGuest,
   pairTill,
   pairingCodeHash,
@@ -18,6 +19,7 @@ import {
   resetStaffPin,
   signInTill,
   signTillValue,
+  tillLabel,
 } from "./live-till";
 import { SIGNED_OUT_MESSAGE } from "@/lib/till-messages";
 import { pinHmacHex } from "./repos/pg";
@@ -155,6 +157,16 @@ vi.mock("./db", () => ({
         }
         if (text.includes("select id, pin_hmac from staff_member")) {
           return { rows: db.staff.map((row) => ({ id: row.id, pin_hmac: row.pin_hmac })) };
+        }
+        // pair_till (db/migrations/0052) checks, uses the code and records the phone in one step.
+        if (text.includes("pair_till(")) {
+          const row = db.pairs.find((pair) => text.includes(pair.code_hash));
+          if (!row || row.used_at !== null || Date.parse(row.expires_at) <= Date.now()) return { rows: [] };
+          row.used_at = new Date().toISOString();
+          return { rows: [{ restaurant_id: db.restaurantId, location_id: null, device_id: "22222222-2222-4222-8222-222222222222" }] };
+        }
+        if (text.includes("update till_device set last_seen_at")) {
+          return { rows: [] };
         }
         if (text.includes("insert into one_time_code")) {
           const row: MockPair = {
@@ -310,6 +322,19 @@ describe("team", () => {
 });
 
 describe("till pairing", () => {
+  it("treats a phone paired before till phones were counted as not paired", async () => {
+    cookies[TILL_DEVICE_COOKIE] = signTillValue("test-pepper-till", "device", JSON.stringify({ r: db.restaurantId }));
+    const state = await loadTillState();
+    expect(state.paired).toBe(false);
+  });
+
+  it("names a phone by its type so the owner can tell them apart", () => {
+    expect(tillLabel("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)")).toBe("iPhone");
+    expect(tillLabel("Mozilla/5.0 (Linux; Android 14; SM-A145F) Mobile Safari")).toBe("Android phone");
+    expect(tillLabel("Mozilla/5.0 (Windows NT 10.0; Win64; x64)")).toBe("Computer");
+    expect(tillLabel("")).toBe("Till phone");
+  });
+
   it("pairs once, and the same code cannot be used again", async () => {
     const created = await createPairingCode(owner);
     expect(created.ok).toBe(true);
@@ -458,7 +483,7 @@ describe("a deactivated staff member loses the till at once", () => {
     cookies[TILL_DEVICE_COOKIE] = signTillValue(
       pepper,
       "device",
-      JSON.stringify({ r: db.restaurantId }),
+      JSON.stringify({ r: db.restaurantId, d: "22222222-2222-4222-8222-222222222222" }),
     );
     cookies[TILL_STAFF_COOKIE] = signTillValue(
       pepper,

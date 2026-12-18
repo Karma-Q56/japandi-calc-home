@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { sitePlans } from "@/data/pricing";
+import { freePlan, sitePlans } from "@/data/pricing";
 import { useState } from "react";
 import { demoRepo } from "@/data/repo";
 import { requireRole } from "@/data/session";
@@ -109,7 +109,7 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
       <section className="builder-panel">
         <h2>What your plan includes</h2>
         <ul>
-          {(sitePlans.find((plan) => plan.name === billing.planName)?.highlights ?? [
+          {(billing.planName === "Free" ? [...freePlan.features] : sitePlans.find((plan) => plan.name === billing.planName)?.highlights ?? [
             `Up to ${planLimit} location${planLimit === 1 ? "" : "s"}`,
           ]).map((line) => (
             <li key={line}>{line}</li>
@@ -121,10 +121,17 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
             Free SMS you do not use carry over.
           </p>
         )}
+        {billing.planName === "Free" && (
+          <p>
+            Starter adds your own card design, no limit on guests, specials, phone alert offers and 2 till phones.
+            Growth adds SMS, automatic messages, the spin wheel, challenges and bring a friend. See all plans on the{" "}
+            <a href="/pricing">pricing page</a>.
+          </p>
+        )}
         {billing.planName === "Starter" && (
           <p>
-            Automatic messages, the spin wheel, challenges, bring a friend, bonus stamps and levels come with Growth. See
-            all plans on the <a href="/pricing">pricing page</a>.
+            SMS offers, automatic messages, the spin wheel, challenges, bring a friend, bonus stamps and levels come with
+            Growth. See all plans on the <a href="/pricing">pricing page</a>.
           </p>
         )}
         <p>{FAILED_PAYMENT_RULES}</p>

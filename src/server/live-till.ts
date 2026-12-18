@@ -109,10 +109,11 @@ export const REWARD_EXPIRED_MESSAGE = "That reward has run out. Tell the guest i
 
 /** True SQL fragment: this staff member still exists and is active in this restaurant. */
 function staffIsActive(restaurantId: string, staffId: string): SQL {
-  return sql`exists (
+  // The staff member is still active and the owner has not removed this till phone.
+  return sql`(exists (
     select 1 from staff_member s
     where s.id = ${staffId} and s.restaurant_id = ${restaurantId} and s.active = true
-  )`;
+  ) and ${deviceIsPaired(restaurantId)})`;
 }
 
 type DbResult<T> = { rows: T[] };
@@ -223,18 +224,36 @@ function requestCookies(): Record<string, string> {
   }
 }
 
-function deviceCookieFields(pepper: string): { r: string; l: string | null } | null {
+function deviceCookieFields(pepper: string): { r: string; l: string | null; d: string } | null {
   const raw = requestCookies()[TILL_DEVICE_COOKIE];
   if (!raw) return null;
   const payload = readTillValue(pepper, "device", raw);
   if (!payload) return null;
   try {
-    const parsed = JSON.parse(payload) as { r?: unknown; l?: unknown };
+    const parsed = JSON.parse(payload) as { r?: unknown; l?: unknown; d?: unknown };
     if (typeof parsed.r !== "string" || parsed.r.length === 0) return null;
-    return { r: parsed.r, l: typeof parsed.l === "string" && parsed.l ? parsed.l : null };
+    // Every paired phone has a till_device row (db/migrations/0052). A cookie from before that
+    // has no device id, so the phone is asked to pair again and counts towards the plan's limit.
+    if (typeof parsed.d !== "string" || parsed.d.length === 0) return null;
+    return { r: parsed.r, l: typeof parsed.l === "string" && parsed.l ? parsed.l : null, d: parsed.d };
   } catch {
     return null;
   }
+}
+
+/** The till_device row behind this phone's cookie. */
+function deviceId(pepper: string): string | null {
+  return deviceCookieFields(pepper)?.d ?? null;
+}
+
+/** True while the owner has not removed this phone. Used by every till action. */
+export function deviceIsPaired(restaurantId: string): SQL {
+  const pepper = process.env["PIN_PEPPER"];
+  const id = pepper ? deviceId(pepper) : null;
+  return sql`exists (
+    select 1 from till_device d
+    where d.id::text = ${id ?? ""} and d.restaurant_id = ${restaurantId} and d.removed_at is null
+  )`;
 }
 
 function deviceRestaurantId(pepper: string): string | null {
@@ -282,11 +301,11 @@ export function readTillSession(): TillSession | null {
   }
 }
 
-function setDeviceCookie(pepper: string, restaurantId: string, locationId: string | null) {
+function setDeviceCookie(pepper: string, restaurantId: string, locationId: string | null, device_id: string) {
   const device = signTillValue(
     pepper,
     "device",
-    JSON.stringify({ r: restaurantId, l: locationId }),
+    JSON.stringify({ r: restaurantId, l: locationId, d: device_id }),
   );
   setCookie(TILL_DEVICE_COOKIE, device, {
     httpOnly: true,
@@ -300,7 +319,7 @@ function setDeviceCookie(pepper: string, restaurantId: string, locationId: strin
 function setSessionCookies(pepper: string, restaurantId: string, staffId: string): number {
   const expiresAt = Date.now() + TILL_SESSION_HOURS * 60 * 60 * 1000;
   const locationId = deviceLocationId(pepper);
-  setDeviceCookie(pepper, restaurantId, locationId);
+  setDeviceCookie(pepper, restaurantId, locationId, deviceId(pepper) ?? "");
   const staff = signTillValue(
     pepper,
     "staff",
@@ -554,9 +573,80 @@ export async function createPairingCode(
   );
 }
 
+export type LiveTillDevice = {
+  id: string;
+  label: string;
+  branch: string | null;
+  pairedAt: string;
+  lastSeenAt: string | null;
+};
+
+/** The till phones paired now, and how many the plan allows. Owner only. */
+export async function listTillDevices(
+  viewer: Viewer,
+): Promise<{ ok: true; devices: LiveTillDevice[]; limit: number | null; plan: string } | { ok: false; message: string }> {
+  if (!isOwner(viewer)) return { ok: false, message: "Only the owner can see the till phones." };
+  return withContext(
+    { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
+    async (transaction) => {
+      const rows = await q<{ id: string; label: string; branch: string | null; paired_at: string; last_seen_at: string | null }>(
+        transaction,
+        sql`
+          select d.id, d.label, l.name as branch, d.paired_at, d.last_seen_at
+          from till_device d left join location l on l.id = d.location_id
+          where d.restaurant_id = ${viewer.restaurantId} and d.removed_at is null
+          order by d.paired_at
+        `,
+      );
+      const limits = await q<{ plan: string; cap: number | null }>(
+        transaction,
+        sql`
+          select r.plan::text as plan, p.max_till_devices as cap
+          from restaurant r left join plan_limit p on p.plan = r.plan
+          where r.id = ${viewer.restaurantId}
+        `,
+      );
+      return {
+        ok: true as const,
+        devices: rows.map((row) => ({
+          id: row.id,
+          label: row.label,
+          branch: row.branch,
+          pairedAt: new Date(row.paired_at).toISOString(),
+          lastSeenAt: row.last_seen_at ? new Date(row.last_seen_at).toISOString() : null,
+        })),
+        limit: limits[0]?.cap ?? null,
+        plan: limits[0]?.plan ?? "free",
+      };
+    },
+  );
+}
+
+/** Remove a paired till phone. It stops working on its next action. Owner only. */
+export async function removeTillDevice(viewer: Viewer, deviceId: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (!isOwner(viewer)) return { ok: false, message: "Only the owner can remove a till phone." };
+  return withContext(
+    { databaseUrl: databaseUrl(), restaurantId: viewer.restaurantId, isOperator: false },
+    async (transaction) => {
+      const rows = await q<{ id: string }>(
+        transaction,
+        sql`
+          update till_device set removed_at = now()
+          where id = ${deviceId}::uuid and restaurant_id = ${viewer.restaurantId} and removed_at is null
+          returning id
+        `,
+      );
+      if (!rows[0]) return { ok: false as const, message: "That till phone was already removed." };
+      await audit(transaction, "owner", viewer.userId, viewer.restaurantId!, "till_removed", "till_device", deviceId);
+      return { ok: true as const };
+    },
+  );
+}
+
 export async function pairTill(
   rawCode: string,
   ipHash: string | undefined,
+  userAgent = "",
 ): Promise<{ ok: true; restaurantId: string } | { ok: false; message: string }> {
   const code = normalizePairingCode(rawCode);
   if (code.length !== 8) return { ok: false, message: "That pairing code did not work." };
@@ -575,45 +665,25 @@ export async function pairTill(
     if (Number(hits[0]?.n ?? 0) >= PAIR_MAX_FAILS) {
       return { status: "limited" } as const;
     }
-    const rows = await q<{
-      id: string;
-      code_hash: string;
-      expires_at: string;
-      used_at: string | null;
-    }>(
-      transaction,
-      sql`
-        select id, code_hash, expires_at, used_at, location_id from one_time_code
-        where kind = 'till_pair' and code_hash = ${hash}
-        limit 1
-      `,
-    );
+    // pair_till (0052) checks the code, the plan's till phone limit, uses the code once and
+    // records the phone, all in one step. It refuses before using the code when the limit is reached.
+    const rows = await transaction
+      .execute(sql`select * from pair_till(${hash}, ${tillLabel(userAgent)})`)
+      .then((res) => (res as unknown as DbResult<{ restaurant_id: string; location_id: string | null; device_id: string }>).rows)
+      .catch((error: unknown) => {
+        if (tillRefusal(error) === "till_limit") return "limit" as const;
+        throw error;
+      });
+    if (rows === "limit") return { status: "limit" } as const;
     const row = rows[0];
-    // Constant time compare as well, so a wrong code cannot be timed.
-    if (!row || !pinMatches(row.code_hash, hash) || !isPairingCodeUsable(row, Date.now())) {
+    if (!row) {
       await q<unknown>(
         transaction,
         sql`insert into rate_limit_hit (bucket, key) values ('till-pair', ${key})`,
       );
       return { status: "bad" } as const;
     }
-    const consumed = await q<{ restaurant_id: string | null; location_id: string | null }>(
-      transaction,
-      sql`
-        update one_time_code set used_at = now()
-        where id = ${row.id} and used_at is null and expires_at > now()
-        returning restaurant_id, location_id
-      `,
-    );
-    const restaurantId = consumed[0]?.restaurant_id;
-    if (!restaurantId) {
-      await q<unknown>(
-        transaction,
-        sql`insert into rate_limit_hit (bucket, key) values ('till-pair', ${key})`,
-      );
-      return { status: "bad" } as const;
-    }
-    return { status: "ok", restaurantId, locationId: consumed[0]?.location_id ?? null } as const;
+    return { status: "ok", restaurantId: row.restaurant_id, locationId: row.location_id, deviceId: row.device_id } as const;
   });
   if (result.status === "limited") {
     return {
@@ -621,24 +691,40 @@ export async function pairTill(
       message: "Too many tries. Wait a few minutes and ask the owner for a new code.",
     };
   }
+  if (result.status === "limit") {
+    return {
+      ok: false,
+      message:
+        "This restaurant has paired all the till phones its plan allows. The owner can remove one on the Team page, or change plan on the Billing page.",
+    };
+  }
   if (result.status !== "ok") return { ok: false, message: "That pairing code did not work." };
-  await withContext(
-    { databaseUrl: databaseUrl(), restaurantId: result.restaurantId, isOperator: false },
-    async (transaction) => {
-      await audit(
-        transaction,
-        "system",
-        null,
-        result.restaurantId,
-        "till_paired",
-        "restaurant",
-        result.restaurantId,
-      );
-    },
-  );
-  setDeviceCookie(pepper, result.restaurantId, result.locationId);
+  setDeviceCookie(pepper, result.restaurantId, result.locationId, result.deviceId);
   deleteCookie(TILL_STAFF_COOKIE, { path: "/" });
   return { ok: true, restaurantId: result.restaurantId };
+}
+
+/** A short name for a paired phone, so the owner can tell them apart. */
+export function tillLabel(userAgent: string): string {
+  const agent = userAgent.toLowerCase();
+  if (agent.includes("ipad")) return "iPad";
+  if (agent.includes("iphone")) return "iPhone";
+  if (agent.includes("android")) return agent.includes("mobile") ? "Android phone" : "Android tablet";
+  if (agent.includes("macintosh") || agent.includes("windows") || agent.includes("linux") || agent.includes("cros")) {
+    return "Computer";
+  }
+  return "Till phone";
+}
+
+/** The database's own refusal code (for example till_limit) from a wrapped driver error. */
+function tillRefusal(error: unknown): string | null {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && current; depth++) {
+    const message = (current as { message?: unknown }).message;
+    if (typeof message === "string" && /^[a-z_]+$/.test(message)) return message;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return null;
 }
 
 export async function loadTillState(): Promise<TillState> {
@@ -666,11 +752,17 @@ export async function loadTillState(): Promise<TillState> {
         transaction,
         sql`
           select id, slug, name, stamps_required from restaurant
-          where id = ${restaurantId} limit 1
+          where id = ${restaurantId} and ${deviceIsPaired(restaurantId)} limit 1
         `,
       );
       const restaurant = restaurants[0];
+      // A phone the owner removed goes back to the pairing screen.
       if (!restaurant) return empty;
+      await q<unknown>(
+        transaction,
+        sql`update till_device set last_seen_at = now()
+            where id::text = ${deviceId(pepper) ?? ""} and restaurant_id = ${restaurantId}`,
+      );
       const branchRows = await q<{ name: string }>(
         transaction,
         sql`
@@ -748,6 +840,7 @@ export async function signInTill(
             ) as last_fail
           from staff_member s
           where s.id = ${staffId} and s.restaurant_id = ${restaurantId} and s.active = true
+            and ${deviceIsPaired(restaurantId)}
           limit 1
         `,
       );

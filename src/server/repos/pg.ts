@@ -1,3 +1,4 @@
+import { planRules } from "@/config/plan-rules";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { guestLevel } from "@/lib/guest-level";
 import { sql, type SQL } from "drizzle-orm";
@@ -435,8 +436,9 @@ export function createPgRepos(ctx: Ctx): PatronRepos {
             rewardValidDays: r.reward_valid_days,
           },
           customer: { id: m.cid, name: m.cname, qrToken: m.qr_token, hasBirthday: m.has_birthday },
-          // Levels come with Growth and Done for you.
-          level: r.plan !== "starter" && r.tiers ? guestLevel(Number(m.visits_90), r.tiers) : null,
+          // Levels come with Growth and Done for you. Free cards say "Powered by reTable".
+          level: planRules(r.plan).growthTools && r.tiers ? guestLevel(Number(m.visits_90), r.tiers) : null,
+          poweredBy: planRules(r.plan).poweredBy,
           membership: {
             id: m.id,
             stampsCurrent: m.stamps_current,

@@ -7,7 +7,7 @@ import type { PlatformOverview } from "@/server/live-ops-console";
 // reTable's console home page: how the whole platform is doing, and what needs a look today.
 // Every number comes from operator_platform_overview and operator_restaurant_health (0050).
 
-const PLANS = ["starter", "managed", "partner", "custom"] as const;
+const PLANS = ["free", "starter", "managed", "partner", "custom"] as const;
 
 export function LiveOpsOverview({ overview }: { overview: PlatformOverview }) {
   const todos = consoleTodos(overview);

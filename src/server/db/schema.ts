@@ -35,7 +35,7 @@ const uuidWithDefault = customType<{ data: string; driverData: string; notNull: 
 // ============================================================================
 
 export const restaurantStatus = pgEnum('restaurant_status', ['draft', 'active', 'paused', 'closed']);
-export const planTier = pgEnum('plan_tier', ['starter', 'managed', 'partner', 'custom']);
+export const planTier = pgEnum('plan_tier', ['free', 'starter', 'managed', 'partner', 'custom']);
 export const marketingStatus = pgEnum('marketing_status', ['not_opted_in', 'opted_in', 'opted_out']);
 export const consentPurpose = pgEnum('consent_purpose', ['loyalty', 'marketing_sms', 'marketing_push']);
 export const consentAction = pgEnum('consent_action', ['granted', 'withdrawn']);

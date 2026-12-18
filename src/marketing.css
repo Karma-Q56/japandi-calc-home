@@ -3218,3 +3218,36 @@
     transition: none !important;
   }
 }
+
+/* The Free plan: a quiet band under the paid plans (18 December 2026). */
+.mk-free-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-top: 28px;
+  padding: 24px 28px;
+  border: 2px dashed var(--c-ink);
+  border-radius: 24px;
+}
+.mk-free-plan > div {
+  flex: 1 1 420px;
+}
+.mk .mk-free-plan h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.mk-free-plan h2 span {
+  color: var(--c-soft);
+  font-weight: 600;
+}
+.mk-free-plan p {
+  margin: 8px 0 0;
+}
+.mk-free-plan .mk-ticks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 6px 20px;
+  margin: 14px 0 0;
+}

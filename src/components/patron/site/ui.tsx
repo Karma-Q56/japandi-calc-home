@@ -319,7 +319,7 @@ export function PriceCards({
           <div className="mk-price-amount">
             {rand(plan.price)} <small>a month</small>
           </div>
-          <p className="mk-price-trial">{plan.trial}</p>
+          {plan.trial ? <p className="mk-price-trial">{plan.trial}</p> : null}
           <a className="mk-price-go" href={planLink(plan.name)}>
             {plan.cta}
           </a>

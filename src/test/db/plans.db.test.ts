@@ -166,6 +166,7 @@ describe.skipIf(!dbTestsEnabled)("plans (real database)", () => {
       body: "Hi",
       audience: { type: "close_to_reward", remaining: 2 },
       code: "CLOSE1",
+      channel: "push",
       scheduledAt: new Date(Date.now() + 3_600_000).toISOString(),
       segments: 1,
     } as never);

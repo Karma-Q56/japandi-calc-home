@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import type { Viewer } from "./auth-viewer";
 import { withContext } from "./db";
+import { restaurantRules } from "./live-plan";
+import { lockedMessage } from "@/config/plan-rules";
 import { checkLogoFiles } from "@/lib/live-logo";
 
 export type LogoInfo = { version: number };
@@ -51,6 +53,9 @@ export async function saveLogo(
   printJpeg: Uint8Array,
 ): Promise<{ ok: true; version: number } | { ok: false; message: string }> {
   if (!canManage(viewer)) return { ok: false, message: "Only this restaurant can change its logo." };
+  if (!(await restaurantRules(viewer.restaurantId)).rules.customCard) {
+    return { ok: false, message: lockedMessage("Your own card design and logo", (plan) => plan.customCard) };
+  }
   const check = checkLogoFiles(png, printJpeg);
   if (!check.ok) return check;
   return withContext(

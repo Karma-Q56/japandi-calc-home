@@ -30,6 +30,7 @@ async function asOperator<T>(work: Parameters<typeof withContext<T>>[1]): Promis
 
 /** The monthly price of each database plan, from the website's plan cards. Custom has none. */
 export const PLAN_MONTHLY_CENTS: Record<string, number | null> = {
+  free: 0,
   starter: planBilling["Starter"]?.monthlyCents ?? null,
   managed: planBilling["Growth"]?.monthlyCents ?? null,
   partner: (sitePlans.find((plan) => plan.name === "Done for you")?.price ?? 0) * 100 || null,

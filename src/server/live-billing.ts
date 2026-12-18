@@ -64,7 +64,11 @@ export type LiveBilling = {
   campaignsPaused: boolean;
 };
 
-const planKey = (plan: string) => (plan === "managed" ? "Growth" : plan === "partner" ? "Done for you" : "Starter");
+const planKey = (plan: string) =>
+  plan === "free" ? "Free" : plan === "managed" ? "Growth" : plan === "partner" ? "Done for you" : "Starter";
+
+/** Free is never paid for, so it is not in planBilling (which matches the paid website plans). */
+const FREE_BILLING = { tier: "free", monthlyCents: 0, includedSmsCredit: 0, maxLocations: 1 } as const;
 
 /**
  * The banner every owner screen shows. It runs on every page load, so it reads only the two things
@@ -176,9 +180,9 @@ export async function getLiveBilling(viewer: Viewer): Promise<LiveBilling | null
         select due_date::text as due_date from invoice
         where restaurant_id = ${restaurantId} and status = 'open'
       `);
-      const planCode = restaurantRes.rows[0]?.plan ?? "starter";
+      const planCode = restaurantRes.rows[0]?.plan ?? "free";
       const name = planKey(planCode);
-      const limits = planBilling[name]!;
+      const limits = planBilling[name] ?? FREE_BILLING;
       return {
         subscription,
         campaignsPaused: isBillingPaused(

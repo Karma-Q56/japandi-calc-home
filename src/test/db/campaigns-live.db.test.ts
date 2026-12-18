@@ -74,7 +74,7 @@ describe.skipIf(!dbTestsEnabled)("campaigns live (real database)", () => {
 
   // A restaurant with a manager, a credit top up and one opted-in guest.
   async function setup(balanceCents: number) {
-    const { id: restaurantId } = await makeRestaurant(db.owner, fixtures, { status: "active" });
+    const { id: restaurantId } = await makeRestaurant(db.owner, fixtures, { status: "active", plan: "managed" });
     const userId = await makeAppUser(db.owner, fixtures, { role: "owner", restaurantId });
     const guest = await makeGuest(db.owner, fixtures);
     const membershipId = await makeMembership(db.owner, restaurantId, guest.id);

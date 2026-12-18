@@ -147,7 +147,7 @@ function HomePage() {
                 I own a place
               </Cta>
             </div>
-            <p className="w-hero-note">Owners: Starter and Growth are free for 30 days.</p>
+            <p className="w-hero-note">Owners: start free with your first 50 guests.</p>
           </div>
           <div className="w-stage">
             <img

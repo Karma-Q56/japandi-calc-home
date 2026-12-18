@@ -117,6 +117,8 @@ export interface CardView {
   customer: { id: string; name: string; qrToken: string; hasBirthday?: boolean };
   /** The guest's level, on plans that include levels (live only; db/migrations/0047). */
   level?: GuestLevel | null;
+  /** True on the Free plan: the card shows "Powered by reTable". */
+  poweredBy?: boolean;
   membership: {
     id: string;
     stampsCurrent: number;

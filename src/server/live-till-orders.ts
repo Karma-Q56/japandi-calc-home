@@ -4,7 +4,7 @@ import { getCookies } from "@tanstack/react-start/server";
 import { SIGNED_OUT_MESSAGE, UNLOCK_FIRST_MESSAGE } from "@/lib/till-messages";
 import { orderProblem, cleanLines, type TillOrderLine } from "@/lib/live-till-orders";
 import { withContext, type DatabaseTransaction } from "./db";
-import { readTillSession, TILL_DEVICE_COOKIE } from "./live-till";
+import { deviceIsPaired, readTillSession, TILL_DEVICE_COOKIE } from "./live-till";
 import { runOrderHooks } from "./live-after-visit";
 
 // Till orders (D13c): what a guest had, recorded right after a stamp.
@@ -78,6 +78,7 @@ export async function saveTillOrder(
         sql`
           select id from staff_member
           where id = ${session.staffId} and restaurant_id = ${session.restaurantId} and active = true
+            and ${deviceIsPaired(session.restaurantId)}
           limit 1
         `,
       );

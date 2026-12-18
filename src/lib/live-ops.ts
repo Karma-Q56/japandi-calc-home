@@ -1,7 +1,7 @@
 // Browser-safe helpers for the operator console (D18). No server imports here.
 
 export const RESTAURANT_STATUSES = ["draft", "active", "paused", "closed"] as const;
-export const PLAN_TIERS = ["starter", "managed", "partner", "custom"] as const;
+export const PLAN_TIERS = ["free", "starter", "managed", "partner", "custom"] as const;
 export const CREDIT_ENTRY_TYPES = ["topup", "adjustment"] as const;
 
 export type RestaurantStatus = (typeof RESTAURANT_STATUSES)[number];
@@ -17,9 +17,10 @@ export const STATUS_LABEL: Record<RestaurantStatus, string> = {
 };
 
 export const PLAN_LABEL: Record<PlanTier, string> = {
+  free: "Free",
   starter: "Starter",
-  managed: "Managed",
-  partner: "Partner",
+  managed: "Growth",
+  partner: "Done for you",
   custom: "Custom",
 };
 

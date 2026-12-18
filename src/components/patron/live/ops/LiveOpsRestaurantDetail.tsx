@@ -104,7 +104,7 @@ export function LiveOpsRestaurantDetail(props: { detail: Detail; children?: Reac
         />
         <FormField label="Plan">
           <select value={plan} onChange={(e) => setPlan(e.target.value)}>
-            {["starter", "managed", "partner", "custom"].map((item) => (
+            {["free", "starter", "managed", "partner", "custom"].map((item) => (
               <option key={item} value={item}>
                 {planLabel(item)}
               </option>
