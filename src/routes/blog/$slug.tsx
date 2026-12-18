@@ -101,8 +101,8 @@ function BlogPost() {
           <Section key={section.heading} section={section} />
         ))}
         <div className="page-cta-row">
-          <a className="builder-primary" href="/find">
-            Find a place on reTable
+          <a className="builder-primary" href="/for-diners">
+            How reTable works for guests
           </a>
           <a className="builder-secondary" href="/contact">
             Talk to us

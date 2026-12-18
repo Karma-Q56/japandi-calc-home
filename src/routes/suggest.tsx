@@ -73,8 +73,8 @@ function Suggest() {
             This page keeps the place, the suburb and an optional note. You gave no phone number or email, so
             reTable cannot message you about it.
           </p>
-          <a className="builder-secondary" href="/find">
-            Browse places already on reTable
+          <a className="builder-secondary" href="/">
+            Back to reTable
           </a>
         </main>
       </MarketingShell>

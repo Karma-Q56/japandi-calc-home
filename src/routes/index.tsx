@@ -142,7 +142,7 @@ function HomePage() {
               No app and no paper.
             </p>
             <div className="mk-actions">
-              <Cta href="/find">Find a place</Cta>
+              <Cta href="/for-diners">How it works</Cta>
               <Cta href="/for-business" tone="line">
                 I own a place
               </Cta>
@@ -222,10 +222,7 @@ function HomePage() {
             />
             <Points items={guestPoints} />
             <div className="mk-actions">
-              <Cta href="/find">Search places</Cta>
-              <Cta href="/for-diners" tone="line">
-                How it helps guests
-              </Cta>
+              <Cta href="/for-diners">How it helps guests</Cta>
             </div>
           </div>
         </div>
@@ -301,10 +298,10 @@ function HomePage() {
 
       <Closing
         title="Your next treat is close."
-        text="Find a place near you and start your card."
+        text="Look for the reTable QR code at your favourite place. Scan it and your card starts."
         actions={
           <>
-            <Cta href="/find">Find a place</Cta>
+            <Cta href="/for-diners">How it works</Cta>
             <Cta href="/contact" tone="line">
               Get it for my place
             </Cta>

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { ArrowRight, MapPin, Search, Stamp } from "lucide-react";
 import { MarketingShell } from "@/components/patron/MarketingShell";
@@ -22,7 +22,12 @@ import {
 const PLACE_TYPES = ["cafe", "bakery", "restaurant", "takeaway"] as const;
 type PlaceType = (typeof PLACE_TYPES)[number];
 
+// Hidden for now (18 December 2026): reTable works on restaurants' own setup before any guest
+// directory. The page stays in the code; every visit goes to the home page.
 export const Route = createFileRoute("/find")({
+  beforeLoad: () => {
+    throw redirect({ to: "/" });
+  },
   // The home page links here with a kind of place already picked, such as ?type=cafe.
   // Anything else in the address is set to nothing, so every place shows.
   validateSearch: (search: Record<string, unknown>): { type?: PlaceType | undefined } => ({

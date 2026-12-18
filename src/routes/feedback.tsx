@@ -72,8 +72,8 @@ function PublicFeedback() {
           <p className="demo-data-note">
             Demo mode: the note stays in this browser and nothing was sent.
           </p>
-          <a className="builder-secondary" href="/find">
-            Browse places on reTable
+          <a className="builder-secondary" href="/">
+            Back to reTable
           </a>
         </main>
       </MarketingShell>

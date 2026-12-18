@@ -82,7 +82,6 @@ test("each covered page has at most one primary action", async ({ page }) => {
     "/case-studies",
     "/how-it-works",
     "/faq",
-    "/find",
     "/r/daily-grind",
     "/contact",
     "/suggest",

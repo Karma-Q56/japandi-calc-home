@@ -138,7 +138,7 @@ function LivePublicPage({ page, slug }: { page: PublicPage; slug: string }) {
     <ThemeProvider theme={theme}>
     <main className="venue-page">
       <div className="venue-live-back">
-        <BackLink to="/find" label="Find a restaurant" />
+        <BackLink to="/" label="Back to reTable" />
       </div>
       <PageIdentity
         name={page.name}

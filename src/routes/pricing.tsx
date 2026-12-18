@@ -6,7 +6,7 @@ import { Planner } from "@/components/patron/Planner";
 import { Cta, FaqList, PageHero, PriceCards, SectionHead } from "@/components/patron/site/ui";
 import {
   channels,
-  compareRows,
+  compareGroups,
   designChoices,
   designNote,
   freePlan,
@@ -33,6 +33,7 @@ export const Route = createFileRoute("/pricing")({
 });
 
 const channelIcons = [Smartphone, Mail, MessageSquare] as const;
+const columns = [freePlan.name, ...plans.map((plan) => plan.name)];
 
 function Cell({ value }: { value: CompareCell }) {
   if (value === true) {
@@ -66,26 +67,9 @@ function Pricing() {
       <section className="mk-section" id="plans">
         <div className="mk-wrap">
           <PriceCards headingLevel="h2" />
-          <article className="mk-free-plan" aria-labelledby="free-plan">
-            <div>
-              <h2 id="free-plan">
-                {freePlan.name}: R0. <span>{freePlan.promise}</span>
-              </h2>
-              <p>{freePlan.description}</p>
-              <ul className="mk-ticks">
-                {freePlan.features.map((item) => (
-                  <li key={item}>
-                    <Check aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <p className="mk-small">{freePlan.note}</p>
-            </div>
-            <Cta href="/signup?as=owner&plan=Free" tone="line">
-              {freePlan.cta}
-            </Cta>
-          </article>
+          <p className="mk-small mk-prices-note">
+            {freePlan.note} Everything each plan includes is in the <a href="#compare">table below</a>.
+          </p>
         </div>
       </section>
 
@@ -93,30 +77,53 @@ function Pricing() {
         <div className="mk-wrap">
           <SectionHead title="Compare the plans." />
           <div className="mk-table-wrap" role="region" aria-label="Compare the plans" tabIndex={0}>
-            <table className="mk-table">
+            <table className="mk-table mk-compare">
+              <colgroup>
+                <col className="mk-compare-label" />
+                {columns.map((name) => (
+                  <col key={name} />
+                ))}
+              </colgroup>
               <thead>
                 <tr>
-                  <th scope="col">What you get</th>
-                  <th scope="col">{freePlan.name}</th>
-                  {plans.map((plan) => (
-                    <th scope="col" key={plan.name}>
-                      {plan.name}
+                  <th scope="col">
+                    <span className="sr-only">What you get</span>
+                  </th>
+                  {columns.map((name) => (
+                    <th scope="col" key={name} className={name === "Growth" ? "is-pick" : undefined}>
+                      {name}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
-                {compareRows.map(([label, ...values]) => (
-                  <tr key={label}>
-                    <th scope="row">{label}</th>
-                    {values.map((value, index) => (
-                      <td key={`${label}-${index}`}>
-                        <Cell value={value} />
+              {compareGroups.map((group) => (
+                <tbody key={group.title}>
+                  <tr className="mk-compare-group">
+                    <th scope="colgroup" colSpan={columns.length + 1}>
+                      <span>{group.title}</span>
+                    </th>
+                  </tr>
+                  {/* On a phone the plan names repeat under each group, so a column is never unnamed. */}
+                  <tr className="mk-compare-repeat" aria-hidden="true">
+                    <td />
+                    {columns.map((name) => (
+                      <td key={name} className={name === "Growth" ? "is-pick" : undefined}>
+                        {name}
                       </td>
                     ))}
                   </tr>
-                ))}
-              </tbody>
+                  {group.rows.map(([label, ...values]) => (
+                    <tr key={label}>
+                      <th scope="row">{label}</th>
+                      {values.map((value, index) => (
+                        <td key={`${label}-${index}`} className={columns[index] === "Growth" ? "is-pick" : undefined}>
+                          <Cell value={value} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
             </table>
           </div>
           <p className="mk-small">{moreBranches}</p>

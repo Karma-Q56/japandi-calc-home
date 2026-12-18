@@ -1,17 +1,18 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { PatronBrand } from "@/lib/patron-brand";
 import { APP_NAME } from "@/config/app";
 import { HelpBubble } from "@/components/patron/HelpBubble";
 import { BackLink } from "@/components/patron/BackLink";
 
-/** Business pages. How it works and Case studies are tabs on the business page, not nav items. */
-const businessLinks: Array<{ href: string; label: string }> = [
-  { href: "/for-business", label: "Overview" },
-  { href: "/how-it-works", label: "How it works" },
-  { href: "/case-studies", label: "Case studies" },
-  { href: "/faq", label: "FAQ" },
+/** Business pages: the "For businesses" menu, and the footer column. */
+const businessLinks: Array<{ href: string; label: string; note: string }> = [
+  { href: "/for-business", label: "Overview", note: "What reTable does for your place" },
+  { href: "/how-it-works", label: "How it works", note: "From the QR code to the free treat" },
+  { href: "/pricing", label: "Pricing", note: "Free, Starter, Growth and Done for you" },
+  { href: "/case-studies", label: "Case studies", note: "How places use it" },
+  { href: "/faq", label: "FAQ", note: "Answers before you sign up" },
 ];
 
 const businessPaths = ["/for-business", "/how-it-works", "/case-studies", "/faq", "/pricing"];
@@ -22,45 +23,78 @@ function useCurrentPath() {
   });
 }
 
-const mainLinks: Array<{ href: string; label: string }> = [
-  { href: "/for-diners", label: "For diners" },
-  { href: "/for-business", label: "For businesses" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/find", label: "Find a restaurant" },
-  { href: "/login", label: "Log in" },
-];
+const dinerLink = { href: "/for-diners", label: "For diners" };
+const loginLink = { href: "/login", label: "Log in" };
 
 /** The one marketing header. Every marketing page renders this, and only this. */
 export function SiteHeader() {
   const path = useCurrentPath();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [businessOpen, setBusinessOpen] = useState(false);
+  const businessMenu = useRef<HTMLDivElement>(null);
+  // A mouse opens the menu on hover; a click right after must not close it again.
+  const hoveredAt = useRef(0);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      setBusinessOpen(false);
+    };
+    const onClick = (event: MouseEvent) => {
+      if (businessMenu.current && !businessMenu.current.contains(event.target as Node)) setBusinessOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("click", onClick);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onClick);
+    };
   }, []);
 
   const closeNav = () => setMenuOpen(false);
-  const isCurrent = (href: string) =>
-    href === "/for-business" ? businessPaths.includes(path) && path !== "/pricing" : path === href;
+  const inBusiness = businessPaths.includes(path);
+  const current = (href: string) => (path === href ? "page" : undefined);
 
   return (
     <header className="mk-header">
       <div className="mk-header-bar">
         <PatronBrand />
         <nav className="mk-nav" aria-label="Main navigation">
-          {mainLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              aria-current={isCurrent(link.href) ? "page" : undefined}
+          <a href={dinerLink.href} aria-current={current(dinerLink.href)}>
+            {dinerLink.label}
+          </a>
+          <div
+            className={`mk-nav-group${businessOpen ? " is-open" : ""}`}
+            ref={businessMenu}
+            onMouseEnter={() => {
+              hoveredAt.current = Date.now();
+              setBusinessOpen(true);
+            }}
+            onMouseLeave={() => setBusinessOpen(false)}
+          >
+            <button
+              type="button"
+              className={`mk-nav-trigger${inBusiness ? " is-current" : ""}`}
+              aria-expanded={businessOpen}
+              aria-controls="mk-business-menu"
+              onClick={() => setBusinessOpen((open) => (Date.now() - hoveredAt.current < 600 ? true : !open))}
             >
-              {link.label}
-            </a>
-          ))}
+              For businesses
+              <ChevronDown size={16} aria-hidden="true" />
+            </button>
+            <div className="mk-nav-panel" id="mk-business-menu" hidden={!businessOpen}>
+              {businessLinks.map((item) => (
+                <a key={item.href} href={item.href} aria-current={current(item.href)} onClick={() => setBusinessOpen(false)}>
+                  <strong>{item.label}</strong>
+                  <small>{item.note}</small>
+                </a>
+              ))}
+            </div>
+          </div>
+          <a href={loginLink.href} aria-current={current(loginLink.href)}>
+            {loginLink.label}
+          </a>
         </nav>
         <a
           className="mk-btn mk-btn-solid mk-header-cta"
@@ -83,16 +117,18 @@ export function SiteHeader() {
       </div>
       {menuOpen && (
         <nav className="mk-mobile-nav" aria-label="Mobile navigation">
-          {mainLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={closeNav}
-              aria-current={isCurrent(link.href) ? "page" : undefined}
-            >
-              {link.label}
+          <a href={dinerLink.href} onClick={closeNav} aria-current={current(dinerLink.href)}>
+            {dinerLink.label}
+          </a>
+          <p className="mk-mobile-group">For businesses</p>
+          {businessLinks.map((item) => (
+            <a key={item.href} className="mk-mobile-sub" href={item.href} onClick={closeNav} aria-current={current(item.href)}>
+              {item.label}
             </a>
           ))}
+          <a href={loginLink.href} onClick={closeNav} aria-current={current(loginLink.href)}>
+            {loginLink.label}
+          </a>
           <a className="mk-btn mk-btn-solid" href="/contact" onClick={closeNav}>
             <span>Talk to us</span>
             <ArrowUpRight size={16} aria-hidden="true" />
@@ -120,7 +156,6 @@ export function SiteFooter() {
             <nav aria-label="Footer: for diners">
               <h2>For diners</h2>
               {link("/for-diners", "What you get")}
-              {link("/find", "Find a restaurant")}
               {link("/suggest", "Ask for a place")}
               {link("/login", "Log in")}
             </nav>
@@ -129,7 +164,6 @@ export function SiteFooter() {
               {businessLinks.map((item) => (
                 <span key={item.href}>{link(item.href, item.label)}</span>
               ))}
-              {link("/pricing", "Pricing")}
               {link("/blog", "Notes")}
             </nav>
             <nav aria-label="Footer: help">

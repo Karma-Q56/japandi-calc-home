@@ -36,11 +36,15 @@ describe("plan rules", () => {
   it("matches the website's compare table", () => {
     expect(row("Till phones paired at once")).toEqual(ORDER.map((tier) => String(PLAN_RULES[tier].tillPhones)));
     expect(row("Guests")[0]).toBe(`Up to ${PLAN_RULES.free.guests}`);
-    expect(row("Offers by SMS").map(Boolean)).toEqual(ORDER.map((tier) => PLAN_RULES[tier].sms));
-    expect(row("Offers by phone alert").map(Boolean)).toEqual(ORDER.map((tier) => PLAN_RULES[tier].push));
+    expect(row("SMS").map(Boolean)).toEqual(ORDER.map((tier) => PLAN_RULES[tier].sms));
+    expect(row("Phone alerts").map(Boolean)).toEqual(ORDER.map((tier) => PLAN_RULES[tier].push));
+    expect(row("Branches")).toEqual(["1", "1", "Up to 3", "Up to 5"]);
     expect(row("Specials")).toEqual(ORDER.map((tier) => PLAN_RULES[tier].specials));
     expect(row("Card says Powered by reTable")).toEqual(ORDER.map((tier) => PLAN_RULES[tier].poweredBy));
-    expect(row("Free SMS a month").slice(2)).toEqual(["200", "600"]);
+    expect(row("SMS").slice(2)).toEqual([
+      `R0.45 each, ${PLAN_RULES.managed.freeSms} free a month`,
+      `R0.45 each, ${PLAN_RULES.partner.freeSms} free a month`,
+    ]);
     expect(PLAN_RULES.managed.freeSms).toBe(200);
     expect(PLAN_RULES.partner.freeSms).toBe(600);
     expect(freePlan.features).toContain(`Up to ${PLAN_RULES.free.guests} guests`);

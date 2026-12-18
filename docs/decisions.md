@@ -884,6 +884,12 @@ Which offers brought guests back (Insights, Offers tab, and each campaign's resu
 - Lekka was looked at again for what comes with each plan, not its prices. Taken from it: a free plan capped by guests, the guest list and visit history even on free. Not taken: charging per staff login (we limit till phones instead).
 - Not populating the site with restaurants from other sites. reTable stays focused on restaurants' own systems before any guest-facing marketplace.
 
+## Website menu, Find hidden, shorter plan cards (18 December 2026)
+
+- The top menu is For diners, For businesses (a menu with Overview, How it works, Pricing, Case studies, FAQ), Log in and Talk to us. Pricing moved into the For businesses menu. On phones the business pages are grouped under a "For businesses" label.
+- The Find a restaurant page is hidden: /find sends visitors to the home page, and nothing links to it. The page stays in the code for later. Links that pointed to it now go to How it works, Ask for a place or the home page. The food tiles on the home page are no longer links.
+- Plan cards: Free is the first of four cards, and every card shows only its main lines. The compare table has everything, in groups, with equal plan columns. On a computer the plan names stay at the top while you scroll the table; on a phone the table scrolls sideways with the row names fixed on the left and the plan names repeated under each group.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.
