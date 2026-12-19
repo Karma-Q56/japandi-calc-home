@@ -50,5 +50,17 @@ export const createCampaignFn = createServerFn({ method: "POST" })
     const viewer = await readViewer();
     if (!viewer) return { ok: false as const, message: "Sign in again." };
     const { topic, ...rest } = data;
-    return createLiveCampaign(viewer, { ...rest, audience: { ...data.audience, topic: topic ?? "promotions" } });
+    const created = await createLiveCampaign(viewer, { ...rest, audience: { ...data.audience, topic: topic ?? "promotions" } });
+    // Scheduled sending runs every 15 minutes (src/lib/cron-schedule.ts). A campaign meant to go out
+    // now starts straight away instead: one sending pass, while the database is awake anyway.
+    if (created.ok && Date.parse(data.scheduledAt) <= Date.now() + 2 * 60_000) {
+      try {
+        const { runLiveDispatch } = await import("./live-dispatch");
+        const url = process.env["DATABASE_URL"];
+        if (url) await runLiveDispatch(url, process.env as Record<string, string | undefined>, Date.now() + 2 * 60_000);
+      } catch {
+        // The next scheduled run sends it. Nothing the owner needs to see.
+      }
+    }
+    return created;
   });

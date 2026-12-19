@@ -895,6 +895,13 @@ Which offers brought guests back (Insights, Offers tab, and each campaign's resu
 - Karma asked for the "our first 3 restaurants" founding offer to go. It is gone from the pricing page, the business page, the FAQ and the case studies page, and the founding prices are gone from the pricing data. Every restaurant pays the normal prices.
 - The last free trial lines (FAQ and the help bubble) now describe the Free plan instead.
 
+## Timed jobs that let the database sleep (19 December 2026)
+
+- Neon's free plan has 100 compute hours a month and the database only sleeps after 5 minutes without a query. The sending job ran every minute, so the database never slept and used the whole month's hours by 19 December.
+- Sending now runs every 15 minutes, only from 08:00 to 19:45 South African time (quiet hours hold messages until 08:00 anyway), and settling runs in the same job. The morning job at 08:00 is unchanged. Each run keeps sending batches while there is work (up to 10 batches or about 20 seconds), so big campaigns still finish quickly.
+- "Send now" campaigns start straight away: creating one runs one sending pass at once. A scheduled time goes out within 15 minutes of it.
+- At night the database now sleeps. Expected use: about 1 compute hour a day for the timed jobs, plus real use.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.

@@ -286,9 +286,12 @@ describe("team", () => {
       pinHmacHex("test-pepper-till", db.restaurantId, result.staffId, result.pin),
     );
     expect(stored?.pin_hmac).not.toBe(result.pin);
-    expect(db.audits.join(" ")).not.toContain(result.pin);
-    expect(logged.join(" ")).not.toContain(result.pin);
-    expect(db.queries.join(" ")).not.toContain(result.pin);
+    // The PIN on its own, not as 4 digits that happen to sit inside an id or the HMAC (which made
+    // this test fail about 1 run in 15).
+    const clearPin = new RegExp(`(^|[^0-9a-f])${result.pin}([^0-9a-f]|$)`, "i");
+    expect(db.audits.join(" ")).not.toMatch(clearPin);
+    expect(logged.join(" ")).not.toMatch(clearPin);
+    expect(db.queries.join(" ")).not.toMatch(clearPin);
   });
 
   it("does not let a manager add staff or reset a PIN", async () => {
