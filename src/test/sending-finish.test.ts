@@ -4,7 +4,7 @@
 // helpers behave, and the 0033 migration keeps the security rules written down.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { CRON_ROUTES, cronRouteFor } from "@/lib/cron-schedule";
+import { CRON_ROUTES, cronRoutesFor } from "@/lib/cron-schedule";
 import { cronAuthorized } from "@/server/cron-auth";
 import {
   guestPush,
@@ -15,6 +15,15 @@ import {
 import { heldCostCents, reachFor } from "@/lib/live-campaigns";
 
 describe("cron schedules", () => {
+  it("never wakes the database every few minutes all day: the free plan only has 100 hours a month", () => {
+    for (const schedule of Object.keys(CRON_ROUTES)) {
+      const [minute, hour] = schedule.split(" ");
+      // No every-minute or every-5-minute schedule, and frequent ones only run in sending hours.
+      expect(minute === "*" || /^\*\/[1-9]$|^\*\/1[0-4]$/.test(minute!)).toBe(false);
+      if (minute!.startsWith("*/")) expect(hour).toBe("6-17");
+    }
+  });
+
   it("wrangler.jsonc runs exactly the schedules the Worker knows how to answer", () => {
     const raw = readFileSync("wrangler.jsonc", "utf8");
     const noComments = raw.replace(/^\s*\/\/.*$/gm, "");
@@ -23,11 +32,11 @@ describe("cron schedules", () => {
     expect([...config.env.production.triggers.crons].sort()).toEqual(Object.keys(CRON_ROUTES).sort());
   });
 
-  it("each schedule maps to one cron route, and an unknown schedule calls nothing", () => {
-    expect(cronRouteFor("* * * * *")).toBe("/api/cron/dispatch");
-    expect(cronRouteFor("*/10 * * * *")).toBe("/api/cron/settle");
-    expect(cronRouteFor("0 6 * * *")).toBe("/api/cron/nightly");
-    expect(cronRouteFor("1 1 1 1 1")).toBeNull();
+  it("sends and settles every 15 minutes in sending hours, and an unknown schedule calls nothing", () => {
+    expect(cronRoutesFor("*/15 6-17 * * *")).toEqual(["/api/cron/dispatch", "/api/cron/settle"]);
+    expect(cronRoutesFor("0 6 * * *")).toEqual(["/api/cron/nightly"]);
+    expect(cronRoutesFor("* * * * *")).toEqual([]);
+    expect(cronRoutesFor("1 1 1 1 1")).toEqual([]);
   });
 });
 

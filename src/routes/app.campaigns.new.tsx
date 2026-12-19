@@ -272,7 +272,7 @@ function LiveCampaignComposer({ search }: { search: ComposerSearch }) {
       {step === 3 && !done && (
         <section className="builder-panel">
           <h2>Review and schedule</h2>
-          <FormField label="Send time" hint="Leave empty to send in about a minute. Times in quiet hours move to 08:00.">
+          <FormField label="Send time" hint="Leave empty to send straight away. A time you pick goes out within 15 minutes of it. Times in quiet hours move to 08:00.">
             <input type="datetime-local" value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} />
           </FormField>
           <ul>

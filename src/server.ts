@@ -3,7 +3,7 @@ import "./lib/error-capture";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { cronRouteFor } from "./lib/cron-schedule";
+import { cronRoutesFor } from "./lib/cron-schedule";
 import { makeViewOnly } from "./lib/view-only";
 
 if (import.meta.env.PATRON_VIEW_ONLY) makeViewOnly(process.env);
@@ -59,20 +59,23 @@ async function scheduled(
   env: Record<string, unknown>,
   ctx: ExecutionContextLike,
 ): Promise<void> {
-  const route = cronRouteFor(controller.cron);
-  if (!route) return;
+  const routes = cronRoutesFor(controller.cron);
+  if (routes.length === 0) return;
   const secret = typeof env["CRON_SECRET"] === "string" ? (env["CRON_SECRET"] as string) : process.env["CRON_SECRET"];
   if (!secret) {
     console.error("CRON_SECRET is not set, so the scheduled run was skipped.");
     return;
   }
-  const request = new Request(`https://patron.internal${route}`, {
-    method: "POST",
-    headers: { "x-cron-secret": secret },
-  });
+  // One after the other, so settling sees what this run just sent.
   const run = async () => {
-    const response = await entry.fetch(request);
-    if (!response.ok) console.error(`Scheduled call to ${route} answered ${response.status}.`);
+    for (const route of routes) {
+      const request = new Request(`https://patron.internal${route}`, {
+        method: "POST",
+        headers: { "x-cron-secret": secret },
+      });
+      const response = await entry.fetch(request);
+      if (!response.ok) console.error(`Scheduled call to ${route} answered ${response.status}.`);
+    }
   };
   ctx.waitUntil(run());
 }

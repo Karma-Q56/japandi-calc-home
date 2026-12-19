@@ -362,7 +362,7 @@ function LiveCampaignResults({ data }: { data: LiveCampaignResults | null }) {
     if (result.ok) {
       setApproved(true);
       if (status === "pending_approval") setStatus("scheduled");
-      setNotice("Campaign approved. It goes out at its scheduled time, or within a few minutes if that time has passed.");
+      setNotice("Campaign approved. It goes out within 15 minutes of its scheduled time, between 08:00 and 20:00.");
     } else {
       setNotice(result.message);
     }
