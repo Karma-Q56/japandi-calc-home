@@ -4,6 +4,8 @@ import { useState } from "react";
 import { ConfirmDialog, FormField, Helper } from "@/components/patron/dash";
 import { updateLoyaltySettingsFn } from "@/server/live";
 import { saveLogoFn } from "@/server/live-logo-fns";
+import { saveWelcomeTreatFn } from "@/server/live-phone-check-fns";
+import { WELCOME_TREAT_MAX } from "@/lib/welcome-treat";
 import { removeOwnerLogoFn, saveOwnerDesignFn } from "@/server/live-page-fns";
 import type { OwnerPage } from "@/server/live-page";
 import { themeForSave, validateDesign } from "@/lib/live-page";
@@ -279,7 +281,50 @@ export function LiveStampCardTab({
         </p>
       )}
     </section>
+    <WelcomeTreatPanel initial={data.welcomeTreat} />
     {page && <DesignPanel page={page} />}
     </>
+  );
+}
+
+// A small treat for new guests. It lands on their card once they confirm their number with the
+// code we text them, so a made up number gets nothing. reTable pays for that text.
+function WelcomeTreatPanel({ initial }: { initial: string | null }) {
+  const [treat, setTreat] = useState(initial ?? "");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    setBusy(true);
+    const result = await safely(saveWelcomeTreatFn({ data: { treat } }));
+    setBusy(false);
+    setNotice(result.message);
+    if (result.ok) setTreat(result.treat ?? "");
+  };
+
+  return (
+    <section className="builder-panel" aria-label="Welcome treat">
+      <h2>Welcome treat</h2>
+      <div className="builder-fields">
+        <FormField
+          label="What new guests get"
+          hint="Keep it small, e.g. a free soft drink. Leave empty for no treat."
+        >
+          <input maxLength={WELCOME_TREAT_MAX} value={treat} onChange={(event) => setTreat(event.target.value)} />
+        </FormField>
+      </div>
+      <Helper>
+        Guests get the treat once they confirm their mobile number with a code we text them, so a
+        made up number gets nothing. Each number gets it once. We pay for that text, not you.
+      </Helper>
+      <button className="builder-primary" type="button" disabled={busy} onClick={() => void save()}>
+        Save welcome treat
+      </button>
+      {notice && (
+        <p className="builder-hint" role="status">
+          {notice}
+        </p>
+      )}
+    </section>
   );
 }

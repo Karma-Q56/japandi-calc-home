@@ -15,6 +15,8 @@ export type LiveLoyaltySettings = {
   welcomeStamp: boolean;
   marketingWeeklyCap: number;
   memberWeeklyCap: number;
+  /** The treat a new guest gets once their number is confirmed, or null. */
+  welcomeTreat: string | null;
 };
 
 const databaseUrl = () => {
@@ -38,6 +40,7 @@ type SettingsRow = {
   welcome_stamp: boolean;
   marketing_weekly_cap: number;
   member_weekly_cap: number;
+  welcome_treat: string | null;
 };
 
 const toNumberOrNull = (value: number | null) => (value === null ? null : Number(value));
@@ -54,6 +57,7 @@ const toSettings = (row: SettingsRow): LiveLoyaltySettings => ({
   welcomeStamp: row.welcome_stamp,
   marketingWeeklyCap: Number(row.marketing_weekly_cap),
   memberWeeklyCap: Number(row.member_weekly_cap),
+  welcomeTreat: row.welcome_treat ?? null,
 });
 
 export async function loadLoyaltySettings(viewer: Viewer): Promise<LiveLoyaltySettings | null> {
@@ -64,7 +68,7 @@ export async function loadLoyaltySettings(viewer: Viewer): Promise<LiveLoyaltySe
       const result = await transaction.execute<SettingsRow>(sql`
         select name, stamps_required, reward_description, reward_kind, reward_percent_off,
                reward_amount_off_cents, reward_valid_days, visit_window_minutes,
-               welcome_stamp, marketing_weekly_cap, member_weekly_cap
+               welcome_stamp, marketing_weekly_cap, member_weekly_cap, welcome_treat
         from restaurant
         where id = ${viewer.restaurantId}
         limit 1
@@ -100,7 +104,7 @@ export async function saveLoyaltySettings(
         where id = ${viewer.restaurantId}
         returning name, stamps_required, reward_description, reward_kind, reward_percent_off,
                   reward_amount_off_cents, reward_valid_days, visit_window_minutes,
-                  welcome_stamp, marketing_weekly_cap, member_weekly_cap
+                  welcome_stamp, marketing_weekly_cap, member_weekly_cap, welcome_treat
       `);
       const row = result.rows[0];
       if (!row) return { ok: false as const, message: "Restaurant not found." };
