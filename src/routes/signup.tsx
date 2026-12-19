@@ -185,10 +185,10 @@ function SignUpPage() {
               I own a restaurant
             </a>
           </div>
-          <h1>{owner ? "Start free." : "One account, every card."}</h1>
+          <h1>{owner ? "Set up your restaurant." : "One account, every card."}</h1>
           <p className="login-lede">
             {owner
-              ? "Make your login, then set up your restaurant in about a minute. Nothing is public until you publish. You start on Free and can move up any time."
+              ? "Make your login, then set up your restaurant in about a minute. Nothing is public until you publish. You start on Starter and can change plan any time."
               : "Your name and number are shared only with a restaurant after you join its card."}
           </p>
           <form className="login-form" onSubmit={(event) => void signUp(event)}>

@@ -34,7 +34,7 @@ describe.skipIf(!dbTestsEnabled)("create_restaurant_for_owner (real database, as
       { rollback: false },
     );
 
-  it("makes a guest the owner of a private draft restaurant on the Free plan", async () => {
+  it("makes a guest the owner of a private draft restaurant on the Starter plan", async () => {
     const userId = await makeAppUser(db.owner, fixtures);
     const slug = `fx-${token().slice(0, 20)}`;
     const [created] = await create(userId, slug);
@@ -44,7 +44,7 @@ describe.skipIf(!dbTestsEnabled)("create_restaurant_for_owner (real database, as
     const [restaurant] = await db.owner`
       select status, plan, public_listed, suburb, city from restaurant where id = ${restaurantId}
     `;
-    expect(restaurant).toMatchObject({ status: "draft", plan: "free", public_listed: false, suburb: "Rosebank" });
+    expect(restaurant).toMatchObject({ status: "draft", plan: "starter", public_listed: false, suburb: "Rosebank" });
     const [login] = await db.owner`select role, restaurant_id from app_user where user_id = ${userId}`;
     expect(login).toMatchObject({ role: "owner", restaurant_id: restaurantId });
     const [audit] = await db.owner`

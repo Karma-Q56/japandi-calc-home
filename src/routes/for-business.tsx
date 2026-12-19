@@ -61,7 +61,7 @@ function ForBusiness() {
         text="A stamp card your guests keep on their phone. A guest list that is yours. Messages that bring them back."
         actions={
           <>
-            <Cta href="/signup?as=owner">Start free</Cta>
+            <Cta href="/signup?as=owner">Get started</Cta>
             <Cta href="#visit" tone="line">
               Talk to us
             </Cta>
@@ -112,8 +112,8 @@ function ForBusiness() {
           <PriceCards short />
           <div className="mk-notes">
             <p>
-              Free has no setup fee. On the paid plans, setup is {rand(commercial.setup)} once. It
-              includes your page, a custom card design, your QR code and showing your team the till.
+              Setup is {rand(commercial.setup)} once. It includes your page, a custom card design,
+              your QR code and showing your team the till.
             </p>
             <p>
               Email and phone alerts are free. SMS come with Growth and Done for you, at R

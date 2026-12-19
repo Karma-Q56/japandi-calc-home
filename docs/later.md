@@ -8,7 +8,6 @@ cannot do yet.
 The public website describes these, so they must work before anyone can read it.
 
 - [x] Automatic messages: we miss you, birthdays and almost at your reward, on Growth and Done for you (4 Dec). Own wording, from scratch, welcome and reward waiting, 3 or 10 running by plan (5 Dec).
-- [ ] 30 day free trial on Starter and Growth, with no free SMS until the first paid month.
 - [x] New plan names and prices in app billing (4 Dec).
 - [x] SMS at R0.45 in the app (4 Dec).
 - [x] Free SMS each month: 200 on Growth, 600 on Done for you (4 Dec).
@@ -22,7 +21,9 @@ The public website describes these, so they must work before anyone can read it.
 - [ ] Comparison blog post: lawyer check, check the other companies' prices again, then mark it reviewed.
 - [ ] Each restaurant texts from its own number or sender name, not one shared number. Karma will move provider if needed (5 Dec).
 - [ ] Card payments switched on with the chosen gateway (PayFast or Paystack), then one real payment.
-- [x] Free trial taken off everywhere; a small Free plan instead (18 Dec).
+- [x] Free trial taken off everywhere; a small Free plan instead (18 Dec). Free plan taken off too; owners start on Starter (19 Dec).
+- [x] Free resources page for owners: worth of a returning guest, quiet day ideas, regulars, team and till, printable counter sign (19 Dec).
+- [ ] Check that guest phone numbers and emails are real (see "Real guest numbers and emails" below). Needs a decision on who pays for the check text.
 - [ ] Email working (password reset first, then email offers). Waits on the name and a sending service.
 - [ ] Terms and privacy pages: replace the draft wording ("needs lawyer review") and get the consent wording checked.
 - [ ] The final name and a real web address instead of patron-production.patron-app.workers.dev.
@@ -80,3 +81,13 @@ Order: labels at sign-up, then spinner and discovery with members only, then lis
 ## Patron's own console (operator section) (asked 3 Dec)
 
 - Karma asked to be reminded once the go-live setup (hosting, push, payments, email, SMS) is done: the operator console (`/ops`) has had little work compared with the owner and guest sides. Plan it with Karma before building.
+
+## Real guest numbers and emails (Karma's idea, 19 Dec)
+
+Problem: guests can type a fake number or email to get the treat, and then the restaurant has nobody to message.
+
+Proposal (not built yet):
+- The welcome treat (a free drink or starter) is the reason to give a real number. When a guest joins, the treat is locked. We text a short code to the number. The till unlocks the treat only when the guest shows that code, so a fake number gets no treat.
+- Email: once Resend is set up, we send a "tap to confirm" link. The guest list marks numbers and emails as checked or not, and offers only go to checked ones.
+- Limits so the check is not abused: one code per number per restaurant, at most 3 tries, and a short wait between resends.
+- Starter has no SMS, so the check text is the open question: either reTable pays for it (about R0.45 a guest) on every plan, or it comes out of the restaurant's SMS credit, or Starter uses email confirm only. Karma to decide.

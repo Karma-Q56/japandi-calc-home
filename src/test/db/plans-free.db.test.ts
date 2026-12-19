@@ -22,6 +22,18 @@ import {
 
 const code = readFileSync(join(process.cwd(), "db/migrations/0052_plans_free_and_till_phones_dev.sql"), "utf8").replace(/--.*$/gm, "");
 
+describe("0053 no free plan (text)", () => {
+  const no_free = readFileSync(join(process.cwd(), "db/migrations/0053_no_free_plan_dev.sql"), "utf8").replace(/--.*$/gm, "");
+  it("starts owners on Starter, moves Free restaurants up, and keeps the function locked down", () => {
+    expect(no_free).toMatch(/alter table restaurant alter column plan set default 'starter';/);
+    expect(no_free).toMatch(/update restaurant set plan = 'starter', updated_at = now\(\) where plan = 'free';/);
+    expect(no_free).toMatch(/values \(clean_slug, clean_name, 'draft', 'starter', clean_sub, clean_city, false\)/);
+    expect(no_free).toMatch(/security definer\s+set search_path = public, pg_temp/);
+    expect(no_free).toMatch(/revoke all on function create_restaurant_for_owner\(text, text, text, text, text\) from public;/);
+    expect(no_free).not.toMatch(/p_plan|p_role/);
+  });
+});
+
 describe("0051 and 0052 plan migrations (text)", () => {
   it("adds the free value on its own, before anything uses it", () => {
     const first = readFileSync(join(process.cwd(), "db/migrations/0051_free_plan_value_dev.sql"), "utf8").replace(/--.*$/gm, "");

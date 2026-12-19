@@ -25,7 +25,7 @@ describe('website prices', () => {
     expect(Object.keys(commercial)).toEqual(['setup', 'smsPrice', 'newDesign']);
   });
   it('shows the same monthly prices in the compare table', () => {
-    expect(pricing.compareRows[0]).toEqual(['Price a month', 'R0', ...plans.map((plan) => rand(plan.price))]);
+    expect(pricing.compareRows[0]).toEqual(['Price a month', ...plans.map((plan) => rand(plan.price))]);
   });
   it('uses no long dashes in any price wording', () => {
     expect(JSON.stringify(pricing)).not.toMatch(/[\u2013\u2014]/);
