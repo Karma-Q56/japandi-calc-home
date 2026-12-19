@@ -1,7 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { Check } from "lucide-react";
 import { planLink, plans, rand } from "@/lib/patron";
-import { freePlan } from "@/data/pricing";
 import { BowlArt, BurgerArt, CakeArt, CoffeeArt, CroissantArt, GiftArt } from "./art";
 
 export function SectionHead({ title, text }: { title: ReactNode; text?: ReactNode }) {
@@ -297,26 +296,10 @@ export function FaqList({ items }: { items: ReadonlyArray<readonly [string, stri
   );
 }
 
-/**
- * The four plans, Free first. Every card shows only its main lines; the compare table on the
- * pricing page has the rest.
- */
+/** The three plans. Every card shows only its main lines; the compare table on the pricing page has the rest. */
 export function PriceCards({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3"; short?: boolean }) {
   const Heading = headingLevel;
-  const cards = [
-    {
-      name: freePlan.name,
-      tag: undefined,
-      promise: freePlan.promise,
-      description: freePlan.description,
-      price: freePlan.price,
-      trial: freePlan.trial,
-      cta: freePlan.cta,
-      plus: "You get:",
-      highlights: freePlan.highlights,
-    },
-    ...plans,
-  ];
+  const cards = plans;
   return (
     <div className="mk-prices">
       {cards.map((plan) => (

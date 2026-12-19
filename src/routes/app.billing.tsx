@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { freePlan, sitePlans } from "@/data/pricing";
+import { sitePlans } from "@/data/pricing";
 import { useState } from "react";
 import { demoRepo } from "@/data/repo";
 import { requireRole } from "@/data/session";
@@ -109,7 +109,7 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
       <section className="builder-panel">
         <h2>What your plan includes</h2>
         <ul>
-          {(billing.planName === "Free" ? [...freePlan.features] : sitePlans.find((plan) => plan.name === billing.planName)?.highlights ?? [
+          {(sitePlans.find((plan) => plan.name === billing.planName)?.highlights ?? [
             `Up to ${planLimit} location${planLimit === 1 ? "" : "s"}`,
           ]).map((line) => (
             <li key={line}>{line}</li>
@@ -119,13 +119,6 @@ function LiveBillingPage({ billing }: { billing: LiveBilling | null }) {
           <p>
             Your {freeSms} free SMS are added to your credit on the 1st of every month, after your first paid month.
             Free SMS you do not use carry over.
-          </p>
-        )}
-        {billing.planName === "Free" && (
-          <p>
-            Starter adds your own card design, no limit on guests, specials, phone alert offers and 2 till phones.
-            Growth adds SMS, automatic messages, the spin wheel, challenges and bring a friend. See all plans on the{" "}
-            <a href="/pricing">pricing page</a>.
           </p>
         )}
         {billing.planName === "Starter" && (

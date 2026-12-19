@@ -147,7 +147,7 @@ function HomePage() {
                 I own a place
               </Cta>
             </div>
-            <p className="w-hero-note">Owners: start free with your first 50 guests.</p>
+            <p className="w-hero-note">Owners: plans from R399 a month, no long contract.</p>
           </div>
           <div className="w-stage">
             <img

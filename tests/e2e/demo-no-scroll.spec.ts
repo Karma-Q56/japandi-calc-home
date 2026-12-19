@@ -8,6 +8,8 @@ for (const path of [
   "/r/daily-grind",
   "/r/daily-grind/join",
   "/pricing",
+  "/resources",
+  "/resources/counter-sign",
   "/faq",
   "/privacy",
 ]) {

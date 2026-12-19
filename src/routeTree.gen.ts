@@ -32,6 +32,7 @@ import { Route as OpsRouteImport } from './routes/ops'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as SessionExpiredRouteImport } from './routes/session-expired'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as StampRouteImport } from './routes/stamp'
@@ -78,6 +79,7 @@ import { Route as OpsOutboxRouteImport } from './routes/ops.outbox'
 import { Route as OpsOverviewRouteImport } from './routes/ops.overview'
 import { Route as OpsRestaurantsRouteImport } from './routes/ops.restaurants'
 import { Route as RSlugRouteImport } from './routes/r.$slug'
+import { Route as ResourcesCounterSignRouteImport } from './routes/resources_.counter-sign'
 import { Route as STokenRouteImport } from './routes/s/$token'
 import { Route as UTokenRouteImport } from './routes/u/$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -213,6 +215,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SessionExpiredRoute = SessionExpiredRouteImport.update({
@@ -445,6 +452,11 @@ const RSlugRoute = RSlugRouteImport.update({
   path: '/r/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResourcesCounterSignRoute = ResourcesCounterSignRouteImport.update({
+  id: '/resources_/counter-sign',
+  path: '/resources/counter-sign',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const STokenRoute = STokenRouteImport.update({
   id: '/s/$token',
   path: '/s/$token',
@@ -575,6 +587,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/resources': typeof ResourcesRoute
   '/session-expired': typeof SessionExpiredRoute
   '/signup': typeof SignupRoute
   '/stamp': typeof StampRoute
@@ -620,6 +633,7 @@ export interface FileRoutesByFullPath {
   '/ops/overview': typeof OpsOverviewRoute
   '/ops/restaurants': typeof OpsRestaurantsRouteWithChildren
   '/r/$slug': typeof RSlugRouteWithChildren
+  '/resources/counter-sign': typeof ResourcesCounterSignRoute
   '/s/$token': typeof STokenRoute
   '/u/$token': typeof UTokenRoute
   '/blog/': typeof BlogIndexRoute
@@ -667,6 +681,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/resources': typeof ResourcesRoute
   '/session-expired': typeof SessionExpiredRoute
   '/signup': typeof SignupRoute
   '/stamp': typeof StampRoute
@@ -712,6 +727,7 @@ export interface FileRoutesByTo {
   '/ops/overview': typeof OpsOverviewRoute
   '/ops/restaurants': typeof OpsRestaurantsRouteWithChildren
   '/r/$slug': typeof RSlugRouteWithChildren
+  '/resources/counter-sign': typeof ResourcesCounterSignRoute
   '/s/$token': typeof STokenRoute
   '/u/$token': typeof UTokenRoute
   '/blog': typeof BlogIndexRoute
@@ -760,6 +776,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/resources': typeof ResourcesRoute
   '/session-expired': typeof SessionExpiredRoute
   '/signup': typeof SignupRoute
   '/stamp': typeof StampRoute
@@ -805,6 +822,7 @@ export interface FileRoutesById {
   '/ops/overview': typeof OpsOverviewRoute
   '/ops/restaurants': typeof OpsRestaurantsRouteWithChildren
   '/r/$slug': typeof RSlugRouteWithChildren
+  '/resources_/counter-sign': typeof ResourcesCounterSignRoute
   '/s/$token': typeof STokenRoute
   '/u/$token': typeof UTokenRoute
   '/blog/': typeof BlogIndexRoute
@@ -854,6 +872,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/reset-password'
+    | '/resources'
     | '/session-expired'
     | '/signup'
     | '/stamp'
@@ -899,6 +918,7 @@ export interface FileRouteTypes {
     | '/ops/overview'
     | '/ops/restaurants'
     | '/r/$slug'
+    | '/resources/counter-sign'
     | '/s/$token'
     | '/u/$token'
     | '/blog/'
@@ -946,6 +966,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/reset-password'
+    | '/resources'
     | '/session-expired'
     | '/signup'
     | '/stamp'
@@ -991,6 +1012,7 @@ export interface FileRouteTypes {
     | '/ops/overview'
     | '/ops/restaurants'
     | '/r/$slug'
+    | '/resources/counter-sign'
     | '/s/$token'
     | '/u/$token'
     | '/blog'
@@ -1038,6 +1060,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/reset-password'
+    | '/resources'
     | '/session-expired'
     | '/signup'
     | '/stamp'
@@ -1083,6 +1106,7 @@ export interface FileRouteTypes {
     | '/ops/overview'
     | '/ops/restaurants'
     | '/r/$slug'
+    | '/resources_/counter-sign'
     | '/s/$token'
     | '/u/$token'
     | '/blog/'
@@ -1131,6 +1155,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ResourcesRoute: typeof ResourcesRoute
   SessionExpiredRoute: typeof SessionExpiredRoute
   SignupRoute: typeof SignupRoute
   StampRoute: typeof StampRoute
@@ -1141,6 +1166,7 @@ export interface RootRouteChildren {
   DevKitRoute: typeof DevKitRoute
   DevRolesRoute: typeof DevRolesRoute
   RSlugRoute: typeof RSlugRouteWithChildren
+  ResourcesCounterSignRoute: typeof ResourcesCounterSignRoute
   STokenRoute: typeof STokenRoute
   UTokenRoute: typeof UTokenRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -1314,6 +1340,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/session-expired': {
@@ -1636,6 +1669,13 @@ declare module '@tanstack/react-router' {
       path: '/r/$slug'
       fullPath: '/r/$slug'
       preLoaderRoute: typeof RSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources_/counter-sign': {
+      id: '/resources_/counter-sign'
+      path: '/resources/counter-sign'
+      fullPath: '/resources/counter-sign'
+      preLoaderRoute: typeof ResourcesCounterSignRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/s/$token': {
@@ -2004,6 +2044,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ResourcesRoute: ResourcesRoute,
   SessionExpiredRoute: SessionExpiredRoute,
   SignupRoute: SignupRoute,
   StampRoute: StampRoute,
@@ -2014,6 +2055,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevKitRoute: DevKitRoute,
   DevRolesRoute: DevRolesRoute,
   RSlugRoute: RSlugRouteWithChildren,
+  ResourcesCounterSignRoute: ResourcesCounterSignRoute,
   STokenRoute: STokenRoute,
   UTokenRoute: UTokenRoute,
   BlogIndexRoute: BlogIndexRoute,

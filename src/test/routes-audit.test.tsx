@@ -50,6 +50,8 @@ const NO_HEADER_OK = [
   "/stamp",
   "/dev/roles",
   "/demo/status",
+  // A printable sign: it is meant to be printed, so it has no menu.
+  "/resources/counter-sign",
 ];
 
 function roleFor(path: string): "guest" | "owner" | "manager" | "operator" | "staff" | null {

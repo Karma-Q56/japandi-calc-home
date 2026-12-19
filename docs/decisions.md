@@ -907,6 +907,13 @@ Which offers brought guests back (Insights, Offers tab, and each campaign's resu
 - Karma chose to let the database pause rather than pay for more Neon hours this month. To make the last free hours last for testing, the timed jobs (sending every 15 minutes, settling, the 08:00 morning job) do nothing until 1 January 2027 00:00 UTC, when Neon's allowance resets. They start again on their own, with no deploy (TIMED_JOBS_PAUSED_UNTIL in src/lib/cron-schedule.ts).
 - While paused: "Send now" campaigns still go out at once. Scheduled campaigns, monthly free SMS and automatic messages wait until the jobs start again.
 
+## No free plan, and free resources for owners instead (19 December 2026)
+
+- Karma does not want a free service: reTable is a tool made for restaurants, and the owners we want are the ones willing to pay. So there is no Free plan. The plans are Starter (R399), Growth (R749) and Done for you (R2,999), each with the R300 setup once, month to month.
+- New owners start on Starter. Migration 0053 changes the database default to Starter, moves any restaurant left on Free to Starter, and the sign-up function now makes Starter restaurants. The Free rules stay in the code only as the safe answer for an unknown plan.
+- Starter still has no SMS. Email offers and phone alerts are on every plan.
+- In place of a free service there are free guides and tools at /resources (in the For businesses menu): what a returning guest is worth, ideas for the quietest day, how to bring regulars back, a five minute team guide for the till, and a printable counter sign with a space for the QR code.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.

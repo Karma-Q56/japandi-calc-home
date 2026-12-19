@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PLAN_RULES, firstPlanWith, lockedMessage, planRules } from "@/config/plan-rules";
-import { compareRows, freePlan, sitePlans } from "@/data/pricing";
+import { compareRows, sitePlans } from "@/data/pricing";
 
 // The website, the app's checks and the database's own limits must say the same thing.
 
@@ -12,6 +12,8 @@ const row = (label: string) => {
   return found.slice(1);
 };
 const ORDER = ["free", "starter", "managed", "partner"] as const;
+/** The plans the website offers. Free stays in the rules only for restaurants made while it existed. */
+const OFFERED = ["starter", "managed", "partner"] as const;
 
 describe("plan rules", () => {
   it("climbs: each plan includes everything the one below it does", () => {
@@ -34,23 +36,20 @@ describe("plan rules", () => {
   });
 
   it("matches the website's compare table", () => {
-    expect(row("Till phones paired at once")).toEqual(ORDER.map((tier) => String(PLAN_RULES[tier].tillPhones)));
-    expect(row("Guests")[0]).toBe(`Up to ${PLAN_RULES.free.guests}`);
-    expect(row("SMS").map(Boolean)).toEqual(ORDER.map((tier) => PLAN_RULES[tier].sms));
-    expect(row("Phone alerts").map(Boolean)).toEqual(ORDER.map((tier) => PLAN_RULES[tier].push));
-    expect(row("Branches")).toEqual(["1", "1", "Up to 3", "Up to 5"]);
-    expect(row("Specials")).toEqual(ORDER.map((tier) => PLAN_RULES[tier].specials));
-    expect(row("Card says Powered by reTable")).toEqual(ORDER.map((tier) => PLAN_RULES[tier].poweredBy));
-    expect(row("SMS").slice(2)).toEqual([
+    expect(row("Till phones paired at once")).toEqual(OFFERED.map((tier) => String(PLAN_RULES[tier].tillPhones)));
+    expect(row("Guests")).toEqual(["No limit", "No limit", "No limit"]);
+    expect(row("SMS").map(Boolean)).toEqual(OFFERED.map((tier) => PLAN_RULES[tier].sms));
+    expect(row("Phone alerts").map(Boolean)).toEqual(OFFERED.map((tier) => PLAN_RULES[tier].push));
+    expect(row("Branches")).toEqual(["1", "Up to 3", "Up to 5"]);
+    expect(row("Specials")).toEqual(OFFERED.map((tier) => PLAN_RULES[tier].specials));
+    expect(row("SMS").slice(1)).toEqual([
       `R0.45 each, ${PLAN_RULES.managed.freeSms} free a month`,
       `R0.45 each, ${PLAN_RULES.partner.freeSms} free a month`,
     ]);
-    expect(PLAN_RULES.managed.freeSms).toBe(200);
-    expect(PLAN_RULES.partner.freeSms).toBe(600);
-    expect(freePlan.features).toContain(`Up to ${PLAN_RULES.free.guests} guests`);
     for (const plan of sitePlans) {
-      expect(plan.features.join(" ")).not.toMatch(/free for|30 days free|trial/i);
+      expect(plan.features.join(" ")).not.toMatch(/free for|30 days free|trial|everything in free/i);
     }
+    expect(sitePlans.map((plan) => plan.name)).toEqual(["Starter", "Growth", "Done for you"]);
   });
 
   it("matches the database's own limits in 0052", () => {

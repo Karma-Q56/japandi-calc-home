@@ -9,7 +9,6 @@ import {
   compareGroups,
   designChoices,
   designNote,
-  freePlan,
   messageRules,
   moreBranches,
   priceQuestions,
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/pricing")({
       {
         name: "description",
         content:
-          "Free for your first 50 guests. Starter R399, Growth R749 and Done for you R2,999 a month, with R300 once for setup.",
+          "Starter R399, Growth R749 and Done for you R2,999 a month, with R300 once for setup. Month to month.",
       },
     ],
   }),
@@ -33,7 +32,7 @@ export const Route = createFileRoute("/pricing")({
 });
 
 const channelIcons = [Smartphone, Mail, MessageSquare] as const;
-const columns = [freePlan.name, ...plans.map((plan) => plan.name)];
+const columns = plans.map((plan) => plan.name);
 
 function Cell({ value }: { value: CompareCell }) {
   if (value === true) {
@@ -53,7 +52,7 @@ function Pricing() {
       <PageHero
         tone="mint"
         title="Pick how much help you want."
-        text="Start free with your first 50 guests. Move up when you want your own card, phone alerts or SMS. No long contract, and your guests pay nothing."
+        text="Pay by the month, with no long contract. Your guests pay nothing."
         actions={
           <>
             <Cta href="#plans">See the plans</Cta>
@@ -68,7 +67,7 @@ function Pricing() {
         <div className="mk-wrap">
           <PriceCards headingLevel="h2" />
           <p className="mk-small mk-prices-note">
-            {freePlan.note} Everything each plan includes is in the <a href="#compare">table below</a>.
+            Month to month, cancel any time. Everything each plan includes is in the <a href="#compare">table below</a>.
           </p>
         </div>
       </section>

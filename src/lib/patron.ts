@@ -11,9 +11,9 @@ export { commercial };
 export const plans = sitePlans;
 
 /** The contact form with this plan already picked. */
-/** Owners sign themselves up for Free, Starter and Growth (every restaurant starts on Free and moves up on the Billing page). The done-for-you plan starts with a talk. */
+/** Owners sign themselves up for Starter and Growth. The done-for-you plan starts with a talk. */
 export function planLink(name: string) {
-  if (name === "Free" || name === "Starter" || name === "Growth") return `/signup?as=owner&plan=${encodeURIComponent(name)}`;
+  if (name === "Starter" || name === "Growth") return `/signup?as=owner&plan=${encodeURIComponent(name)}`;
   return `/contact?kind=owner&plan=${encodeURIComponent(name)}#visit`;
 }
 

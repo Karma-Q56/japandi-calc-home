@@ -10,12 +10,13 @@ import { BackLink } from "@/components/patron/BackLink";
 const businessLinks: Array<{ href: string; label: string; note: string }> = [
   { href: "/for-business", label: "Overview", note: "What reTable does for your place" },
   { href: "/how-it-works", label: "How it works", note: "From the QR code to the free treat" },
-  { href: "/pricing", label: "Pricing", note: "Free, Starter, Growth and Done for you" },
+  { href: "/pricing", label: "Pricing", note: "Starter, Growth and Done for you" },
   { href: "/case-studies", label: "Case studies", note: "How places use it" },
   { href: "/faq", label: "FAQ", note: "Answers before you sign up" },
+  { href: "/resources", label: "Free resources", note: "Guides and tools for owners" },
 ];
 
-const businessPaths = ["/for-business", "/how-it-works", "/case-studies", "/faq", "/pricing"];
+const businessPaths = ["/for-business", "/how-it-works", "/case-studies", "/faq", "/pricing", "/resources"];
 
 function useCurrentPath() {
   return useRouterState({

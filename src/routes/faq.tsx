@@ -50,7 +50,7 @@ const ownerFaqs: Array<[string, string]> = [
   ],
   [
     "How much is reTable?",
-    "Free covers your first 50 guests. The paid plans are R399, R749 and R2,999 a month, with R300 once for setup. There is no long contract.",
+    "Plans are R399, R749 and R2,999 a month, with R300 once for setup. There is no free plan and no long contract.",
   ],
   [
     "What does it cost to send messages?",
@@ -62,7 +62,7 @@ const ownerFaqs: Array<[string, string]> = [
   ],
   [
     "Can I use my own colours and logo?",
-    "Yes, from Starter up. We make your card design at setup. After that you can change it yourself for free, or ask us for a new design for R250. Free uses the standard reTable card.",
+    "Yes. We make your card design at setup. After that you can change it yourself for free, or ask us for a new design for R250.",
   ],
 ];
 

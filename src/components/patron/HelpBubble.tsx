@@ -11,7 +11,7 @@ const QUESTIONS = [
   },
   {
     question: "What does it cost?",
-    answer: `Free covers your first 50 guests. Paid plans start at ${rand(plans[0]!.price)} a month, with ${rand(commercial.setup)} once for setup. Email and phone alerts are free. An SMS is R${commercial.smsPrice.toFixed(2)}. See the Pricing page for all prices.`,
+    answer: `Plans start at ${rand(plans[0]!.price)} a month, with ${rand(commercial.setup)} once for setup. Email and phone alerts are free. An SMS is R${commercial.smsPrice.toFixed(2)}. See the Pricing page for all prices.`,
   },
   {
     question: "Can a guest stop messages?",
