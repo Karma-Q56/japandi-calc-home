@@ -902,6 +902,11 @@ Which offers brought guests back (Insights, Offers tab, and each campaign's resu
 - "Send now" campaigns start straight away: creating one runs one sending pass at once. A scheduled time goes out within 15 minutes of it.
 - At night the database now sleeps. Expected use: about 1 compute hour a day for the timed jobs, plus real use.
 
+## Timed jobs paused until 1 January 2027 (19 December 2026)
+
+- Karma chose to let the database pause rather than pay for more Neon hours this month. To make the last free hours last for testing, the timed jobs (sending every 15 minutes, settling, the 08:00 morning job) do nothing until 1 January 2027 00:00 UTC, when Neon's allowance resets. They start again on their own, with no deploy (TIMED_JOBS_PAUSED_UNTIL in src/lib/cron-schedule.ts).
+- While paused: "Send now" campaigns still go out at once. Scheduled campaigns, monthly free SMS and automatic messages wait until the jobs start again.
+
 ## Deploying the live app from GitHub (3 December 2026)
 
 - Claude has no access to Cloudflare, and secrets must never pass through chat. So the live app is deployed by a GitHub button, "Deploy live app" (`.github/workflows/deploy.yml`), the same way the database is updated.

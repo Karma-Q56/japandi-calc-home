@@ -4,7 +4,7 @@
 // helpers behave, and the 0033 migration keeps the security rules written down.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { CRON_ROUTES, cronRoutesFor } from "@/lib/cron-schedule";
+import { CRON_ROUTES, cronRoutesFor, timedJobsPaused } from "@/lib/cron-schedule";
 import { cronAuthorized } from "@/server/cron-auth";
 import {
   guestPush,
@@ -15,6 +15,13 @@ import {
 import { heldCostCents, reachFor } from "@/lib/live-campaigns";
 
 describe("cron schedules", () => {
+  it("pauses the timed jobs until Neon's allowance resets on 1 January 2027, then starts them again", () => {
+    expect(timedJobsPaused(Date.parse("2026-12-19T18:00:00Z"))).toBe(true);
+    expect(timedJobsPaused(Date.parse("2026-12-31T23:59:59Z"))).toBe(true);
+    expect(timedJobsPaused(Date.parse("2027-01-01T00:00:00Z"))).toBe(false);
+    expect(timedJobsPaused(Date.parse("2027-01-01T06:00:00Z"))).toBe(false);
+  });
+
   it("never wakes the database every few minutes all day: the free plan only has 100 hours a month", () => {
     for (const schedule of Object.keys(CRON_ROUTES)) {
       const [minute, hour] = schedule.split(" ");

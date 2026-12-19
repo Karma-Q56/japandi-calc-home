@@ -3,7 +3,7 @@ import "./lib/error-capture";
 import handler, { createServerEntry } from "@tanstack/react-start/server-entry";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { cronRoutesFor } from "./lib/cron-schedule";
+import { cronRoutesFor, timedJobsPaused } from "./lib/cron-schedule";
 import { makeViewOnly } from "./lib/view-only";
 
 if (import.meta.env.PATRON_VIEW_ONLY) makeViewOnly(process.env);
@@ -61,6 +61,7 @@ async function scheduled(
 ): Promise<void> {
   const routes = cronRoutesFor(controller.cron);
   if (routes.length === 0) return;
+  if (timedJobsPaused()) return;
   const secret = typeof env["CRON_SECRET"] === "string" ? (env["CRON_SECRET"] as string) : process.env["CRON_SECRET"];
   if (!secret) {
     console.error("CRON_SECRET is not set, so the scheduled run was skipped.");
