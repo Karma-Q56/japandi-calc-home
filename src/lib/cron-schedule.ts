@@ -18,3 +18,15 @@ export const CRON_ROUTES: Readonly<Record<string, readonly string[]>> = {
 export function cronRoutesFor(cron: string): readonly string[] {
   return CRON_ROUTES[cron] ?? [];
 }
+
+/**
+ * Timed jobs are paused until Neon's monthly allowance resets (19 December 2026: the month's free
+ * hours were nearly used up, and no real restaurant is on reTable yet). They start again on their
+ * own at this moment, with no deploy needed. "Send now" campaigns still go out while paused.
+ */
+export const TIMED_JOBS_PAUSED_UNTIL = Date.parse("2027-01-01T00:00:00Z");
+
+/** True while the timed jobs should do nothing at all (not even wake the database). */
+export function timedJobsPaused(now: number = Date.now()): boolean {
+  return now < TIMED_JOBS_PAUSED_UNTIL;
+}
