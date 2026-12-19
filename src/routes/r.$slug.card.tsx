@@ -7,6 +7,7 @@ import {
   redirect,
   isRedirect,
   type ErrorComponentProps,
+  useRouter,
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -29,6 +30,8 @@ import { ReferralShare } from "@/components/patron/ReferralShare";
 import { getGuestExtrasFn } from "@/server/live-challenges-fns";
 import { getGuestSpecialsFn } from "@/server/live-specials-fns";
 import { getGuestSpinFn } from "@/server/live-wheel-fns";
+import { getPhoneCheckFn } from "@/server/live-phone-check-fns";
+import { PhoneCheckPrompt } from "@/components/patron/PhoneCheckPrompt";
 import { GuestSpin } from "@/components/patron/live/GuestSpin";
 import { GuestSpecials } from "@/components/patron/GuestSpecials";
 import type { GuestSpecial } from "@/server/live-specials";
@@ -49,15 +52,16 @@ export const Route = createFileRoute("/r/$slug/card")({
         if (isRedirect(thrown)) throw thrown;
       }
     }
-    const [extras, specials, spin] = card
+    const [extras, specials, spin, phoneCheck] = card
       ? await Promise.all([
           getGuestExtrasFn({ data: { slug: params.slug } }),
           getGuestSpecialsFn({ data: { slug: params.slug } }),
           getGuestSpinFn({ data: { slug: params.slug } }),
+          getPhoneCheckFn({ data: { slug: params.slug } }).catch(() => null),
         ])
-      : [null, null, null];
+      : [null, null, null, null];
     const signedIn = card !== null || (await getViewerFn()) !== null;
-    return { mode, live: card, extras, specials, spin, signedIn };
+    return { mode, live: card, extras, specials, spin, phoneCheck, signedIn };
   },
   beforeLoad: async () => {
     const { mode } = await getDataModeFn();
@@ -136,6 +140,7 @@ function GuestCard() {
         extras={loaderData.extras}
         specials={loaderData.specials}
         spin={loaderData.spin}
+        phoneCheck={loaderData.phoneCheck}
       />
     );
 
@@ -530,13 +535,18 @@ function LiveGuestCard({
   extras,
   specials,
   spin,
+  phoneCheck,
 }: {
   slug: string;
   card: LiveCard;
   extras: Awaited<ReturnType<typeof getGuestExtrasFn>> | null | undefined;
   specials: GuestSpecial[] | null | undefined;
   spin: Awaited<ReturnType<typeof getGuestSpinFn>> | undefined;
+  phoneCheck: { checked: boolean; treat: string | null } | null | undefined;
 }) {
+  const router = useRouter();
+  // Stays true after confirming, so the "Number confirmed" note is still there once the card reloads.
+  const [justConfirmed, setJustConfirmed] = useState(false);
   const available = card.rewards.filter((r) => r.status === "available");
   return (
     <GuestShell back={{ to: "/me", label: "My cards" }} live>
@@ -566,6 +576,15 @@ function LiveGuestCard({
             </span>
           )}
         </div>
+      )}
+      {phoneCheck && (!phoneCheck.checked || justConfirmed) && (
+        <PhoneCheckPrompt
+          treat={phoneCheck.treat}
+          onConfirmed={() => {
+            setJustConfirmed(true);
+            void router.invalidate();
+          }}
+        />
       )}
       <section className="gx-panel">
         {available.length > 0 && (

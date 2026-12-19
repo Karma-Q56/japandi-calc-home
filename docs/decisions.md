@@ -907,6 +907,16 @@ Which offers brought guests back (Insights, Offers tab, and each campaign's resu
 - Karma chose to let the database pause rather than pay for more Neon hours this month. To make the last free hours last for testing, the timed jobs (sending every 15 minutes, settling, the 08:00 morning job) do nothing until 1 January 2027 00:00 UTC, when Neon's allowance resets. They start again on their own, with no deploy (TIMED_JOBS_PAUSED_UNTIL in src/lib/cron-schedule.ts).
 - While paused: "Send now" campaigns still go out at once. Scheduled campaigns, monthly free SMS and automatic messages wait until the jobs start again.
 
+## Guests confirm their number, and the welcome treat waits for it (19 December 2026)
+
+- Guests could type a fake number to get a treat. Now an owner can name a welcome treat (Loyalty, Rewards tab, "Welcome treat", for example a free soft drink). It only lands on a guest's card once they confirm their mobile number with a 6 digit code we text them.
+- reTable pays for the code text on every plan (Karma's decision). It never comes out of the restaurant's SMS credit. Every code sent is logged in phone_check_send so the cost can be counted (about R0.45 each).
+- The number is confirmed once per login, for every card. A guest who has already confirmed gets the treat as soon as they join a new place.
+- One treat per number per restaurant, kept by a hash of the number, so deleting a login and joining again gives nothing.
+- Limits: the code works for 10 minutes and 3 tries; one code a minute and 5 a day per guest.
+- The treat is a normal reward (source "welcome", valid 30 days), so the till shows it like any other reward.
+- Migration 0054. The live app must not be deployed before 0054 is on the database: joining calls give_welcome_treat.
+
 ## No free plan, and free resources for owners instead (19 December 2026)
 
 - Karma does not want a free service: reTable is a tool made for restaurants, and the owners we want are the ones willing to pay. So there is no Free plan. The plans are Starter (R399), Growth (R749) and Done for you (R2,999), each with the R300 setup once, month to month.

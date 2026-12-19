@@ -202,6 +202,9 @@ async function addCard(
       sql`insert into consent_event (membership_id, purpose, action, wording_version, wording_text, source) values (${membershipId}, 'marketing_sms', 'granted', ${sms.version}, ${sms.text}, 'join_form')`,
     );
   }
+  // A guest who has already confirmed their number gets this place's welcome treat now; the
+  // rest get it when they confirm (db/migrations/0054). Never more than once per number.
+  await q<unknown>(tx, sql`select give_welcome_treat(${membershipId}::uuid)`);
   return { customerId, membershipId, alreadyMember: false };
 }
 

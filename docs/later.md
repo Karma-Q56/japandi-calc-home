@@ -23,7 +23,9 @@ The public website describes these, so they must work before anyone can read it.
 - [ ] Card payments switched on with the chosen gateway (PayFast or Paystack), then one real payment.
 - [x] Free trial taken off everywhere; a small Free plan instead (18 Dec). Free plan taken off too; owners start on Starter (19 Dec).
 - [x] Free resources page for owners: worth of a returning guest, quiet day ideas, regulars, team and till, printable counter sign (19 Dec).
-- [ ] Check that guest phone numbers and emails are real (see "Real guest numbers and emails" below). Needs a decision on who pays for the check text.
+- [x] Guests confirm their number with a code by SMS; the welcome treat waits for it. reTable pays for the code text (19 Dec).
+- [ ] Guests confirm their email with a link once Resend is set up.
+- [ ] Only send SMS offers to confirmed numbers, and show "Number confirmed" in the guest list.
 - [ ] Email working (password reset first, then email offers). Waits on the name and a sending service.
 - [ ] Terms and privacy pages: replace the draft wording ("needs lawyer review") and get the consent wording checked.
 - [ ] The final name and a real web address instead of patron-production.patron-app.workers.dev.
@@ -84,10 +86,8 @@ Order: labels at sign-up, then spinner and discovery with members only, then lis
 
 ## Real guest numbers and emails (Karma's idea, 19 Dec)
 
-Problem: guests can type a fake number or email to get the treat, and then the restaurant has nobody to message.
-
-Proposal (not built yet):
-- The welcome treat (a free drink or starter) is the reason to give a real number. When a guest joins, the treat is locked. We text a short code to the number. The till unlocks the treat only when the guest shows that code, so a fake number gets no treat.
-- Email: once Resend is set up, we send a "tap to confirm" link. The guest list marks numbers and emails as checked or not, and offers only go to checked ones.
-- Limits so the check is not abused: one code per number per restaurant, at most 3 tries, and a short wait between resends.
-- Starter has no SMS, so the check text is the open question: either reTable pays for it (about R0.45 a guest) on every plan, or it comes out of the restaurant's SMS credit, or Starter uses email confirm only. Karma to decide.
+Built (19 Dec): the number check and the welcome treat, see docs/decisions.md.
+Still to do:
+- Email: once Resend is set up, a "tap to confirm" link, then the guest list marks emails as checked.
+- Offers by SMS only to confirmed numbers, and a "Number confirmed" mark in the guest list.
+- Welcome stamps (free stamps on joining) still come at once; they could also wait for the check.
